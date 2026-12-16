@@ -198,3 +198,18 @@ error is 7.25400e-12 and its certified total bound is 4.72959e-11 at tolerance
 1e-10. Certificates are under reviews/precision_fix/. The corrected Books point
 probe exceeded the original logical emission cap and retains its explicit
 rejection rather than an invented gate total. Resource optimization remains open.
+
+## Crossover benchmark validation
+
+The matched real-data crossover runner passed 233 tests and 8 subtests, including
+the existing engine regressions. Fresh small Qiskit circuits match the count-only
+backend in native gates, T-count, qubits, native depth and T-depth. Both architectures
+and both query types are checked. The real SOSD smoke run completed eight operations
+at 1,024 records across Books and Facebook. Resume preserved all completed rows.
+
+See the [benchmark guide](docs/crossover_benchmark.md) for the counting arguments,
+saved evidence, validation scope and explicit missing-depth policy. This validates
+the runner. The full crossover experiment has not been run.
+
+Interruption tests verify that confirmation stops after Ctrl+C and that a retried
+worker discards the previous process's memory-usage sample.

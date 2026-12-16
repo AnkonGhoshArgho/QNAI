@@ -14,6 +14,9 @@ def _brand(parser):
 
 def main(argv=None):
     arguments = list(sys.argv[1:] if argv is None else argv)
+    if arguments[:1] == ["crossover"]:
+        from .crossover import main as crossover_main
+        return crossover_main(arguments[1:])
     if arguments[:1] != ["verify"] and any(value in ("-h", "--help") for value in arguments):
         parser = engine._parser()
         _brand(parser)

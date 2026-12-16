@@ -15,6 +15,16 @@ Construction now uses automatic, per-node coefficient precision by default.
 The [precision audit](docs/precision_policy.md) records the cause, mathematical
 bound, regression checks and remaining resource limit.
 
+The [crossover benchmark](docs/crossover_benchmark.md) compares corrected learned
+routing with matched separator trees on nested real SOSD Books and Facebook
+subsets. It saves exact symbolic gate counts, qubits, component costs, threshold
+tables and plots without constructing the full large circuits:
+
+```sh
+.venv/bin/python -m pip install -r requirements.lock
+./run_qnai.sh crossover --output runs/crossover_books_facebook
+```
+
 ## Install
 
 Python 3.12 or newer is required. From the repository root:
