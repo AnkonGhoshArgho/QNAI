@@ -23,8 +23,11 @@ class AdaptivePolicy:
     max_evaluations: int = 64
     refinement_steps: int = 2
     max_model_fits: int = 100000
+    precision_policy: str = "auto"
 
     def __post_init__(self):
+        if self.precision_policy not in ("auto", "fixed"):
+            raise ValueError("precision_policy must be auto or fixed")
         for name, minimum in (("fanout_choices", 2), ("precision_choices", 0)):
             values = tuple(dict.fromkeys(_integer(value, name, minimum) for value in getattr(self, name)))
             if not values:
@@ -83,7 +86,7 @@ def _structure_id(root):
 
 
 def _config(policy):
-    return BuilderConfig(fanouts=(policy.fallback_fanout,), leaf_capacity=policy.fallback_leaf_capacity, precisions=policy.precision_choices, max_window=policy.max_window, max_depth=policy.max_depth, adaptive_policy=policy.to_dict())
+    return BuilderConfig(fanouts=(policy.fallback_fanout,), leaf_capacity=policy.fallback_leaf_capacity, precisions=policy.precision_choices, max_window=policy.max_window, max_depth=policy.max_depth, adaptive_policy=policy.to_dict(), precision_policy=policy.precision_policy)
 
 
 class _Recorder:
@@ -105,7 +108,7 @@ class _Recorder:
         candidates = []
         for precision in self.policy.precision_choices:
             self.reserve_fits(1)
-            candidates.append(fit_predictor(table, owned, precision))
+            candidates.append(fit_predictor(table, owned, precision, precision_policy=self.policy.precision_policy))
         return min(candidates, key=lambda item: (min(item.m + 1, item.e_high - item.e_low + 1), item.numerator_width(self.records.key_width), item.f))
 
     def record(self, root, name, details=None):

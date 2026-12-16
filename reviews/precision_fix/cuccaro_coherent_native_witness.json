@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "scope": "Actual native controlled modulo-8 Cuccaro MAJ/UMA adder. Complex amplitudes cover every source, target, two-control and external-reference basis state; all private carry helpers must return to zero.",
+  "primary_source": "https://arxiv.org/abs/quant-ph/0410184",
+  "full_state_error": 2.3232446719401365e-14,
+  "coherent_nonzero_input_amplitudes": 512,
+  "numpy_random_seed": 173,
+  "physical_qubits": 12,
+  "logical_gates": 50,
+  "native_gates": 750,
+  "native_operations": {
+    "cx": 300,
+    "t": 200,
+    "tdg": 150,
+    "h": 100
+  },
+  "source_sha256": {
+    "qnli_v3/__init__.py": "1df8d53aba539e667ec551426125665f9d045da050789b5e5071be3c3ea242cf",
+    "qnli_v3/circuits.py": "c64b80ca05d87442103d16fb9997a7344f3aaebd31a7f2561f894f1cb2d7a88b",
+    "qnli_v3/model.py": "de444bfe58ef01c02eb3134f07311eabb5c159878bc111cc7d6593f6adddc36b",
+    "qnli_v3/primitives.py": "7d83d22c992efbe6b83690a406a2ea394af34a335abe4def95242eae012ec2ea",
+    "qnli_v3/resources.py": "001884f4d6e0f975c7e731a01c93d1387a19abffb32655e4ce0163666a5f8093",
+    "qnli_v3/qsvt.py": "07da13fcd258934876a6afd0944d5eb0271aab7ec6ff45b143f1b3dffbbf1f86",
+    "qnli_v3/compact_qsvt.py": "ff2baf816a5394970fddd27a2d4adf1f46df446b649c3346d1d6f339151895bd",
+    "qnli_v3/shared.py": "90110604ac342471f101c0cbe6be3cdc95e79f9b67ebf803c3dce6d12117fe3d",
+    "qnli_v3/memory.py": "2079b944eba1c7b6e9348aca568db47a988fdf47715385d6ad051995b9a3d139",
+    "qnli_v3/traversal.py": "b8b7aa91e998448119ad99cd735c1ca0ef369b3607d178764138638c460a01d8",
+    "qnli_v3/validation.py": "a0ef29d09f15cfb57a6df285b4a4aff28c6950a21ec07230662db1707640b1f4",
+    "qnli_v3/calibrated.py": "904fa33408b76b41d1ae117c1caa5426a22c23ee2a13ac9cb12857db267b4983",
+    "qnli_v3/phase_plans/3980a16d46c3be96.json": "f8e44680e03be28f4e486832540756689df828587cf1f0b2352a15b5445a07ac",
+    "qnli_v3/phase_plans/4520c24cc55cac24.json": "d41e601c6a369040f4f23dbc3dede3479a53ec5daf7c2bef020e9b07057a3582",
+    "qnli_v3/phase_plans/70079639649fe7c1.json": "34608081641da43785edf3b6fd20ff65d43ef22c96556e67b461e8ea2e018b71",
+    "qnli_v3/phase_plans/90f38481fcde6c64.json": "1eb08c2d86eaadc823c08bd1614606ecef6813b6f1eed8552375855a3ee8baa1",
+    "qnli_v3/phase_plans/9508821ec984c398.json": "2bc6b0b6b9951c053e761c6d545c05235c380cb0ef4fda50d0ba686950f7e1e0",
+    "qnli_v3/phase_plans/a88fc579a71f5c22.json": "91322d8d45e8c1e5024c95a751837a5b40c35110ac724fb733a200c0150d4882",
+    "qnli_v3/phase_plans/d54bfc4be00bdbd9.json": "5b260ab8097f9bc451b66ba7e3f6e2c26d007d00a8b45244417c854d9346eb0c",
+    "scripts/generate_compact_witnesses.py": "7e3e83791aa9de3a2dd75eda2fa78b31e269a5ac593e45305d1391adb715cd9d"
+  },
+  "generator_command": "python scripts/generate_compact_witnesses.py"
+}

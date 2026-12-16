@@ -101,8 +101,11 @@ class BuilderConfig:
     max_window: int | None = None
     candidate_limit: int = 128
     adaptive_policy: str | dict | None = None
+    precision_policy: str = "auto"
 
     def __post_init__(self):
+        if self.precision_policy not in ("auto", "fixed"):
+            raise ValueError("precision_policy must be auto or fixed")
         for name, minimum in (("fanouts", 2), ("precisions", 0), ("tile_sizes", 1)):
             values = tuple(_integer(value, name, minimum) for value in getattr(self, name))
             if not values:
@@ -130,13 +133,18 @@ class BuilderConfig:
         result = dict(fanouts=list(self.fanouts), leaf_capacity=self.leaf_capacity, precisions=list(self.precisions), tile_sizes=list(self.tile_sizes), epsilon=self.epsilon, max_qubits=self.max_qubits, max_native_gates=self.max_native_gates, max_depth=self.max_depth, max_window=self.max_window, candidate_limit=self.candidate_limit)
         if self.adaptive_policy is not None:
             result["adaptive_policy"] = json.loads(self.adaptive_policy)
+        if self.precision_policy != "fixed":
+            result["precision_policy"] = self.precision_policy
         return result
 
     @classmethod
     def from_dict(cls, value):
-        if set(value) - {"adaptive_policy"} != set(cls().to_dict()):
+        optional = {"adaptive_policy", "precision_policy"}
+        if set(value) - optional != set(cls().to_dict()) - optional:
             raise ValueError("Invalid builder configuration fields")
-        return cls(**value)
+        parameters = dict(value)
+        parameters.setdefault("precision_policy", "fixed")
+        return cls(**parameters)
 
 
 def plateau_points(table, owned):
@@ -203,17 +211,10 @@ class Predictor:
         return dict(A=self.A, B=self.B, f=self.f, e_low=self.e_low, e_high=self.e_high, m=self.m, owned=list(self.owned))
 
 
-def fit_predictor(table, owned, precision, timing_sink=None):
-    started = time.perf_counter()
-    precision = _integer(precision, "precision", 0)
-    table = tuple(_integer(value, "table key", 0) for value in table)
-    if any(left > right for left, right in zip(table, table[1:])):
-        raise ValueError("Predictor table must be sorted")
+def _exact_line(table, owned):
     points = plateau_points(table, owned)
     if not points:
-        if timing_sink is not None:
-            timing_sink["fitting_seconds"] = timing_sink.get("fitting_seconds", 0.0) + time.perf_counter() - started
-        return Predictor(0, 0, precision, 0, 0, len(table), owned)
+        return points, (), Fraction(0), Fraction(0)
     ranks = tuple(bisect.bisect_left(table, threshold) for threshold in points)
     count = len(points)
     sum_x, sum_y = sum(points), sum(ranks)
@@ -221,6 +222,40 @@ def fit_predictor(table, owned, precision, timing_sink=None):
     numerator = count * sum(x * y for x, y in zip(points, ranks)) - sum_x * sum_y
     slope = max(Fraction(0), Fraction(numerator, denominator)) if denominator else Fraction(0)
     intercept = Fraction(sum_y, count) - slope * Fraction(sum_x, count)
+    return points, ranks, slope, intercept
+
+
+def resolve_precision(table, owned, requested, policy="auto", slope=None):
+    requested = _integer(requested, "precision", 0)
+    if policy not in ("auto", "fixed"):
+        raise ValueError("precision_policy must be auto or fixed")
+    if policy == "fixed" or owned[0] > owned[1]:
+        return requested
+    precision = max(requested, owned[1].bit_length() + 1)
+    if slope is None:
+        _, _, slope, _ = _exact_line(table, owned)
+    if slope > 0:
+        precision = max(precision, slope.denominator.bit_length() - slope.numerator.bit_length() - 1)
+        while round_ties_even(slope * (1 << precision)) == 0:
+            precision += 1
+    return precision
+
+
+def fit_predictor(table, owned, precision, timing_sink=None, precision_policy="fixed"):
+    started = time.perf_counter()
+    precision = _integer(precision, "precision", 0)
+    table = tuple(_integer(value, "table key", 0) for value in table)
+    owned = tuple(_integer(value, "owned endpoint", 0) for value in owned)
+    if len(owned) != 2:
+        raise ValueError("owned must contain two inclusive endpoints")
+    if any(left > right for left, right in zip(table, table[1:])):
+        raise ValueError("Predictor table must be sorted")
+    points, ranks, slope, intercept = _exact_line(table, owned)
+    precision = resolve_precision(table, owned, precision, precision_policy, slope)
+    if not points:
+        if timing_sink is not None:
+            timing_sink["fitting_seconds"] = timing_sink.get("fitting_seconds", 0.0) + time.perf_counter() - started
+        return Predictor(0, 0, precision, 0, 0, len(table), owned)
     scale = 1 << precision
     a, b = round_ties_even(slope * scale), round_ties_even(intercept * scale)
     proposed = Predictor(a, b, precision, 0, 0, len(table), owned)
@@ -231,6 +266,31 @@ def fit_predictor(table, owned, precision, timing_sink=None):
         timing_sink["fitting_seconds"] = timing_sink.get("fitting_seconds", 0.0) + fitted - started
         timing_sink["certification_seconds"] = timing_sink.get("certification_seconds", 0.0) + time.perf_counter() - fitted
     return result
+
+
+def predictor_diagnostics(snapshot):
+    rows = []
+    for node in snapshot.nodes:
+        model = node.model
+        if model is None:
+            continue
+        points, _, slope, intercept = _exact_line(node.table, node.owned)
+        predictions = tuple(model.predict(point) for point in points)
+        coefficient_error = max((abs((Fraction(model.A, 1 << model.f) - slope) * point
+                                     + Fraction(model.B, 1 << model.f) - intercept)
+                                 for point in (node.owned if points else ())), default=Fraction(0))
+        rows.append({"prefix": list(node.prefix), "span": [node.start, node.end], "leaf": node.is_leaf,
+                     "fractional_bits": model.f, "A": model.A, "B": model.B,
+                     "exact_slope": str(slope), "positive_exact_slope": slope > 0,
+                     "slope_underflow": slope > 0 and model.A == 0,
+                     "constant_exact_fit": bool(points) and slope == 0,
+                     "prediction_span": max(predictions) - min(predictions) if predictions else 0,
+                     "linear_quantization_error_bound": str(coefficient_error),
+                     "certified_rank_window": node.max_window, "full_rank_choices": node.m + 1})
+    return {"precision_policy": snapshot.config.precision_policy, "model_count": len(rows),
+            "positive_exact_slopes": sum(row["positive_exact_slope"] for row in rows),
+            "nonzero_quantized_slopes": sum(row["A"] != 0 for row in rows),
+            "slope_underflows": sum(row["slope_underflow"] for row in rows), "nodes": rows}
 
 
 @dataclass(frozen=True)
@@ -522,9 +582,12 @@ def _load_frozen_snapshot(records, config, learned, raw_root, layout):
             if not isinstance(raw_model, dict) or set(raw_model) != {"A", "B", "f", "e_low", "e_high", "m", "owned"}:
                 raise ValueError("Frozen model field validation failed")
             model = Predictor(**raw_model)
-            permitted = (spec.precision,) if spec is not None and spec.precision is not None else config.precisions
+            requested = (spec.precision,) if spec is not None and spec.precision is not None else config.precisions
+            permitted = tuple(resolve_precision(table, owned, precision, config.precision_policy) for precision in requested)
             if model.owned != owned or model.m != len(table) or model.f not in permitted or not model.certify(table):
                 raise ValueError("Frozen predictor certificate validation failed")
+            if config.precision_policy == "auto" and model.A == 0 and _exact_line(table, owned)[2] > 0:
+                raise ValueError("Frozen automatic precision lost a positive fitted slope")
         node = Node(start, end, table, owned, prefix, tuple(children), model)
         budget = _window_budget(config, spec, model)
         if budget is not None and node.max_window > budget:
@@ -538,7 +601,7 @@ def _load_frozen_snapshot(records, config, learned, raw_root, layout):
     return _finish_snapshot(records, config, learned, root, nodes, layout)
 
 
-def build_snapshot(records, fanout=4, leaf_capacity=16, precision=8, learned=True, config=None, layout=None, timing_sink=None):
+def build_snapshot(records, fanout=4, leaf_capacity=16, precision=8, learned=True, config=None, layout=None, timing_sink=None, precision_policy="auto"):
     started = time.perf_counter()
     profile = {"fitting_seconds": 0.0, "certification_seconds": 0.0}
     if not isinstance(records, Records):
@@ -547,7 +610,7 @@ def build_snapshot(records, fanout=4, leaf_capacity=16, precision=8, learned=Tru
         raise ValueError("learned must be a Boolean")
     if config is None:
         fanouts = (fanout,) if isinstance(fanout, int) else tuple(fanout)
-        config = BuilderConfig(fanouts=fanouts, leaf_capacity=leaf_capacity, precisions=(precision,))
+        config = BuilderConfig(fanouts=fanouts, leaf_capacity=leaf_capacity, precisions=(precision,), precision_policy=precision_policy)
     elif not isinstance(config, BuilderConfig):
         raise ValueError("config must be BuilderConfig")
     if layout is not None and (not isinstance(layout, LayoutSpec) or layout.root.span != (0, records.n)):
@@ -576,7 +639,8 @@ def build_snapshot(records, fanout=4, leaf_capacity=16, precision=8, learned=Tru
         node_learned = learned if spec is None or spec.learned is None else spec.learned
         if node_learned:
             precisions = (spec.precision,) if spec is not None and spec.precision is not None else config.precisions
-            candidates = [fit_predictor(table, owned, fractional, timing_sink=profile) for fractional in precisions]
+            candidates = [fit_predictor(table, owned, fractional, timing_sink=profile,
+                                        precision_policy=config.precision_policy) for fractional in precisions]
             model = min(candidates, key=lambda item: (item.e_high - item.e_low, item.numerator_width(records.key_width), item.f))
             certification_start = time.perf_counter()
             certified = model.certify(table)

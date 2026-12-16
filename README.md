@@ -10,6 +10,11 @@ circuit. Queries use no measurements, resets, postselection or query-dependent C
 calls. Dataset values are frozen read-only constants rather than unknown quantum
 input or assumed constant-cost hardware QRAM.
 
+Version 0.2.1 fixes positive slopes being rounded to zero on native-width keys.
+Construction now uses automatic, per-node coefficient precision by default.
+The [precision audit](docs/precision_policy.md) records the cause, mathematical
+bound, regression checks and remaining resource limit.
+
 ## Install
 
 Python 3.12 or newer is required. From the repository root:
@@ -72,6 +77,10 @@ unchanged real-data samples.
   precision, learned nodes, exact separator nodes, local fallback, splits and merges.
 - Exact rational fitting and plateau certificates cover the complete owned integer
   query domain, including gaps and duplicates. Window budgets never truncate coverage.
+- Automatic precision treats requested fractional widths as lower bounds. It bounds
+  linear-score quantization error by one quarter of a rank and retains every
+  positive fitted slope. `--precision-policy fixed` enables explicit fixed-width
+  comparisons. Actual widths and underflow diagnostics are saved per node.
 - Sparse coherent catalogs select shared arithmetic. Direct access and guarded
   reusable tiles include their complete selectors and inverse operations.
 - Raw, common-prefix and base-delta tiles support resident binary or count correction.
@@ -114,30 +123,40 @@ integrated range witness has a certified total state-error bound of `4.73e-11` a
 a requested tolerance of `1e-10`. The standalone project additionally tests its
 public package, command help, installed phase plans and frozen replay.
 
+The current precision-fix release passed **207 tests and eight subtests**. The four
+unchanged real-data samples retain all twenty positive fitted slopes, with zero
+underflows. Fourteen predictors now vary over their owned domains. Remaining
+constant discrete predictions and the cost of real coefficient arithmetic are
+reported separately from slope retention.
+
 The preserved real-data smoke evaluation contains four Books/Facebook sample
 cases, four primary comparison arms and frozen-layout ablations. Of 96 candidates,
 92 completed both query operations and four hit the qubit cap after completing
 point metrics. The separator with direct memory was selected in all four cases.
 These small samples do not establish a learned-index resource advantage or
 large-scale speedup.
+They used the old underflowing fixed-precision seed and should not be used to judge
+the quality or cost of correctly represented learned predictors.
 
 [VALIDATION.md](VALIDATION.md) records the evidence and limitations. Results,
 source hashes, reviewed certificates and rejection outcomes are preserved under
 [results](results) and [reviews](reviews). The internal `qnli_v3` namespace and
-historical identifiers remain unchanged so those engine hashes can be checked.
-The public project and API are QNAI.
+historical identifiers remain available. The original source is archived in
+`qnai/archives/v0.2.0/` so its hashes and earlier results can still be checked.
+The public project and API are QNAI, with automatic precision enabled in new runs.
 
 To replay a saved benchmark candidate:
 
 ```sh
 .venv/bin/python scripts/replay_candidate.py \
+  --source-version v0.2.0 \
   --candidate results/real_release/books_200M_uint32_8/separator_direct/candidate_0000
 ```
 
 To regenerate default coherent and native certificates:
 
 ```sh
-.venv/bin/python scripts/generate_compact_witnesses.py --epsilon 1e-10
+.venv/bin/python scripts/generate_compact_witnesses.py --epsilon 1e-10 --output runs/current_certificates
 ```
 
 ## Real-data benchmarks

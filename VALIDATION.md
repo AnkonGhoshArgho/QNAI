@@ -1,5 +1,12 @@
 # Implementation and validation record
 
+The record below describes the original fixed-precision release. The current
+0.2.1 precision repair is documented in [docs/precision_policy.md](docs/precision_policy.md).
+Its complete suite passed **207 tests and eight subtests**, with no failures,
+errors or skips. New evidence is saved separately in results/precision_fix/ and
+reviews/precision_fix/. The older performance rows used underflowing predictors
+and are not an evaluation of correctly represented learned routing.
+
 QNAI implements the revision-6 architecture using the preserved audited engine. The component map is in
 IMPLEMENTATION_PLAN.md, and runnable commands are in README.md. The saved results below belong to the audited engine before the public QNAI name.
 
@@ -162,10 +169,11 @@ separate research and deployment questions.
 
 ## Standalone QNAI packaging
 
-The public package and command are qnai. The audited qnli_v3 engine and its phase
-plans, tests and witness generators remain byte-identical to the original release.
-engine_release_manifest.json records those original hashes. release.py checks the
-engine identity, evidence freshness and the standalone release manifest.
+The public package and command are qnai. The original source is preserved in
+qnai/archives/v0.2.0/source.zip, checked against its archive manifest and original
+release hashes. The active implementation includes the automatic precision repair.
+release.py checks current evidence against current sources, historical evidence
+against its preserved source, and the complete standalone release manifest.
 Standalone package checks run in addition to the historical engine suite and are
 saved in results/standalone_validation.xml. The complete runtime installs from this
 repository without the parent research workspace.
@@ -176,3 +184,17 @@ passed. A normal wheel was installed into an isolated directory outside the sour
 tree. Both packages imported from that installation, all seven phase-plan files
 were present, and the default degree-141 certificate revalidated. The package
 record is results/standalone_package.json.
+
+## Current precision repair
+
+The real-data audit changes neither keys nor topology. All twenty positive fitted
+slopes in the four reference snapshots are retained, compared with twenty
+underflows at the earlier zero-bit setting. Exact-rank checks and coefficient
+error checks passed, and the corrected snapshots round-tripped.
+
+The current integrated range witness contains 22,549 logical gates, 224,163 native
+gates and 83 wires including the external reference. Its observed logical state
+error is 7.25400e-12 and its certified total bound is 4.72959e-11 at tolerance
+1e-10. Certificates are under reviews/precision_fix/. The corrected Books point
+probe exceeded the original logical emission cap and retains its explicit
+rejection rather than an invented gate total. Resource optimization remains open.

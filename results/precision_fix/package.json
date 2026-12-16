@@ -1,0 +1,21 @@
+{
+  "historical_archive_installed_and_verified": true,
+  "isolated_install": "both packages imported from installed wheel outside source tree",
+  "native_key_width": 64,
+  "source_sha256": {
+    "pyproject.toml": "60b9baf31866bbf486f54ad157f963fd1f98465da009567abc50524b0f5e39d6",
+    "qnai/__init__.py": "7aafae806c3cf6bef9102833c08170340921b114a0cbec3b61fdeed922bb6b57",
+    "qnai/historical.py": "eab29ebd07931cff9f541dbad63ada92436d9033814362118a3dc6f8e1fe5cc1",
+    "qnli_v3/adaptive.py": "eb3feddaad5fc48783d5c33a53dea59725dd837db11749f67371c4395bc07e67",
+    "qnli_v3/cli.py": "2c9bb1d3293c3a433ea54a39e19c8eae8c29d6244b37bb27dfa39eeed6e91194",
+    "qnli_v3/construction.py": "47ba2c8c7f284d12504a7b45a0e6ba99d5adec257343b3e2c157fc556cc7ef47",
+    "qnli_v3/model.py": "de444bfe58ef01c02eb3134f07311eabb5c159878bc111cc7d6593f6adddc36b",
+    "qnli_v3/planner.py": "c6c0565ea9ed5be73b3d10f658f09a08f29d49e646409cf5b49f1b45d26e8fdc",
+    "scripts/check_precision.py": "a7d119ce3dd5a5c1d3fc29d036fa220d3aad867c5fd6b61092d2cfa91a40f21a",
+    "tests/test_precision_policy.py": "0f8ba6896a5d7e83d050c8f488b8ca1362232ebd716dab3111f0715aee12e403"
+  },
+  "status": "PASS",
+  "version": "0.2.1",
+  "wheel_sha256": "875f4c5422d1fe5d3f8ce5b4f054ffbb51b71d360ae0f1162967cf9746222e24",
+  "zero_requested_fractional_bits_rescued": true
+}

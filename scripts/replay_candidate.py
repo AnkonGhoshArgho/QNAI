@@ -3,6 +3,9 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+import os
+import subprocess
+import tempfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -57,9 +60,21 @@ def main():
     parser.add_argument("--candidate", type=Path, required=True)
     parser.add_argument("--operation", choices=["point", "range", "both"], default="both")
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--source-version", choices=["current", "v0.2.0"], default="current")
     args = parser.parse_args()
     if args.output is not None and args.output.exists():
         raise ValueError("Replay output must be a new file")
+    if args.source_version != "current":
+        from qnai.historical import extract_source
+        with tempfile.TemporaryDirectory(prefix="qnai-historical-replay-") as folder:
+            extract_source(folder, args.source_version)
+            command = [sys.executable, str(Path(folder) / "scripts/replay_candidate.py"),
+                       "--candidate", str(args.candidate.resolve()), "--operation", args.operation]
+            if args.output is not None:
+                command.extend(("--output", str(args.output.resolve())))
+            subprocess.run(command, check=True, cwd=folder,
+                           env=dict(os.environ, PYTHONPATH=folder, PYTHONNOUSERSITE="1"))
+        return
     output = replay(args.candidate, args.operation)
     if args.output is not None:
         _write_json(args.output, output)

@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import xml.etree.ElementTree as ET
+import zipfile
 
 
 ROOT = Path(__file__).resolve().parent
@@ -22,17 +23,28 @@ def files():
     paths += [p for folder in ("reviews", "results") for p in (ROOT / folder).rglob("*")
               if p.is_file() and p.suffix in (".json", ".md", ".xml")]
     paths += [path for path in (ROOT / "docs").rglob("*") if path.is_file()]
+    paths += [path for path in (ROOT / "qnai/archives").rglob("*") if path.is_file()]
     return sorted(paths)
 
 
 def verify_evidence():
+    history = json.loads((ROOT / "qnai/archives/v0.2.0/manifest.json").read_text())
+    archive_path = ROOT / "qnai/archives/v0.2.0/source.zip"
+    if digest(archive_path) != history["archive_sha256"]:
+        raise ValueError("Historical source archive hash mismatch")
+    with zipfile.ZipFile(archive_path) as archive:
+        if set(archive.namelist()) != set(history["files"]):
+            raise ValueError("Historical archive file list mismatch")
+        archived = {name: hashlib.sha256(archive.read(name)).hexdigest() for name in archive.namelist()}
+    if archived != history["files"]:
+        raise ValueError("Historical source file hash mismatch")
     original = json.loads((ROOT / "engine_release_manifest.json").read_text())["files"]
     frozen = {name: expected for name, expected in original.items()
               if name.startswith(("qnli_v3/", "tests/", "scripts/"))}
     for name, expected in frozen.items():
-        if digest(ROOT / name) != expected:
-            raise ValueError(f"The audited engine differs from its original release: {name}")
-    for name in ("validation.xml", "standalone_validation.xml"):
+        if archived.get(name) != expected:
+            raise ValueError(f"The archived engine differs from its original release: {name}")
+    for name in ("validation.xml", "standalone_validation.xml", "precision_fix/validation.xml"):
         suites = list(ET.parse(ROOT / "results" / name).getroot())
         if not suites or not sum(int(suite.attrib.get("tests", 0)) for suite in suites):
             raise ValueError(f"The saved validation run contains no tests: {name}")
@@ -48,14 +60,15 @@ def verify_evidence():
             if not isinstance(hashes, dict):
                 continue
             for name, expected in hashes.items():
-                if digest(ROOT / name) != expected:
+                current = path.relative_to(ROOT).parts[1:2] == ("precision_fix",)
+                if digest(ROOT / name) != expected and (current or archived.get(name) != expected):
                     raise ValueError(f"Evidence is stale: {path.relative_to(ROOT)} for {name}")
     for filename in ("coherent_default_witness.json", "coherent_default_native_certificate.json", "cuccaro_coherent_native_witness.json"):
         witness = json.loads((ROOT / "reviews" / filename).read_text())
         if witness["status"] != "PASS":
             raise ValueError(f"Review witness did not pass: {filename}")
         for name, expected in witness.get("source_sha256", {}).items():
-            if digest(ROOT / name) != expected:
+            if digest(ROOT / name) != expected and archived.get(name) != expected:
                 raise ValueError(f"Witness evidence is stale for {name}")
     return True
 

@@ -1,0 +1,112 @@
+{
+  "application_epsilon": 1e-06,
+  "canonical_layout_identifier": "5b3451b195609689c648b94158c50f4ba5288d5aab3d4b11e45a3bf6f37745cb",
+  "classical_build_seconds": 0.00021391687914729118,
+  "construction_timing": {
+    "certification_seconds": 4.141777753829956e-05,
+    "fitting_seconds": 0.00011020805686712265,
+    "topology_seconds": 3.9499253034591675e-05,
+    "total_seconds": 0.00019112508744001389
+  },
+  "epsilon_scope": "TOTAL_RANGE_WORKLOAD_STATE_ERROR",
+  "operations": {},
+  "per_range_call_epsilon": 1e-06,
+  "point_calls": 1,
+  "predictor_diagnostics": {
+    "model_count": 3,
+    "nodes": [
+      {
+        "A": 1,
+        "B": 2612422329,
+        "certified_rank_window": 2,
+        "constant_exact_fit": false,
+        "exact_slope": "1073741824/6477442764076745037",
+        "fractional_bits": 33,
+        "full_rank_choices": 2,
+        "leaf": false,
+        "linear_quantization_error_bound": "1474209552519532048607579221/6955101208355365892011327488",
+        "positive_exact_slope": true,
+        "prediction_span": 0,
+        "prefix": [],
+        "slope_underflow": false,
+        "span": [
+          0,
+          8
+        ]
+      },
+      {
+        "A": 6,
+        "B": 222251958,
+        "certified_rank_window": 3,
+        "constant_exact_fit": false,
+        "exact_slope": "5326698260/496525668705647671",
+        "fractional_bits": 29,
+        "full_rank_choices": 5,
+        "leaf": true,
+        "linear_quantization_error_bound": "12882035213943580166559983/133285094294705462340222976",
+        "positive_exact_slope": true,
+        "prediction_span": 2,
+        "prefix": [
+          0
+        ],
+        "slope_underflow": false,
+        "span": [
+          0,
+          4
+        ]
+      },
+      {
+        "A": 6,
+        "B": 12510611082,
+        "certified_rank_window": 5,
+        "constant_exact_fit": false,
+        "exact_slope": "2235763341/3380408805661868290",
+        "fractional_bits": 33,
+        "full_rank_choices": 5,
+        "leaf": true,
+        "linear_quantization_error_bound": "578420410268549740225298977/3629686316857035984952360960",
+        "positive_exact_slope": true,
+        "prediction_span": 3,
+        "prefix": [
+          1
+        ],
+        "slope_underflow": false,
+        "span": [
+          4,
+          8
+        ]
+      }
+    ],
+    "nonzero_quantized_slopes": 3,
+    "positive_exact_slopes": 3,
+    "precision_policy": "auto",
+    "slope_underflows": 0
+  },
+  "range_calls": 0,
+  "reason": "Logical gate emission cap exceeded",
+  "snapshot_hash": "467296519ef4a9a0f43cc4a11f456e28c76b078071c00bde12c7a9d960416987",
+  "spec": {
+    "access": "direct",
+    "compression": "raw",
+    "correction": "binary",
+    "fanouts": [
+      2
+    ],
+    "layout": null,
+    "leaf_capacity": 4,
+    "learned": true,
+    "lookup": "direct",
+    "max_depth": null,
+    "max_window": null,
+    "precision_policy": "auto",
+    "precisions": [
+      0
+    ],
+    "preparation": "compact",
+    "swap_size": 1,
+    "tile_core": 1,
+    "traversal": "path"
+  },
+  "status": "REJECTED",
+  "total_construction_seconds": 4.869047458982095
+}

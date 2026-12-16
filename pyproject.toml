@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qnai"
-version = "0.2.0"
+version = "0.2.1"
 description = "QNAI - Quantum Native Adaptive Index"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -24,6 +24,7 @@ include = ["qnai*", "qnli_v3*"]
 
 [tool.setuptools.package-data]
 qnli_v3 = ["phase_plans/*.json"]
+qnai = ["archives/*/*.json", "archives/*/*.zip"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

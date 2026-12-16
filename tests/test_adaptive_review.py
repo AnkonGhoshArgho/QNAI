@@ -102,7 +102,7 @@ def test_query_workloads_are_deterministic_and_count_actual_duplicates():
 
 def benchmark_fixture_result(records, spec, output, changed=False, **settings):
     output.mkdir(parents=True, exist_ok=True)
-    config = BuilderConfig(fanouts=spec.fanouts, leaf_capacity=spec.leaf_capacity, precisions=spec.precisions)
+    config = BuilderConfig(fanouts=spec.fanouts, leaf_capacity=spec.leaf_capacity, precisions=spec.precisions, precision_policy=spec.precision_policy)
     layout = LayoutSpec.from_dict(spec.layout) if spec.layout is not None else None
     snapshot = build_snapshot(records, config=config, learned=spec.learned, layout=layout)
     if changed and spec.learned and spec.traversal == "full_id":

@@ -15,7 +15,7 @@ def propose_candidates(records, *, fanouts=(4,), leaf_capacities=(16,), precisio
                        corrections=("binary", "count"), traversals=("path",),
                        lookups=("direct",), swap_sizes=(1,), preparations=("compact",),
                        compressions=("raw", "prefix", "delta"), max_depth=None,
-                       max_model_fits=100000):
+                       max_model_fits=100000, precision_policy="auto"):
     from .adaptive import AdaptivePolicy, generate_layouts
     from .memory import tile_candidates
 
@@ -32,7 +32,7 @@ def propose_candidates(records, *, fanouts=(4,), leaf_capacities=(16,), precisio
                                         fallback_leaf_capacity=capacity, max_window=window,
                                         max_depth=max_depth, max_layouts=max_layouts,
                                         max_proposals=max_proposals, refinement_steps=refinement_steps,
-                                        max_model_fits=max_model_fits)
+                                        max_model_fits=max_model_fits, precision_policy=precision_policy)
                 generated = generate_layouts(records, policy)
                 reports.append(generated.report)
                 for layout in generated:
@@ -49,7 +49,7 @@ def propose_candidates(records, *, fanouts=(4,), leaf_capacities=(16,), precisio
     specs, seen, core_reports = [], set(), []
     for fanout, capacity, precision, learned, window, layout in layouts:
         config = BuilderConfig(fanouts=fanout, leaf_capacity=capacity, precisions=precision,
-                               max_window=window, max_depth=max_depth)
+                               max_window=window, max_depth=max_depth, precision_policy=precision_policy)
         try:
             snapshot = build_snapshot(records, config=config, learned=learned, layout=layout)
         except ValueError as error:
@@ -73,11 +73,12 @@ def propose_candidates(records, *, fanouts=(4,), leaf_capacities=(16,), precisio
                                                  compression, window,
                                                  None if layout is None else layout.to_dict(),
                                                  correction, traversal, lookup, swap_size, preparation,
-                                                 max_depth=max_depth)
+                                                 max_depth=max_depth, precision_policy=precision_policy)
                             if spec.identifier not in seen:
                                 specs.append(spec)
                                 seen.add(spec.identifier)
     report = {"policy": "ADAPTIVE_CONTIGUOUS_REGIONS" if adaptive else "BALANCED_PROFILE_GRID",
+              "precision_policy": precision_policy,
               "adaptive_reports": reports, "tile_proposals": core_reports,
               "complete_proposed_specs": len(specs),
               "axes": dict(fanouts=list(fanouts), leaf_capacities=list(leaf_capacities),

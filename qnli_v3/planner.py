@@ -35,10 +35,11 @@ class CandidateSpec:
     swap_size: int = 1
     preparation: str = "compact"
     max_depth: int | None = None
+    precision_policy: str = "auto"
 
     def __post_init__(self):
         BuilderConfig(fanouts=self.fanouts, leaf_capacity=self.leaf_capacity, precisions=self.precisions,
-                      max_window=self.max_window, max_depth=self.max_depth)
+                      max_window=self.max_window, max_depth=self.max_depth, precision_policy=self.precision_policy)
         if self.access not in ("direct", "tile") or self.compression not in ("raw", "prefix", "delta"):
             raise ValueError("Invalid memory candidate")
         if isinstance(self.tile_core, bool) or not isinstance(self.tile_core, int) or self.tile_core < 1:
@@ -129,7 +130,8 @@ def evaluate_candidate(records, spec, output, epsilon=1e-6, point_calls=1, range
             config = BuilderConfig(fanouts=spec.fanouts, leaf_capacity=spec.leaf_capacity,
                                    precisions=spec.precisions, epsilon=call_epsilon,
                                    max_qubits=max_qubits, max_native_gates=max_native_gates,
-                                   max_window=spec.max_window, max_depth=spec.max_depth)
+                                   max_window=spec.max_window, max_depth=spec.max_depth,
+                                   precision_policy=spec.precision_policy)
             layout = None
             if spec.layout is not None:
                 from .model import LayoutSpec
@@ -141,6 +143,10 @@ def evaluate_candidate(records, spec, output, epsilon=1e-6, point_calls=1, range
             result["construction_timing"] = timing
             snapshot.save(output / "snapshot.json")
             result["snapshot_hash"] = snapshot.snapshot_hash
+            from .model import predictor_diagnostics
+            result["predictor_diagnostics"] = predictor_diagnostics(snapshot)
+            if spec.precision_policy == "auto" and result["predictor_diagnostics"]["slope_underflows"]:
+                raise ValueError("Automatic precision lost a positive fitted slope")
             memory = dict(access=spec.access, tile_core=spec.tile_core, compression=spec.compression,
                           correction=spec.correction, traversal=spec.traversal,
                           lookup=spec.lookup, swap_size=spec.swap_size)

@@ -56,6 +56,7 @@ def _parser():
     benchmark.add_argument("--budget-per-arm", type=_positive, default=4)
     benchmark.add_argument("--fanouts", type=_positive, nargs="+", default=[2, 4, 8])
     benchmark.add_argument("--precisions", type=_nonnegative, nargs="+", default=[0, 8, 16, 32])
+    benchmark.add_argument("--precision-policy", choices=["auto", "fixed"], default="auto")
     benchmark.add_argument("--leaf-capacities", type=_positive, nargs="+", default=[16])
     benchmark.add_argument("--max-layouts", type=_positive, default=8)
     benchmark.add_argument("--max-proposals", type=_positive, default=128)
@@ -90,6 +91,8 @@ def _parser():
     run.add_argument("--fanouts", type=_positive, nargs="+", default=[4])
     run.add_argument("--leaf-capacities", type=_positive, nargs="+", default=[16])
     run.add_argument("--precisions", type=_nonnegative, nargs="+", default=[8, 32])
+    run.add_argument("--precision-policy", choices=["auto", "fixed"], default="auto",
+                     help="auto treats requested precisions as lower bounds and prevents positive-slope underflow")
     run.add_argument("--tile-sizes", type=_positive, nargs="*", default=[])
     run.add_argument("--compression", choices=["raw", "prefix", "delta"], nargs="+", default=["raw", "prefix", "delta"])
     run.add_argument("--epsilon", type=float, default=1e-6,
@@ -143,7 +146,7 @@ def main(argv=None):
             query_count=args.query_count, query_seed=args.query_seed, ablations=args.ablations,
             proposal_settings=dict(fanouts=tuple(args.fanouts), precisions=tuple(args.precisions),
                 leaf_capacities=tuple(args.leaf_capacities), max_layouts=args.max_layouts,
-                max_proposals=args.max_proposals, max_qubits=args.max_qubits),
+                max_proposals=args.max_proposals, max_qubits=args.max_qubits, precision_policy=args.precision_policy),
             compile_settings={name: getattr(args, name) for name in ("epsilon", "point_calls", "range_calls",
                 "max_qubits", "max_logical_gates", "max_native_gates", "case_timeout", "save_circuits")})
         print(json.dumps(report, indent=2))
@@ -189,13 +192,14 @@ def main(argv=None):
         corrections=tuple(args.corrections), traversals=tuple(args.traversals),
         lookups=tuple(args.lookups), swap_sizes=tuple(args.swap_sizes),
         preparations=tuple(args.preparations), compressions=tuple(args.compression), max_depth=args.max_depth,
-        max_model_fits=args.max_model_fits)
+        max_model_fits=args.max_model_fits, precision_policy=args.precision_policy)
     refinement = AdaptivePolicy(fanout_choices=tuple(args.fanouts), precision_choices=tuple(args.precisions),
                                leaf_capacity=args.leaf_capacities[0], fallback_fanout=args.fanouts[0],
                                fallback_leaf_capacity=args.leaf_capacities[0], max_window=args.max_window,
                                max_depth=args.max_depth, refinement_steps=args.refinement_steps,
                                max_layouts=args.max_layouts, max_proposals=args.max_proposals,
-                               max_evaluations=max(1, args.refinement_budget + 1), max_model_fits=args.max_model_fits) if args.builder == "adaptive" and args.refinement_steps else None
+                               max_evaluations=max(1, args.refinement_budget + 1), max_model_fits=args.max_model_fits,
+                               precision_policy=args.precision_policy) if args.builder == "adaptive" and args.refinement_steps else None
     report = plan(records, specs, args.output, candidate_limit=args.candidate_limit, provenance=provenance_record,
                   proposal_report=proposals, refinement_policy=refinement,
                   refinement_budget=args.refinement_budget,

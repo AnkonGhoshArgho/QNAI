@@ -23,7 +23,7 @@ def test_arbitrary_contiguous_topology_mixed_modes_and_precision_roundtrip():
         TreeSpec(5, 8, (TreeSpec(5, 6, learned=False), TreeSpec(6, 8, learned=True, precision=1)), learned=False),
     ), learned=True, precision=13)
     layout = LayoutSpec(tree, policy={"caller": "arbitrary contiguous spans"})
-    snapshot = build_snapshot(records, layout=layout, config=BuilderConfig(precisions=(0,)))
+    snapshot = build_snapshot(records, layout=layout, config=BuilderConfig(precisions=(0,), precision_policy="fixed"))
     assert snapshot.height == 2
     assert {len(node.children) for node in snapshot.nodes if node.children} == {2, 3}
     assert {node.model.f for node in snapshot.nodes if node.model is not None} == {0, 1, 7, 13, 19}
@@ -59,7 +59,7 @@ def test_duplicate_unreachable_span_stays_stored_and_correct():
 
 
 def test_frozen_snapshot_validates_actual_model_without_refitting():
-    snapshot = build_snapshot(Records((1, 3), key_width=2), layout=LayoutSpec(TreeSpec(0, 2, learned=True, precision=0)))
+    snapshot = build_snapshot(Records((1, 3), key_width=2), layout=LayoutSpec(TreeSpec(0, 2, learned=True, precision=0)), precision_policy="fixed")
     frozen = snapshot.to_dict()
     replacement = Predictor(0, 0, 0, 0, 1, 2, (0, 3))
     assert replacement.certify((1, 3))

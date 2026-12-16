@@ -1,0 +1,102 @@
+{
+  "candidate_specs": [
+    {
+      "candidate_id": 0,
+      "identifier": "a59de1c67f5b4b4ce1d4e6e8c104ca6a08606ff704073afa722c12ade69251e6",
+      "spec": {
+        "access": "direct",
+        "compression": "raw",
+        "correction": "binary",
+        "fanouts": [
+          2
+        ],
+        "layout": null,
+        "leaf_capacity": 4,
+        "learned": false,
+        "lookup": "direct",
+        "max_depth": null,
+        "max_window": null,
+        "precision_policy": "auto",
+        "precisions": [
+          0
+        ],
+        "preparation": "compact",
+        "swap_size": 1,
+        "tile_core": 1,
+        "traversal": "path"
+      }
+    },
+    {
+      "candidate_id": 1,
+      "identifier": "5b3451b195609689c648b94158c50f4ba5288d5aab3d4b11e45a3bf6f37745cb",
+      "spec": {
+        "access": "direct",
+        "compression": "raw",
+        "correction": "binary",
+        "fanouts": [
+          2
+        ],
+        "layout": null,
+        "leaf_capacity": 4,
+        "learned": true,
+        "lookup": "direct",
+        "max_depth": null,
+        "max_window": null,
+        "precision_policy": "auto",
+        "precisions": [
+          0
+        ],
+        "preparation": "compact",
+        "swap_size": 1,
+        "tile_core": 1,
+        "traversal": "path"
+      }
+    }
+  ],
+  "evaluation_limit": 2,
+  "generation_policy": {
+    "adaptive_reports": [],
+    "axes": {
+      "corrections": [
+        "binary"
+      ],
+      "fanouts": [
+        2
+      ],
+      "leaf_capacities": [
+        4
+      ],
+      "lookups": [
+        "direct"
+      ],
+      "precisions": [
+        0
+      ],
+      "preparations": [
+        "compact"
+      ],
+      "traversals": [
+        "path"
+      ],
+      "windows": [
+        null
+      ]
+    },
+    "complete_proposed_specs": 2,
+    "global_optimality_claim": false,
+    "policy": "BALANCED_PROFILE_GRID",
+    "precision_policy": "auto",
+    "tile_proposals": [
+      {
+        "generation": "CALLER",
+        "proposed_tile_cores": [],
+        "snapshot_hash": "609c8e700071ef9937afde2bbcfd65151bcd30568b97ea386f45898b388e6add"
+      },
+      {
+        "generation": "CALLER",
+        "proposed_tile_cores": [],
+        "snapshot_hash": "82189e506cc21d7945e1d93101a5817b65cd26e6d7da38c10734e6d86de06eca"
+      }
+    ]
+  }
+}
