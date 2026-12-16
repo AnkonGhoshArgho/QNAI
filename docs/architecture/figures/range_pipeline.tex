@@ -1,0 +1,14 @@
+\begin{tikzpicture}[>=Latex,font=\small,
+ box/.style={draw=ink!60,rounded corners=2pt,align=center,minimum height=12mm,text width=39mm,fill=paper},
+ arr/.style={->,thick,draw=ink!75}]
+\node[box] (l) at (0,0) {Compute lower rank\\retain its path};
+\node[box] (u) at (4.8,0) {Compute upper rank\\retain its path};
+\node[box,fill=blue!7] (s) at (9.6,0) {Compute count\\QSVT offset state};
+\node[box,fill=green!7] (d) at (9.6,-1.8) {Shift to global position\\load key and payload};
+\node[box] (c) at (4.8,-1.8) {Clear exact helpers\\and count};
+\node[box] (v) at (0,-1.8) {Reverse both rank\\computations};
+\draw[arr] (l)--(u);\draw[arr] (u)--(s);\draw[arr] (s)--(d);
+\draw[arr] (d)--(c);\draw[arr] (c)--(v);
+\node[align=center,text width=137mm,font=\footnotesize] at (4.8,-2.9)
+ {Two boundary paths remain live. Rank arithmetic and preparation reuse compatible cleared workspace.};
+\end{tikzpicture}

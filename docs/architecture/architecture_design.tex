@@ -1,0 +1,920 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.82in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,array,longtable,enumitem,xcolor,graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{hyperref,fancyhdr}
+\DeclareMathSizes{10}{10}{8}{6}
+\definecolor{ink}{HTML}{18334B}
+\definecolor{paper}{HTML}{F4F7FA}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=blue!60!black,
+ pdftitle={QNLI: Complete Architecture Design},pdfauthor={QNLI architecture specification}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small QNLI architecture specification}
+\fancyhead[R]{\small Revision 6}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+\setlength{\emergencystretch}{3em}
+\setlist{itemsep=3pt,parsep=0pt,topsep=4pt}
+\setcounter{tocdepth}{1}
+\newcommand{\ket}[1]{\lvert#1\rangle}
+\newcommand{\bra}[1]{\langle#1\rvert}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\lb}{\operatorname{lower\_bound}}
+\newcommand{\Ans}{\operatorname{Ans}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\smalltable}{\small\renewcommand{\arraystretch}{1.16}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newenvironment{proof}{\par\noindent\textit{Proof.}\ }{\hfill$\square$\par}
+\title{\textcolor{ink}{QNLI: Complete Architecture Design}\\[3pt]
+\large Configurable architecture, component proofs, and resource contracts}
+\author{Consolidated architecture decision \textbar\ Revision 6}
+\date{16 December 2026}
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+
+\textbf{Architecture.} QNLI is a static hierarchy over sorted classical records. Certified affine predictors can replace routing levels or narrow an exact search. A retained sequence of child choices identifies the current node and makes traversal reversible. Point queries return an exact answer. Range queries use two exact ranks and phase-correct quantum singular value transformation (QSVT) to prepare a uniform state over the matching records.
+
+\textbf{What changes in this revision.} Fanout, balanced fallback, coefficient precision, correction budgets, tile sizes, and application accuracy are configurable. The builder freezes a certified layout before producing the final query circuit. Component proofs connect data partitioning, integer prediction, coherent memory, path inversion, exact point lookup, and phase-correct range preparation. A separate reference profile records reproducible experimental settings.
+
+\textbf{Design goal.} Use structure found in unchanged real data while remaining correct for irregular data, missing keys, gaps, and duplicates. A smaller path register is a specific storage improvement. Removing query-dependent angle arithmetic is a specific circuit simplification. Neither establishes a reduction in total gates or total live qubits without the full comparison described here.
+
+\textbf{Status.} This specification provides mathematical component proofs and an end-to-end theorem under explicit kernel and synthesis contracts. Finite checks and small compiled witnesses support individual mechanisms. These proofs are not machine-checked, and the complete index circuit and production QSVT phase certificate remain implementation obligations. Measured resource savings require matched real-data benchmarks.
+
+\textbf{Scope.} A frozen classical dataset is compiled into coherent read-only circuits. Training, layout construction, and QSVT phase generation happen classically once per snapshot or precision setting. Every query-dependent operation executes coherently, including memory selection and cleanup. Queries may be in superposition and entangled with other systems. Unknown quantum records, quantum training, intermediate measurements, postselection, and inexpensive hardware quantum random-access memory are outside this design.
+
+\section{Principles and architectural parameters}\label{sec:principles}
+The architecture separates mathematical correctness from resource selection. Exact certificates and reversible circuits establish the answer. A static builder then chooses a feasible implementation using the actual dataset and a declared cost model. A model is useful only when its complete cost is lower than the search work it removes. Fixed numbers in the reference profile are experimental settings. They are not restrictions on the mathematical architecture or assumptions about the data distribution.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.20\linewidth}>{\raggedright\arraybackslash}p{0.73\linewidth}@{}}
+\toprule
+Principle & Final decision and reason \\
+\midrule
+\endhead
+Exact answers & Use exact integer ranks, exact comparisons, and a final point-membership check. Prediction accuracy never substitutes for answer correctness. \\
+One query foundation & Both operations use the same rank contract for every threshold. This removes special behavior for missing point keys and makes the range extension easier to verify. \\
+Data adaptation & Allow variable-size leaves and a variable-height hierarchy. Fit quality and full resource cost determine where to partition. \\
+Explicit memory & Compile every coherent descriptor, separator, key, and payload selection. Logical localization alone earns no resource discount. \\
+Budgeted caching & Consider key-only caches, exact compression, and direct access. A wide cache is rejected when it exceeds the qubit cap or adds more cost than it removes. \\
+Reversible execution & Preserve queries and child-path digits. Integer kernels clear their private work exactly. The complete range state, including QSVT leakage, satisfies a declared error bound. \\
+Static decisions & Freeze topology, path widths, models, certificates, kernels, and QSVT phases before querying. Quantum control follows a public circuit schedule. \\
+Fair comparison & Give the exact separator baseline the same path encoding, memory, arithmetic, cleanup, and QSVT preparation options. \\
+Real-data evidence & Use unchanged real keys for resource comparisons. Small constructed cases serve correctness checks only and supply no performance evidence. \\
+Conditional benefit & Include a feasible optimized separator in the complete candidate set. Report when the selected implementation uses little or no prediction. \\
+\bottomrule
+\end{longtable}
+
+
+\subsection{Which decisions are configurable}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.70\linewidth}@{}}
+\toprule
+Parameter & Architectural rule \\
+\midrule
+\endhead
+Internal fanout & Choose an integer $F_v\geq2$ for each internal node, with nonempty child spans. Non-power-of-two fanouts are supported. \\
+Balanced fallback & Choose a public fallback fanout $m_0\geq2$ and leaf capacity $C_0\geq1$. Check its complete feasibility under the application budget. \\
+Model precision & Select finite integer coefficient widths and fractional precision $f_v\geq0$. Certify the actual quantized function and its arithmetic widths. \\
+Correction windows & Derive exact coverage from certified errors. Window budgets guide fitting and partitioning, and never truncate required coverage. \\
+Key tiles & Choose positive integer core lengths and compatible guard widths under the full live-qubit cap. Keep direct access when a cache is unfavorable. \\
+Range accuracy & The application supplies a coherent error requirement. Allocate it to filtering, phase generation, and native synthesis before comparing candidates. \\
+\bottomrule
+\end{longtable}
+
+The practical builder explores a finite, recorded candidate set within its construction budget. The architecture permits other values, while the search procedure need not enumerate every possible tree or precision. Candidate generation, phase finding, and certificate verification have finite work limits. An unfinished or uncertified candidate is rejected. Candidate microkernels may be compiled during planning. The selected topology, catalogs, register widths, and phases are frozen before final circuit generation and query execution.
+
+Adaptive choices can couple different nodes. A large fanout can widen a stage's path slot. A large coefficient can widen a shared arithmetic buffer. The planner therefore evaluates complete layouts rather than adding isolated per-node savings.
+
+\section{Data model, notation, and public interfaces}
+Let $D=((k_0,d_0),\ldots,(k_{N-1},d_{N-1}))$ be sorted by nondecreasing key. Each key is an unsigned $w$-bit integer, and each payload occupies $P$ bits. Equal keys remain separate records. Stable ordering determines their positions. The mathematical interface allows any integer width $w\geq1$ and payload width $P\geq0$. The reference workload profile uses native 32-bit and 64-bit keys. It preserves their original values.
+
+The dataset can be empty. Set $q=\max(1,\lceil\log_2(N+1)\rceil)$ so ranks from zero through $N$ always fit. An empty dataset needs no hierarchy and has constant missing-point and empty-range answers.
+
+\begin{longtable}{@{}>{$}l<{$}>{\raggedright\arraybackslash}p{0.75\linewidth}@{}}
+\toprule
+\text{Symbol} & Meaning \\
+\midrule
+\endhead
+N,w,P & Number of records, key width, and payload width. \\
+k_i,d_i & Key and payload of the record at global position $i$. \\
+q & Width of global rank and position registers. \\
+t & Threshold supplied to the exact rank operation. \\
+r_D(t) & Number of stored keys strictly smaller than $t$. \\
+x & Key supplied to point lookup. \\
+a,b & Inclusive lower and upper range endpoints. \\
+\ell,u,c & Lower rank, upper rank, and number of matching records. \\
+v,[s_v,t_v) & A node and its contiguous global record span. The subscripted $t_v$ is a span endpoint, not the query threshold. \\
+I_v & Integer query interval owned by node $v$. \\
+T_v,m_v & Node's searched key table and its number of entries. \\
+z_v(t),p_v(t) & Exact local rank and predicted local rank. \\
+A_v,B_v,f_v & Nonnegative slope numerator, signed intercept numerator, and node fractional precision. \\
+F_v,m_0,C_0 & Node fanout, configured fallback fanout, and fallback leaf capacity. \\
+f_g & Public fractional precision of a compatible compiled catalog. \\
+e_v^-,e_v^+ & Certified lower and upper bounds on exact rank minus prediction. \\
+L,R,W & Inclusive correction-rank endpoints and candidate count $W=R-L+1$. \\
+H,V & Maximum tree edge height and number of stored nodes. \\
+b_d,\gamma_d,\pi_d & Public digit width, retained child choice, and path prefix at stage $d$. \\
+S_{\rm path} & Bits retained in one complete traversal path, $\sum_{d=1}^H b_d$. \\
+n,M,j & Active offset width, implicit power-of-two support, and offset position. \\
+s_c,K,d_{\rm Q} & Initial good-state amplitude, filter order, and QSVT polynomial degree. \\
+\eta,\zeta & Real-part ancilla and reusable predicate-phase ancilla. \\
+B,h_{\max} & Tile core length and maximum number of correction keys in the catalog. \\
+\epsilon & Allowed error of one range call, with $0<\epsilon<1$. \\
+\epsilon_{\rm filter},\epsilon_{\rm phase},\epsilon_{\rm synth} & Filtering, phase-generation, and native-synthesis error allowances. \\
+\epsilon_{\rm total},n_{\rm calls} & Application error budget and maximum number of compatible calls. \\
+Q_{\rm cap} & Public limit on total peak live qubits, including queries and results. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Exact rank}
+The common operation is
+\begin{equation}
+r_D(t)=\bigl|\{i:k_i<t\}\bigr|,\qquad 0\leq t\leq 2^w.
+\label{eq:rank}
+\end{equation}
+The extra threshold $2^w$ is a sentinel above every key and returns $N$. It is needed when the upper range endpoint is the largest representable key. All rank inputs use $w+1$ bits. For otherwise invalid encodings above $2^w$, define the returned rank and path to be zero. The ordinary threshold, sentinel, and invalid cases are distinguished coherently, so this total definition requires no measurement.
+
+\subsection{Point interface}
+For a present key, return a found flag, its first global position, and its payload. For a missing key, return an all-zero answer. Write this packed bit string as $\Ans_D(x)$. The public operation is
+\begin{equation}
+\ket{x}\ket{y}\ket{0}_{\rm private}
+\longmapsto
+\ket{x}\ket{y\oplus\Ans_D(x)}\ket{0}_{\rm private}.
+\label{eq:point}
+\end{equation}
+The answer register $y$ is arbitrary. It cannot be borrowed as clean scratch. A present record at position zero with a zero payload is distinguished from a missing record by the found flag.
+
+\subsection{Range interface}
+The range operation accepts $w$-bit endpoints and zero-initialized result registers. For $c>0$, its ideal result is
+\begin{equation}
+\ket{a,b}\ket{0}_{\rm empty}
+\frac{1}{\sqrt c}\sum_{i=\ell}^{u-1}\ket{i}\ket{k_i}\ket{d_i}
+\ket{0}_{\rm private}.
+\label{eq:range}
+\end{equation}
+For an empty or reversed range, set the empty flag to one and leave the other result registers zero. Position is part of the output because repeated keys can identify different records. This is a state-preparation interface, so it requires initially zero result registers.
+
+The ideal interfaces preserve query amplitudes, relative phases, and external entanglement. Each ideal range branch has its own normalized result and retains its original query amplitude. The implemented point oracle is exact in the logical model. The implemented range circuit approximates the full ideal state within the error budget in Section~\ref{sec:qsvt}.
+
+\section{Hierarchy and record ownership}
+\begin{figure}[htbp]
+\centering
+\resizebox{0.96\linewidth}{!}{\input{figures/overview.tex}}
+\caption{Adaptive hierarchy with explicit coherent catalog access.}
+\label{fig:overview}
+\end{figure}
+
+Each node owns a contiguous record span. An internal node divides its span into nonempty contiguous child spans. A leaf searches the keys in its span. There is no fixed three-level limit, and a sufficiently inexpensive model can make the entire dataset one leaf.
+
+\subsection{Internal separators and duplicate handling}
+For children numbered $0,\ldots,F_v-1$, store the maximum key of each child except the last. These $F_v-1$ separators form $T_v$. The exact child is
+\[
+z_v(t)=\lb(T_v,t)=\bigl|\{j:T_v[j]<t\}\bigr|.
+\]
+Equality therefore selects the earliest eligible child. This rule is necessary when a duplicate run crosses child boundaries. At a leaf, $T_v$ is its actual record-key sequence, and the same lower-bound operation gives the local insertion position.
+
+The builder assigns an owned threshold interval $I_v$ to each node. Intersect the parent's interval with the thresholds that choose this child. The first child owns values at or below its separator. A middle child owns values strictly above the previous separator and at or below its separator. The final child owns values above the last separator. Repeated separators can create empty owned intervals. Such nodes remain valid stored spans but are unreachable by valid traversal thresholds.
+
+For a nonempty owned interval, exact child selection preserves ownership. Induction from the root reaches the leaf whose local rank plus $s_v$ equals the global rank. A threshold above every key reaches the final leaf and returns $N$.
+
+
+\subsection{Adaptive construction and configurable fallback}
+Each internal node may choose its own integer fanout $F_v\geq2$. It cannot have more children than records in its span. Partition boundaries, leaf sizes, and tree height are selected from the actual data and complete resource costs. A leaf size is independent of a tile size, so a large learned leaf can use a small correction tile.
+
+The application or construction policy supplies a fallback fanout $m_0\geq2$ and leaf capacity $C_0\geq1$. Split a span of $n>C_0$ records into $\min(m_0,n)$ nonempty contiguous parts whose sizes differ by at most one. Stop at $n\leq C_0$. For $N>0$, this produces a finite balanced separator tree with height at most
+\[
+H_0=\left\lceil\log_{m_0}\max(1,N/C_0)\right\rceil .
+\]
+Section~\ref{sec:proofs} proves this bound. It is a structural guarantee. The fallback must separately pass the qubit and compilation budgets.
+
+The builder can merge spans, grow leaves, or regroup children while preserving sorted contiguous ownership. A public height cap may constrain the search. Choosing the seed height as that cap preserves a logarithmic-height policy, but the architecture permits another declared cap. Report the actual height when that policy changes.
+
+An irregular region can use another routing level, a smaller leaf, or full exact local search. No smoothness assumption is needed for correctness. The reference fanouts 4, 16, and 64 are one candidate profile, rather than an architectural limit.
+
+\section{Predictors and exact error certificates}
+\subsection{Model family and arithmetic widths}
+Each model-assisted node has its own affine predictor,
+\begin{equation}
+p_v(t)=\clip_{[0,m_v]}
+\left(\left\lfloor\frac{A_vt+B_v}{2^{f_v}}\right\rfloor\right),
+\qquad A_v\geq0.
+\label{eq:predictor}
+\end{equation}
+Internal models predict child ranks. Leaf models predict local record ranks. A separator-only node uses full exact correction and does not require a predictor.
+
+Choose any finite nonnegative integer precision $f_v$ supported by the selected arithmetic plan. Fit and quantize a candidate, certify its exact floor-and-clamp function, and include coefficient storage, intermediate widths, and correction costs. More precision is accepted only when the complete tradeoff is favorable. A zero slope is valid and can lead to full exact correction.
+
+Different nodes can use different precisions, but coherent node selection does not dynamically resize registers. The primary implementation groups compatible nodes into catalogs with a public shift $f_g$ and public buffer widths. All mode and bank selectors are charged. Another valid layout rescales coefficients to a common maximum precision, which preserves the integer function exactly but can widen arithmetic. A variable-shift implementation is also possible only with its controlled shifting and workspace counted.
+
+Use exact signed intermediates and arithmetic floor division for negative numerators. Logical right shift of a negative value is not this operation. Clamp before converting a predicted or corrected quantity to an unsigned rank.
+
+If a catalog uses maximum slope $A_{\max}$ and maximum absolute intercept $B_{\max}$, a sufficient signed accumulator width is
+\[
+1+\left\lceil\log_2\left(A_{\max}(2^w-1)+B_{\max}+1\right)\right\rceil.
+\]
+The builder must also bound partial products, carries, and signed error additions in the selected arithmetic template. These widths are part of the resource certificate.
+
+The root's coefficients are public constants and can use exact shift-and-add simplifications. At other nodes, coherently loaded coefficients are quantum data. Use a reversible variable-coefficient multiplier or explicitly controlled constant-coefficient circuits, and charge the complete emitted implementation. Classical knowledge of each coefficient does not make quantum node selection free. Ripple-carry addition is an available low-workspace component \cite{cuccaro}, while multiplication and its cleanup have their own costs.
+
+\subsection{One certificate for every threshold}
+For each nonempty $I_v$, compute
+\begin{equation}
+e_v^- = \min_{t\in I_v}\bigl(z_v(t)-p_v(t)\bigr),\qquad
+e_v^+ = \max_{t\in I_v}\bigl(z_v(t)-p_v(t)\bigr).
+\label{eq:certificate}
+\end{equation}
+Certify after quantization, clipping, and all arithmetic simplifications. These bounds cover present keys, missing keys, and gaps. This is stronger than checking prediction errors only at stored keys.
+
+Exhaustive enumeration of the key universe is unnecessary. The exact local rank is constant on integer plateaus and changes immediately after a table value. The predictor is nondecreasing because $A_v\geq0$. Therefore exact rank minus prediction is nonincreasing on each plateau, and its extrema occur at the plateau endpoints.
+
+It suffices to evaluate the owned interval endpoints, each table value inside the interval, and each valid successor of a table value inside the interval. Remove duplicates and exclude points outside $I_v$. An empty owned interval needs no correctness certificate, but its compiled descriptor still receives safe behavior.
+
+Error-bounded linear prediction has established classical foundations \cite{pgm}. Here the certificate is for the quantized reversible function and is combined with an explicit quantum memory and cleanup contract.
+
+\subsection{Exact bounded correction}
+Given a threshold, form
+\begin{equation}
+L=\clip_{[0,m_v]}(p_v(t)+e_v^-),\qquad
+R=\clip_{[0,m_v]}(p_v(t)+e_v^+).
+\label{eq:window}
+\end{equation}
+Both sides saturate to the valid rank domain. The certificate gives $L\leq z_v(t)\leq R$. Search the keys $T_v[L],\ldots,T_v[R-1]$. Their lower bound plus $L$ is exactly $z_v(t)$. There are $W=R-L+1$ candidate ranks and at most $\lceil\log_2 W\rceil$ binary-search comparisons. A one-rank window needs no correction comparison.
+
+The rank $m_v$ is a legal answer but never a legal table-read address. Every controlled read has an explicit validity mask. When the window is too wide or the model adds cost, use full exact search on the table. The shared rank interface remains unchanged.
+
+
+\subsection{Data-dependent window selection}
+The builder chooses models and partitions, while the certified function determines which ranks must be searched. For a candidate node, evaluate the maximum actual $W(t)=R(t)-L(t)+1$ on its owned interval, or use the safe bound $e_v^+-e_v^-+1$. Clipping can make the actual maximum smaller.
+
+A construction budget on $W$ can accept a candidate, request more precision, split the span, or select full exact search. It cannot discard ranks merely to meet that budget. Use actual certificates to generate candidate breakpoints, and record the finite search policy. Smaller average prediction error alone does not justify a smaller worst-case window.
+
+\section{Path-encoded traversal and coherent node catalogs}
+\label{sec:path}
+\subsection{Retain child choices instead of complete node IDs}
+A traversal must retain enough information to undo its decisions. The primary representation stores each selected child number once. It does not store another complete node address at every level.
+
+At public stage $d$, allocate
+\[
+b_d=\left\lceil\log_2\max(1,F_{\max,d})\right\rceil
+\]
+bits, where $F_{\max,d}$ is the largest fanout of an internal node on that stage's frontier. A frontier containing only carried leaves needs no new digit. Write the chosen child as $\gamma_d$, zero-extended to this public width. The prefix is
+\begin{equation}
+\pi_0=\varnothing,\qquad
+\pi_d=\pi_{d-1}\Vert\gamma_d,\qquad
+S_{\rm path}=\sum_{d=1}^{H}b_d .
+\label{eq:path}
+\end{equation}
+Here $\Vert$ means concatenation of known wire sets. It adds no physical swaps or copying gates. For example, a five-way stage needs three bits, with three unused binary codes. Invalid codes return a zero invalid descriptor. One high-fanout node can widen the slot for every branch at that stage.
+
+For a complete fixed-fanout tree, the prefix directly identifies a node within its level. For an adaptive tree, the prefix still uniquely identifies its traversal state, but the descriptor selection must explicitly support this address. A path register is not a promise of free coherent memory.
+
+\subsection{Concrete layout for irregular trees}
+The first implementation uses a \emph{sparse prefix-addressed catalog at each public stage}. The builder lists every valid prefix and its descriptor. A unitary XOR loader tests the corresponding bit pattern and writes the descriptor into a temporary buffer. It includes the full coherent selection circuit even when the query selects a superposition of prefixes.
+
+Share common prefix tests through a reversible binary decoder trie instead of testing every row independently. The circuit walks this public trie, computes prefix-match controls into reusable work, XORs a matched row, and reverses each control before leaving its branch. This is a fixed gate schedule over all populated rows. It does not measure which branch matches.
+
+Only populated rows are emitted. Unlisted prefixes return a zero descriptor with a cleared validity flag. Thus a wide prefix does not require allocating a dense table with every possible padded address. It can still make each row's equality test more expensive, and those controls are counted. Root fields are public constants. Any grouping into width classes adds its bank selectors and controls to the cost.
+
+For $R_d$ rows of width $D_d$ and a binary decoder with $E_d$ edges, this direct shared-decoder template has $O(E_d+R_dD_d)$ reversible-gate cost and $O(|\pi_d|)$ decoding work, in addition to the descriptor buffer. The general bound is $E_d=O(R_d|\pi_d|)$. Regular dense frontiers can have $E_d=O(R_d)$ through shared prefixes. Count the actual emitted decoder, row bits, guards, and inverse rather than replacing these bounds by a free memory call.
+
+Each descriptor contains the node type, span start and length, searched-table location, model coefficients when used, error bounds, memory layout, and correction mode. Child order is fixed offline. Appending the exact child digit identifies the next catalog row, so this layout needs no query-time parent lookup or child-ID table. Offline node labels may remain in the builder and manifest.
+
+An alternative compact-ID catalog must include its prefix-to-ID mapping, address buffer, and inverse. A dense padded catalog must include its full padded size. Neither alternative inherits the sparse layout's accounting automatically. Keep an optimized full-ID traversal as a separately costed reference or fallback when prefix selection costs too many gates.
+
+\subsection{Fixed schedule and early leaves}
+The circuit executes $H$ routing stages, where $H$ is public. An internal node computes its exact child. A leaf writes zero in each remaining digit slot and is carried forward as the same logical leaf. Its descriptor appears under the extended zero prefix at later stages. A leaf has no genuine descendants, so these carried prefixes cannot collide with a valid descendant of that leaf.
+
+No query is measured to discover its depth. All mode flags are loaded, used as quantum controls, and unloaded. The terminal leaf-rank operation runs once after the routing stages. Unreachable nodes, empty owned intervals, and padded addresses have safe deterministic behavior. Average path length does not remove gates from the emitted schedule. Carried leaf descriptors can appear in several stage catalogs, and every repeated row is included in storage and gate counts.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/path_encoding.tex}}
+\caption{The retained path grows forward and is erased in reverse order.}
+\label{fig:path}
+\end{figure}
+
+\subsection{Clean transitions and exact inversion}
+Load the descriptor addressed by $\pi_{d-1}$, evaluate the selected predictor, and perform exact correction. Copy only the resulting child number into its fresh digit slot. Reverse correction, arithmetic, and descriptor loading. This gives a clean local operation
+\[
+\ket{t}\ket{\pi_{d-1}}\ket{0}_{\gamma_d}\ket{0}_{\rm work}
+\longmapsto
+\ket{t}\ket{\pi_{d-1}}\ket{\gamma_d(t,\pi_{d-1})}\ket{0}_{\rm work}.
+\]
+At an early leaf, the child number is defined to be zero. At the terminal stage, copy the global rank into its output and clear the local arithmetic instead.
+
+For inversion, first clear the terminal rank using the preserved threshold and complete path. Then visit stages in reverse order. Recompute a digit from the threshold and its earlier prefix, XOR it into its retained slot, and reverse the recomputation. This erases that digit exactly. The earlier prefix is still available because later digits are erased first. No discarded or overwritten information is reconstructed by guesswork.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/node_step.tex}}
+\caption{A local operation retains its child digit and clears temporary work.}
+\label{fig:node}
+\end{figure}
+
+Define the forward rank circuit by
+\begin{equation}
+\ket{t}\ket{0}_{\rm rank}\ket{0}_{\rm path}\ket{0}_{\rm work}
+\longmapsto
+\ket{t}\ket{r_D(t)}\ket{h(t)}\ket{0}_{\rm work},
+\label{eq:forwardrank}
+\end{equation}
+where $h(t)$ is the complete sequence of retained digits. Its true adjoint clears both the rank and path. The widened sentinel returns $N$ with a zero path and bypasses ordinary traversal. The query distinguishes this branch from an ordinary all-zero path.
+
+Each local compute--copy--uncompute is included in the cost of one forward rank circuit. Its cost is not just one forward search. Exact, phase-correct local kernels extend this argument by linearity to superposed queries and external entanglement.
+
+\subsection{What the path saving does and does not establish}
+Consider a complete four-way tree with eight edges on every root-to-leaf path. It contains $(4^9-1)/3=87\,381$ nodes, requiring 17-bit global IDs. The following counts concern one retained traversal only.
+
+\begin{table}[htbp]
+\centering
+\smalltable
+\begin{tabular}{@{}lr@{}}
+\toprule
+Representation & Retained bits \\
+\midrule
+Nine global IDs, including the known root & 153 \\
+Eight global IDs, with the root omitted & 136 \\
+Separate level-local IDs, with the root omitted & 72 \\
+Eight two-bit child choices & 16 \\
+\bottomrule
+\end{tabular}
+\caption{Illustrative path storage, excluding all other registers.}
+\end{table}
+The path uses 88.2\% fewer retained bits than eight global IDs and 77.8\% fewer than separate level-local IDs. An 89.5\% comparison includes the otherwise unnecessary known-root register. None is a total-system qubit saving. The circuit still needs query, output, rank, memory, and arithmetic registers.
+
+In general, charge the exact sum in Equation~\eqref{eq:path}. The bound $S_{\rm path}=O(\log N)$ requires bounded fanout and logarithmic height. Unrestricted stage fanouts do not inherit it automatically. Retaining a separate address for every level can take $O(\log^2 N)$ bits in the complete-tree example. Adaptive prefix decoding may add gates or scratch, so the planner compares complete circuits. Path storage is an established quantum traversal idea, rather than a claim of a new reversible-computing primitive \cite{qrisp}.
+
+\section{Coherent memory and reusable key tiles}
+\subsection{Physical access contract}
+A read-only loader preserves an address $j$ and XORs its stored word into an arbitrary target $z$:
+\[
+U_{\rm read}\ket{j}\ket{z}\ket{0}_{\rm work}
+=\ket{j}\ket{z\oplus\operatorname{word}(j)}\ket{0}_{\rm work}.
+\]
+An invalid or padded address returns a safe zero word with an appropriate validity control. Descriptors, separators, keys, and payloads all follow explicit read contracts. The selected node and address may be superposed or externally entangled.
+
+Dividing the dataset into local tables does not remove coherent selection over those tables. The emitted selector still covers every possible row in its public catalog. The layout therefore has explicit row counts, output widths, decoding circuits, and workspace. QROM constructions and resource-analysis frameworks provide relevant primitives \cite{babbush,qualtran}, but their exact resource formulas must match our unitary and cleanup requirements.
+
+\subsection{Which information to pack}
+At the public root, specialize constant descriptors and separators when this is cheaper. At small internal nodes, compare a packed descriptor-and-separator row with separate reads. At large internal nodes, consider only the certified separator window. At small leaves, compare a full key-only leaf cache with direct access. At large leaves, consider a guarded tile covering the correction window.
+
+Do not preload every candidate payload. After the exact position is available, point lookup fetches its answer record and range lookup fetches the prepared result positions. A final key-and-payload row can be packed if that reduces the complete cost. Endpoint correction caches do not contain all records of an arbitrary range.
+
+
+\subsection{Budget-aware tiles and complete boundary coverage}
+The correction ranks lie in $[L,R]$, and correction examines $h=R-L$ keys. Candidate-rank counts and key counts differ by one.
+
+Choose any positive integer core length $B$. For a catalog with certified maximum $h_{\max}\geq1$, store $B$ core keys and $h_{\max}-1$ following guard keys in each correction row. The total is
+\[
+T_{\rm correction}=B+h_{\max}-1.
+\]
+Select row $\lfloor L/B\rfloor$ and within-row offset $L\bmod B$. Its complete correction window fits even when $B<h_{\max}$. Every table has its own $\lceil m_v/B\rceil$ physical rows, including guards and padding. When $L=m_v$, $h=0$ and no correction read is needed.
+
+Point membership may also need $T_v[R]$ when $R<m_v$. Include that extra key or charge a separate final key read. A generic row covering both correction and the equality boundary uses
+\[
+T_{\rm point}=B+h_{\max}.
+\]
+This formula also covers $h_{\max}=0$ when only the membership key is needed. A complete leaf can instead load its exact key span once. Never read a sentinel rank as a table entry.
+
+The primary shared rank circuit clears its cache before returning. Point lookup therefore uses correction-only tiles and charges a later global record read for membership and payload. The extra equality slot is a coverage formula for a possible fused kernel, not a saved read in the primary schedule. Such a kernel is eligible only after defining and proving its additional retained outputs and inverse.
+
+The planner generates feasible core lengths from row-count changes, compression boundaries, and the live-qubit cap. Its candidate search is finite and recorded, but has no architectural maximum of 16 keys. A tile that does not fit, or adds more gates than it saves, is replaced by direct access. Include all buffers that coexist with the tile.
+
+Mask every comparison by address validity and the active correction window. Zero padding is not numerical infinity and does not contribute to rank. Prepacked aligned rows limit duplication, but larger guards increase it. For $T$ consecutive slots with starts separated by $B$, each valid key occurs in at most $\lceil T/B\rceil$ rows. The earlier two-row bound applies to correction rows only when $h_{\max}\leq B$.
+
+\subsection{Resident correction and cache cleanup}
+The loader XORs a selected tile into a zero cache. Compare two resident correction kernels: binary search with an explicit coherent key multiplexer, or parallel/sequential key comparisons followed by reversible counting. The latter returns $L$ plus the number of active cached keys smaller than the threshold. Count the allocated tile schedule, masks, and all inverse work in both cases.
+
+Copy the local answer, reverse the comparison work, and apply the true inverse tile loader. If the kernel swaps keys or rearranges the cache, reverse those changes before unloading. Preserve the address, query, and earlier path prefix until this cleanup is complete.
+
+The cache is reusable after a clean local step. Reversing the complete rank computation invokes that local step's inverse and can load and unload the same tile again. The design does not charge only one tile fetch for the entire query.
+
+\subsection{Exact key compression}
+Compare raw keys with these two lossless representations:
+\begin{itemize}
+\item \textbf{Shared prefix.} Store the shared high prefix and $r$ low bits per key. For $T$ slots, a fixed layout uses $(w-r)+Tr=w+(T-1)r$ data bits. Compare the query prefix first. A smaller or larger prefix determines the ordering without using only the low bits.
+\item \textbf{Base and deltas.} Store the first valid key $a_0$ and nonnegative differences from that key. If every difference fits in $r$ bits and the first zero difference is omitted, the layout uses $w+(T-1)r$ data bits. Compute $t-a_0$ with sufficient signed width. A negative difference is below every tile key. A difference at least $2^r$ is above every tile key. Other comparisons use the stored deltas.
+\end{itemize}
+Use a public residual width that covers every row of a catalog. Separate width banks are possible only with their coherent selection and peak allocation charged. A median per-row width does not specify the live cache size. Include validity metadata and all subtraction, reconstruction, carry, and inverse work beyond the data-bit formulas. The sentinel threshold bypasses ordinary key comparison.
+
+\subsection{Direct access, SelectSwap, and qubit limits}
+Direct unitary QROM is the reference implementation. A phase-correct SelectSwap implementation is a candidate when its additional banks and controlled swaps fit the qubit limit and reduce the declared objective \cite{selectswap}. All dirty workspace must be restored, including its correlations with external systems.
+
+The first implementation uses unitary adjoints for cleanup. Published lookup costs that rely on measurement-assisted erasure cannot be imported unchanged. Likewise, a saving in the $T$-gate count alone does not establish a saving in total gates, depth, or qubits.
+
+For a complete clean correction invocation, let $g_{\rm scalar}$ and $g_{\rm tile}$ be the costs of the actual selected loaders. If direct correction uses $n$ scalar-loader invocations, compare
+\[
+G_{\rm direct}=n g_{\rm scalar}+D,\qquad
+G_{\rm cached}=2g_{\rm tile}+C.
+\]
+Here $D$ and $C$ include all remaining forward and inverse correction, address, mask, compression, and selection operations. Count every loader invocation in $n$. Caching is accepted only when its complete cost is favorable and its maximum live allocation fits the cap. Apply this test to compatible complete catalogs, not an isolated favorable row.
+
+\subsection{Practical lesson from the existing Books layout}
+The saved layout analysis of 10,000 original 32-bit Books keys illustrates why the cache is optional. A complete 16-key block requires 512 raw data bits or 407 bits with a single public base-and-delta width covering all rows. A generic guarded 16-key correction window requires 31 slots, giving 992 raw bits or 812 delta-coded bits. Including its extra point-equality key raises those figures to 1,024 and 838 bits.
+
+These are cache data registers only. They exclude selection, arithmetic, retained paths, queries, and outputs, and establish no compiled gate or qubit saving. Smaller tiles or direct access may be preferable under a tight budget. The figures describe the saved alignment, not every future learned leaf partition. Recompute the widths and row counts after changing the layout. The accompanying \texttt{memory\_layout\_context.json} records their source identity.
+
+\section{Point-query execution}
+The point operation preserves the query and arbitrary public answer register.
+\begin{enumerate}
+\item Run $F_{\rm rank}$ on $x$, retaining the exact rank and child path.
+\item Check $r_D(x)<N$. Safely fetch the candidate key and the payload needed by the chosen final-answer layout.
+\item Compute the found bit from address validity and exact key equality. XOR the found bit, rank, and payload into the public answer under this condition. Missing queries leave the arbitrary answer register unchanged.
+\item Reverse equality work and candidate loading, then apply $F_{\rm rank}^{\dagger}$. All private registers return to zero.
+\end{enumerate}
+The rank certificate covers missing queries as well as present ones. Duplicates return their first occurrence because every separator and leaf correction uses lower bound. For a missing query above all keys, rank $N$ disables record access and output.
+
+\section{Range-query execution}
+Compute exact boundaries with
+\begin{equation}
+\ell=r_D(a),\qquad u=r_D(b+1),\qquad c=\max(0,u-\ell).
+\label{eq:boundaries}
+\end{equation}
+The addition $b+1$ uses $w+1$ bits and never wraps. For $a\leq b$, the matching positions are exactly $[\ell,u)$. If $a>b$, integer ordering gives $a\geq b+1$, hence $\ell\geq u$ and $c=0$.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/range_pipeline.tex}}
+\caption{Range execution retains two paths and loads matching records after preparation.}
+\label{fig:range}
+\end{figure}
+
+\begin{enumerate}
+\item Compute the widened upper threshold. Run $F_{\rm rank}$ for the lower endpoint and retain its rank and child path.
+\item Run the same rank core for the upper threshold with a second rank and child-path register. Reuse the arithmetic workspace cleared by the first call.
+\item Compute $c$ and copy the empty decision into the public flag. For nonempty queries, prepare an offset uniformly over $0,\ldots,c-1$ using phase-correct QSVT in Section~\ref{sec:qsvt}.
+\item Add $\ell$ to the offset, producing the global position. Coherently load the corresponding key and payload into the result registers. Empty queries keep these outputs zero.
+\item Clear the Boolean preparation helpers and count. Reverse the upper rank and path, the lower rank and path, and the widened-threshold work. Keep the query and result state. Both private QSVT control qubits remain within the declared state-error bound.
+\end{enumerate}
+Both boundary paths remain live through result preparation, while cleared arithmetic work can be reused. The paths contain reversible routing decisions derived from the preserved query. They contain no copied unknown records. Their complete storage and inverse costs are charged. Modular position addition and validity-masked record loading define safe unitaries even on the small unwanted offset component left by approximate QSVT.
+
+\section{Phase-correct QSVT range preparation}
+\label{sec:qsvt}
+\subsection{Prepare a simple state with a constant success bound}
+The exact count $c$ is available from the two ranks and remains unchanged during preparation. For $c>0$, let
+\[
+n=\lceil\log_2 c\rceil,\qquad M=2^n,\qquad
+\ket{g_c}=\frac{1}{\sqrt c}\sum_{j=0}^{c-1}\ket{j}.
+\]
+Apply Hadamard gates to the lowest $n$ bits of the zero offset register and leave its higher bits zero. Call this unitary $A_c$. It produces
+\[
+A_c\ket{0}=\frac{1}{\sqrt M}\sum_{j=0}^{M-1}\ket{j}.
+\]
+The predicate $j<c$ marks exactly the desired offsets. Its success probability and amplitude are
+\begin{equation}
+a_c=\frac{c}{M}>\frac12,\qquad s_c=\sqrt{a_c}\geq\frac{1}{\sqrt2}.
+\label{eq:success}
+\end{equation}
+When $c$ is a power of two, including $c=1$, $a_c=1$. The weak amplitude bound is convenient because it also covers the limiting worst case.
+
+There is no count-dependent rotation in $A_c$. The count need not be divided, and $M$ need not be materialized in a register. Preparation now amplifies a constant-size gap instead of computing the angle required by the previous calibrated construction.
+
+\subsection{Compute the Hadamard controls once}
+The first implementation retains one active-bit flag for each of the $q$ offset bits. For a nonempty count, bit $i$ is active exactly when
+\[
+f_i(c)=[c>2^i].
+\]
+Compute $c-1$ temporarily and form the suffix OR of its bits from the most significant end. These suffix values give all flags in a linear-size reversible circuit with explicit clean work. Copy the flags, then reverse the temporary subtraction and OR work. Mask the flags to zero when $c=0$.
+
+The flags remain fixed throughout QSVT. Each call to $A_c$ is a bank of flag-controlled Hadamard gates, and $A_c^\dagger=A_c$. Clear the flags from the unchanged count after the last call. This uses $q$ retained flag bits during preparation. A lower-workspace control circuit is allowed only as an explicitly costed alternative.
+
+\subsection{The transformation and its phase contract}
+Let $\Pi_{\rm in}$ project the offset onto zero, and let $\Pi_{\rm good}$ project onto $j<c$. Both projectors preserve the query, count, flags, and boundary paths. Over nonempty count branches,
+\[
+\Pi_{\rm good}A\Pi_{\rm in}
+=\sum_{c>0}s_c\ket{c,g_c}\bra{c,0}.
+\]
+Other preserved labels, including the original query, are implicit. Each count branch is an orthogonal block. The desired transformation replaces each positive singular value $s_c$ by a value close to $+1$.
+
+Amplitude amplification increases the marked component of a prepared state \cite{amplification}. Here use \emph{real-polynomial QSVT} and its phase-correct fixed-point construction \cite{qsvt}. This is stronger than making the success probability close to one. A count-dependent phase $e^{i\varphi(c)}$ could preserve each branch's measurement probabilities and still change a superposition of queries.
+
+The implementation uses the coherent real-part construction. A control ancilla selects phase sequences $\Phi$ and $-\Phi$ in superposition. Preparing and then undoing a Hadamard on that ancilla extracts the real polynomial in its zero branch. No ancilla is measured. Any remaining amplitude outside the desired state is included in the state-error bound.
+
+\subsection{A concrete filter with a provable error bound}
+Use the following conservative polynomial family as the first synthesis target:
+\begin{equation}
+P_K(s)=s\sum_{j=0}^{K}\frac{\binom{2j}{j}}{4^j}(1-s^2)^j,
+\qquad d_{\rm Q}=2K+1.
+\label{eq:filter}
+\end{equation}
+The polynomial is odd and real. For $0<s\leq1$, the infinite series equals $1/s$, so the finite positive sum gives $0<P_K(s)\leq1$. Odd symmetry gives $|P_K(s)|\leq1$ on $[-1,1]$, including $P_K(0)=0$. These are the conditions needed by the real-polynomial QSVT construction.
+
+On $1/\sqrt2\leq s\leq1$, each coefficient is at most one and $1-s^2\leq1/2$. Bounding the omitted terms by a geometric series gives
+\begin{equation}
+0\leq1-P_K(s)\leq2^{-K}.
+\label{eq:filterbound}
+\end{equation}
+This is a uniform analytical bound, not an inference from a few tested counts.
+
+The target overlap after the real-part construction is the real nonnegative number $P_K(s_c)$. Unitarity therefore bounds the \emph{entire} state error, including wrong offsets and private-ancilla leakage:
+\[
+\left\|\ket{\psi_c}-\ket{g_c}\ket{0}_{\rm private}\right\|_2^2
+=2-2P_K(s_c)\leq2^{1-K}.
+\]
+
+The application supplies the allowed per-call error $\epsilon$. Choose positive allowances with
+\[
+\epsilon_{\rm filter}+\epsilon_{\rm phase}+\epsilon_{\rm synth}\leq\epsilon.
+\]
+A sufficient filter order is
+\begin{equation}
+K=\left\lceil\log_2(2/\epsilon_{\rm filter}^2)\right\rceil .
+\label{eq:degree}
+\end{equation}
+Then the ideal finite filter contributes at most $\epsilon_{\rm filter}$ in state norm. The reference allocation uses $\epsilon_{\rm filter}=\epsilon/2$, $\epsilon_{\rm phase}=\epsilon_{\rm synth}=\epsilon/4$. It gives degree 87 at $\epsilon=10^{-6}$ and degree 141 at $\epsilon=10^{-10}$. The latter has an ideal filter error below $4.12\times10^{-11}$. These are polynomial degrees and counts of $A$ or $A^\dagger$ calls, rather than native gate counts.
+
+\subsection{A fully coherent circuit schedule}
+Generate the phase sequence classically and save it with its polynomial and precision certificate. For degree $d_{\rm Q}$, the alternating sequence has $d_{\rm Q}$ calls to $A$ or $A^\dagger$ and $d_{\rm Q}$ projected-phase operations. The $\Phi$ and $-\Phi$ branches share these calls because they differ only in the phase signs.
+
+Define $R_\Pi(\phi)=e^{i\phi(2\Pi-I)}$. For $d_{\rm Q}=2K+1$, freeze the convention
+\begin{equation}
+U_\Phi=R_{\rm good}(\phi_1)A
+\prod_{j=1}^{K}
+\left[R_{\rm in}(\phi_{2j})A^\dagger
+R_{\rm good}(\phi_{2j+1})A\right].
+\label{eq:phasedsequence}
+\end{equation}
+The product is written with increasing $j$ from left to right, and the rightmost factor acts first. A phase-finding library using another convention must supply a verified conversion.
+
+With real-part ancilla $\eta$, apply
+\begin{equation}
+\mathcal U_{\rm prep}=(H_\eta\otimes I)
+\left(\ket{0}\!\bra{0}_\eta\otimes U_\Phi+
+      \ket{1}\!\bra{1}_\eta\otimes U_{-\Phi}\right)
+(H_\eta\otimes I).
+\label{eq:realpart}
+\end{equation}
+The accepted ideal phases make the target matrix element of $\mathcal U_{\rm prep}$ equal to $P_K(s_c)$. The zero branch of $\eta$ is part of the target state, rather than a measured outcome.
+
+The first implementation allocates two explicit control qubits: a real-part ancilla and a reusable predicate-phase ancilla. A projected phase computes either $j<c$ or the zero-offset predicate into the latter, applies the required signed phase, and reverses the predicate computation. The sign is controlled by the real-part ancilla. All extra controls, comparator work, and multi-controlled zero tests are decomposed and counted.
+
+For predicate ancilla $\zeta$, computing the predicate, applying $e^{-i\phi Z_\eta Z_\zeta}$, and reversing the predicate gives the two required phase signs. The middle operation is a controlled-NOT from $\eta$ to $\zeta$, a $Z$ rotation of angle $2\phi$ on $\zeta$, and the same controlled-NOT again. Guard the rotation on nonempty queries. The primary implementation temporarily flips the public empty flag before the sequence, uses it as a positive nonempty control, and restores it afterward. This needs no separate guard qubit. It implements the phase on the complement of the projector as well, preserving Equation~\eqref{eq:realpart}.
+
+The complete schedule is:
+\begin{enumerate}
+\item Compute and retain the active-bit flags from $c$. Temporarily flip the empty flag and prepare the real-part ancilla in $\ket{+}$.
+\item Apply the alternating $A,A^\dagger$ and projected-phase sequence, with opposite phase signs on the two real-part branches.
+\item Apply the final Hadamard to the real-part ancilla. Restore the empty flag and clear the Boolean predicate workspace and active-bit flags.
+\item Keep both QSVT control qubits as private output until the query finishes. The ideal predicate-phase qubit is zero, while native rotation approximation can leave a small component on it. Their combined undesired amplitude is included in the full state-error certificate. Do not measure, reset, or postselect them.
+\end{enumerate}
+The zero-offset test acts only on the offset register. It must not reflect the unknown query, count, paths, or flags about their all-zero state. The good-offset test uses the preserved count and has no record-memory access.
+
+For $c=0$, set every active-bit flag to zero and coherently disable the nonempty QSVT transformation. The two outer Hadamards cancel. The offset and private qubits stay zero, while the empty flag returns to one. Implement controlled phase gates with their full phases. In each guarded rotation, synthesize one single-qubit rotation and use its true adjoint for the opposite-angle factor. This makes the empty branch cancel exactly, including at the native gate level.
+
+The two exact rank circuits are outside this loop. QSVT repeats neither boundary search nor record loading. The record key and payload are loaded once after a global position is available.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/qsvt_preparation.tex}}
+\caption{QSVT repeats simple offset operations, not rank or record access.}
+\label{fig:qsvt}
+\end{figure}
+
+\subsection{Phase generation, synthesis, and total precision}
+The symbolic polynomial proves that a suitable ideal phase sequence exists. A phase-finding program must additionally produce a numerically stable sequence and certify that its realized polynomial has the required overlap. A floating-point success-probability plot is insufficient. Use interval or high-precision residual bounds over the full interval, with the complete phase convention and real-part circuit fixed.
+
+There are two valid certificate routes. One encloses a valid ideal phase solution and bounds the sum of angle deviations from it. The other directly certifies the real target overlap of the realized circuit on the whole amplitude interval. For the latter, a state error $\delta$ requires overlap at least $1-\delta^2/2$. A polynomial residual of order $\delta$ alone does not prove a state error of order $\delta$.
+
+Certify the chosen allowances for the ideal filter, phase generation and representation, and native-gate synthesis. The reference split is a convenient profile rather than a required ratio. For a factor $e^{i\phi Z}$, changing its angle by $\Delta\phi$ changes its operator by at most $|\Delta\phi|$. The sum of these bounds over the actual controlled phase factors must not exceed $\epsilon_{\rm phase}$. The sum of native approximation errors must not exceed $\epsilon_{\rm synth}$. Include any phase corrections and approximated controlled gates in these sums.
+
+For every valid coherent input, the final range circuit must satisfy
+\[
+\left\|\ket{\widetilde\Psi}-\ket{\Psi_{\rm ideal}}\right\|_2\leq\epsilon.
+\]
+The accuracy is application-dependent. The same bound holds with external entanglement because the construction is block diagonal in the preserved queries and the bound is uniform on every block. Subsequent exact position shifts, safe record loaders, and inverses preserve this norm bound.
+
+Integer boundaries remain exact. Finite QSVT filtering is approximate even before rotation synthesis. Ideal predicate computations clear their work, but synthesized single-qubit rotations can leave a small component on the predicate-phase qubit as well as the real-part qubit. Keep both allocated through cleanup and include them in the error bound. Boolean predicate workspace and count-derived flags use exact circuits. Avoid claiming an exact uniform state from a finite approximate filter. Algebraic restrictions also prevent generic exact Clifford+$T$ preparation for arbitrary counts \cite{synthesis}.
+
+
+For at most $n_{\rm calls}\geq1$ compatible sequential uses and application budget $\epsilon_{\rm total}$, a conservative choice is $\epsilon\leq\epsilon_{\rm total}/n_{\rm calls}$. The composition proof is in Section~\ref{sec:proofs}. It assumes each ideal call receives its declared initialized result and work registers. Use the same accuracy contract for every compared indexing method.
+
+\subsection{Resource consequence}
+Each $A$ call uses at most $q$ controlled Hadamard gates. With clean ripple-style comparators and explicit workspace, each good or zero-offset predicate has $O(q)$ elementary reversible cost. Consequently the preparation has $O(q\log(1/\epsilon_{\rm filter}))$ such operations, plus synthesis of $O(\log(1/\epsilon_{\rm filter}))$ fixed phases. Synthesis also depends on its own error allowance. For a fixed proportional allocation, this becomes $O(q\log(1/\epsilon))$ reversible operations. Preparation requires $O(q)$ workspace and a constant number of QSVT control qubits.
+
+These are existence bounds for the chosen low-workspace templates. They remove the previous quantum division and trigonometric angle registers, but add many simple predicate and preparation calls. A reduction in practical gate count or peak qubits must be checked against the actual earlier circuit at the same accuracy. Neither the degree nor the asymptotic bound proves an end-to-end advantage. QSVT is an established primitive. Its integration and complete cost in this index are the subject of evaluation.
+
+\section{Resource accounting and acceptance conditions}
+\subsection{What the gate total contains}
+Report the complete forward and inverse gates for descriptors, model arithmetic, signed clipping, correction, all memory selection, record loading, output controls, QSVT controls, rotation synthesis, and cleanup. Report the chosen logical basis and its decompositions. Include controlled versions of gates where required. If a target connectivity is imposed, report the resulting routing gates and depth separately.
+
+The reference native basis contains Pauli-$X$, Hadamard, phase $S$ and its adjoint, $T$ and its adjoint, and controlled-NOT gates. Decompose every Toffoli and larger controlled gate with an explicitly frozen, phase-correct template. Synthesize the required rotations into the same basis at the declared accuracy.
+
+The first cost objective is total native logical gates under a declared peak-qubit cap. Also report controlled-NOT count, Toffoli count before decomposition, $T$ and adjoint-$T$ counts after decomposition, depth, and rotation-synthesis precision. A different objective, such as $T$ count, defines a separately labeled selection experiment. Do not claim simultaneous optimality in all metrics.
+
+Let $C$ be the cost of one forward rank computation in Equation~\eqref{eq:forwardrank}, including its clean local operations, prefix-catalog selection, and retained path. With identical lower and upper blocks, a range query has
+\begin{equation}
+G_{\rm range}=4C+G_{\rm remaining}.
+\label{eq:rangecost}
+\end{equation}
+The factor four represents two forward and two inverse rank computations. The remaining term includes the successor, count, empty flag, active-flag computation and cleanup, QSVT preparation, position shift, and final record loading. If the endpoint blocks differ, replace $4C$ by $2(C_{\rm lower}+C_{\rm upper})$.
+
+Similarly, a point call costs $2C_{\rm point}+G_{\rm point,remaining}$. The remaining term includes membership reads and their inverses, exact equality and its cleanup, payload access, and output XORs. A saved candidate-key read is credited only when the selected layout actually supplies that key without another loader invocation.
+
+When learned and separator versions use the same remaining operations, their difference is four times their rank-cost difference. Their fractional gate saving is
+\[
+\frac{4(C_{\rm separator}-C_{\rm learned})}
+     {4C_{\rm separator}+G_{\rm remaining}}.
+\]
+Shared result preparation can dilute a boundary-search improvement. If different workspace limits force different memory or preparation implementations, compare full totals instead of canceling the remaining term.
+
+
+\subsection{Explicit QSVT cost ledger}
+For the two-control realization in Section~\ref{sec:qsvt}, degree $d_{\rm Q}$ counts $d_{\rm Q}$ uses of $A$ or $A^\dagger$. It also counts $d_{\rm Q}$ projected phases, each containing a predicate computation and its inverse. The native-gate ledger must include
+\[
+G_{\rm prep}=
+G_{\rm flags}+G_{\rm flags}^{\dagger}
++d_{\rm Q}G_A
++\sum_{\nu=1}^{d_{\rm Q}}
+\left(2G_{{\rm predicate},\nu}+G_{{\rm phase},\nu}\right)
++G_{\rm outer}.
+\]
+Here $G_{\rm outer}$ includes the two real-part Hadamards and any additional controls or phase corrections not already included. Phase costs include nonempty guards, coherent sign selection, and native synthesis. This is a ledger for an emitted sequence, rather than a claim that every polynomial phase has the same cost. Reconcile it with compiled microkernels before using it in a large-data estimate.
+
+Path encoding changes $C$ and the workspace plan. QSVT changes $G_{\rm remaining}$. They must therefore be evaluated together. The same changes are also available to the separator baseline.
+
+\subsection{Peak live qubits}
+The allocation must count every simultaneously live register, including public query and result registers. Classical dataset bytes and the size of the circuit description are separate metrics.
+
+\begin{table}[htbp]
+\centering
+\smalltable
+\begin{tabular}{@{}p{0.64\linewidth}r@{}}
+\toprule
+Range allocation role & Bits \\
+\midrule
+Two query endpoints & $2w$ \\
+Empty flag, result position, key, and payload & $1+q+w+P$ \\
+Two boundary ranks and result count & $3q$ \\
+Two retained child paths & $2S_{\rm path}$ \\
+Widened upper threshold & $w+1$ \\
+Real-part and reusable predicate-phase controls & $2$ \\
+Largest compatible additional live allocation & $S_{\rm shared}$ \\
+\bottomrule
+\end{tabular}
+\caption{Conservative range allocation before lifetime specialization.}
+\end{table}
+Here $S_{\rm shared}$ includes every other coexisting helper: descriptor buffers, key caches, arithmetic carries and products, QROM selection work, the $q$ active-bit flags during preparation, and comparator or zero-test scratch. It is the maximum combined live allocation at a stage. It is not the maximum of individual buffers that actually coexist. There is no quantum angle register in the new preparation. Both QSVT control qubits remain allocated through query cleanup. Reusing an approximately clean control as scratch would require a separate full-state error and lifetime argument.
+
+Ordinary point and lower-boundary kernels can eliminate the known-zero high threshold bit during compilation. A generic $w+1$-bit rank implementation must instead include that additional clean wire in its allocation. The upper successor already has its own widened register. QSVT can use the public empty flag as a negative control. If an implementation stores a separate nonempty flag, that wire and its cleanup are also counted.
+
+Retaining two paths avoids recomputing full boundary searches during preparation. A prefix catalog can still require substantial addressing work. Packed key caching and SelectSwap may change the gate--qubit tradeoff. No total qubit reduction follows from a shallower tree, fewer model parameters, or the path-only example alone.
+
+\subsection{Logical probes and physical gates}
+The balanced structural fallback uses $O(\log N)$ logical comparisons. Bounded prediction windows can reduce comparisons or routing levels. Physical memory selectors and arithmetic still contribute gates across their compiled catalogs. Consequently, this architecture does not claim $O(\log N)$ end-to-end physical gates or a distribution-independent quantum speedup.
+
+\section{Static builder and joint resource planning}
+\subsection{Construction procedure}
+The builder consumes the frozen dataset, query interfaces, qubit cap, precision target, compiler configuration, and declared selection objective.
+\begin{enumerate}
+\item Verify sorted order, native widths, stable duplicate order, source identity, and payload mapping. Preserve the original key values.
+\item Build a feasible balanced separator candidate and candidate adaptive partitions. Generate data-dependent fanout, partition, window, precision, and tile candidates using a finite recorded search budget.
+\item Fit affine models, quantize them, determine accumulator widths, and certify exact all-threshold errors. Split or use full search when the region is unsuitable.
+\item Materialize complete descriptor and key catalogs. Compare direct access, candidate tile sizes, compression widths, compatible correction kernels, and permitted lookup implementations.
+\item Determine the full query schedule, path widths and catalog selectors, register lifetimes, shared buffers, and certified QSVT phase plan. Reject candidates exceeding the qubit cap.
+\item Calculate complete resource certificates. Compile and validate the selected candidates where feasible. Compare with the included optimized separator using the same rules.
+\item Freeze the selected snapshot and export the manifest, certificates, reproducible resource counts, and query circuits or exact circuit-generation inputs.
+\end{enumerate}
+Classical training and layout construction happen once per snapshot. Report their times separately from query execution, together with circuit generation, compilation, and any execution setup costs. A changed dataset requires rebuilding or separately designed updates.
+
+\subsection{Which choices are optimized together}
+Joint choices include fanout, partition boundaries, leaf size, coefficient precision, correction budget, catalog width classes, direct or tiled access, tile guards, compression, lookup implementation, and traversal storage. Fix the application accuracy contract before comparing layouts and include its workspace in every candidate. These decisions are coupled. Changing leaf boundaries changes residual widths and tile duplication. Changing catalog packing changes coherent selection cost. Increasing a cache can force a different preparation or routing workspace plan.
+
+Use heuristic candidate generation followed by complete-layout evaluation. This avoids an unsupported claim of a globally optimal partition. Uniform kernel families within a catalog are preferred initially because they reduce mode-selection complexity. Mixed node methods remain allowed when their complete controlled implementation wins.
+
+\subsection{General construction and candidate policy}
+Start with the configurable balanced separator tree. Consider replacing subtrees by model-assisted leaves and regrouping contiguous children under resource-feasible fanouts. The caller may provide candidates, or a recorded policy may generate them from the data and kernel costs. Grow a candidate region only through recorded contiguous spans, refit it, and recertify it. A failed error budget triggers a smaller region or exact search. Bottom-up merging can remove several levels, including making the root a leaf when that is feasible. This is a deterministic candidate-generation heuristic, not an optimal-partition theorem.
+
+For the first builder, fit a nonnegative least-squares affine function to the local-rank values at the plateau endpoints used by certification. Use exact integer sums or rational intermediates so large 64-bit keys do not lose low bits during fitting. Quantize slope and intercept at each candidate precision to the nearest integer, with ties rounded to even, then certify the actual floor-and-clamp function. Average squared fit error is only a fitting objective. The certified worst-case window is the acceptance condition.
+
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/builder_pipeline.tex}}
+\caption{The builder certifies candidates before freezing a coherent circuit.}
+\end{figure}
+
+\subsection{Reference experimental profile}
+The following values define a reproducible starting experiment. They do not restrict the architecture. Additional data-dependent candidates are allowed only under a recorded policy and matched construction budget.
+
+\begin{table}[htbp]
+\centering
+\smalltable
+\begin{tabular}{@{}p{0.43\linewidth}p{0.49\linewidth}@{}}
+\toprule
+Construction parameter & Reference candidate profile \\
+\midrule
+Internal fanout & 4, 16, 64, capped by the nonempty spans \\
+Fallback fanout and leaf capacity & $m_0=4$, $C_0=16$ \\
+Fractional coefficient precision & 16, 32, 64 bits per compatible catalog \\
+Leaf candidate-rank budget & 1, 3, 5, 9, 17, 33, 65, plus full search \\
+Internal candidate-rank budget & 1, 2, 4, 8, plus full search \\
+Tile core length & 1, 2, 4, 8, 16 keys, with complete guards \\
+Key representation & Raw, shared prefix, or base and deltas \\
+Resident correction & Coherent binary search or compare-and-count \\
+Primary traversal and lookup & Child paths, sparse stage catalogs, direct unitary QROM \\
+Range preparation & Real-polynomial phase-correct QSVT \\
+Range accuracy target & $10^{-10}$ coherent state error \\
+Peak-qubit cap & Public input, identical across compared methods \\
+\bottomrule
+\end{tabular}
+\caption{Example experimental profile. Numerical settings are configurable.}
+\end{table}
+Each selected tile must cover its certified windows with complete guards or use an explicitly costed direct-access fallback. The profile is not a claim that these values are optimal for a dataset. All compared methods receive the same recorded construction-time search budget and application error contract.
+
+Among feasible complete candidates, minimize native gates, then break ties by peak qubits, depth, classical storage, and a canonical layout identifier. A different declared objective is a separate experiment. Save the full candidate outcomes, including rejected and separator-only choices.
+
+\subsection{Conservative fallback guarantee}
+If the included separator fits the cap and complete costs are exact under the declared metric, selecting the least-cost candidate cannot exceed that separator's cost in that metric. This guarantee allows choosing the separator itself. It establishes conservative selection, not a learned advantage or a guarantee about all other metrics.
+
+When costs are estimates or upper bounds, state that limitation. To prove an advantage from bounds alone, a learned upper bound must be below a valid separator lower bound. Comparing two upper bounds does not prove which circuit is cheaper. Exact symbolic template counts can support large-scale comparison without materializing every gate, provided all operations and the common compilation policy are included.
+
+\input{component_proofs.tex}
+
+\section{Real-data evaluation and reproducibility}
+\subsection{Workloads and selection rules}
+Use the existing Books data and additional independent real sorted-key workloads. SOSD provides real workloads with native 32-bit and 64-bit integer keys and strong classical index baselines \cite{sosd}. Freeze dataset identities, sizes, sampling seeds, candidate sets, and tuning budgets before the resource comparison. Select workloads for diversity rather than model fit.
+
+Retain original keys, gaps, duplicates, and payload mapping. Do not replace keys with their ranks, remove difficult regions, or report only favorable datasets. Train on the complete frozen index data, as an index normally does, and keep evaluation query workloads separate from tuning. Full-data resource analysis and a sampled subset are distinct experiments.
+
+Use successful point lookups, unsuccessful queries including gaps and values outside the occupied key range, and ranges with varied selectivity. Derive these queries from the real domain using recorded rules. Include empty and reversed ranges and duplicated boundaries when supported by the data. Real query logs are preferable where available. Query-derived test cases are identified as such.
+
+Small constructed datasets are permitted only for correctness and edge-case checks. They provide no performance evidence for this architecture. No claim of favorable scaling follows from a regular synthetic sequence or the existing 10,000-record Books sample.
+
+\subsection{Required comparison matrix}
+\begin{table}[htbp]
+\centering
+\smalltable
+\begin{tabular}{@{}p{0.28\linewidth}p{0.28\linewidth}p{0.32\linewidth}@{}}
+\toprule
+Hierarchy & Direct memory & Blocked memory \\
+\midrule
+Exact separator & Common reference & Memory improvement alone \\
+Learned hierarchy & Learning improvement alone & Combined architecture \\
+\bottomrule
+\end{tabular}
+\caption{Ablations separate prediction from memory-layout effects.}
+\end{table}
+Apply the same exact query interface, gate basis, connectivity assumption, compiler policy, precision target, cleanup schedule, and qubit cap. Give the separator the same path encoding, phase-correct QSVT, compression, packed metadata, cache, and SelectSwap opportunities. If a cache variant is infeasible, report the failure rather than silently increasing its cap. Also show the builder-selected result, including cases where it selects the separator.
+
+
+Within each hierarchy, separately compare full-ID history with child-path storage under the same snapshot and memory layout. Report selector gates and total peak qubits as well as retained traversal bits. Separately compare QSVT with the earlier calibrated range preparation at the same state-error target, including all angle arithmetic in the latter. If that older preparation has no complete certified circuit, report the missing comparison instead of claiming a measured improvement.
+
+Use the new path and QSVT choices in the primary learned-versus-separator comparison. The memory and traversal ablations isolate where a change comes from. Retuning only the learned version would make the comparison invalid.
+
+\subsection{Metadata and throughput}
+For each frozen candidate, save dataset hash, source identity, native widths, record count, tree height, node and leaf counts, leaf-size distribution, coefficients and widths, certificate extrema, maximum stage windows, catalog row counts, padding, tile duplication, compression widths, and the full resource totals. Record gate basis, compiler version and settings, arithmetic templates, path widths and selector counts, QSVT polynomial and phase sequence, error budget, and precision certificate.
+
+Report classical storage for records, models, and duplicated tiles separately from live qubits and serialized circuit size. Report construction, fitting, certification, circuit generation, and compilation time. For executed runs, retain repetitions, warm-up policy, verification status, machine or backend identity, wall time, and query count.
+
+Gate counts alone do not determine throughput. Simulator throughput describes that simulator and execution strategy. Hardware throughput requires a device timing and scheduling model, with any fault-tolerance assumptions stated. At scales too large to execute, report labeled resource estimates and omit unmeasured throughput. One-time classical fitting is excluded from steady-state query time but remains separately reported.
+
+\section{Validation gates and present evidence}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.69\linewidth}@{}}
+\toprule
+Validation level & Required evidence \\
+\midrule
+\endhead
+Integer contracts & Compare certificates, bounded correction, traversal, point answers, and range boundaries against an independent sorted-array reference. Exercise gaps, repeated keys, rank sentinels, empty spans, and overflow boundaries. \\
+Memory layout & Verify tile coverage, equality-boundary coverage, address validity, exact reconstruction, and load/unload inversion. Include windows crossing cores and rows with padding. \\
+Coherent circuits & Check full complex amplitudes and all private wires on small compiled instances. Include superposed queries, external entanglement, arbitrary point outputs, and empty/nonempty range branches together. \\
+Precision & Verify the filter bound, certify the generated phase sequence and native synthesis, and check complete state error rather than success probability alone. \\
+Resources & Reconcile symbolic counts with compiled microkernels. Include selector branches, both endpoint paths, prefix selectors, QSVT predicates and phases, maximum buffers, all inverses, and final record access. \\
+End-to-end evidence & Run matched real-data candidates and publish all outcomes under frozen selection rules. Separate measured runs from analytical estimates. \\
+\bottomrule
+\end{longtable}
+
+
+The accompanying checks distinguish mathematical references from emitted circuits. Integer tests cover all-threshold certificates, bounded correction, duplicate routing, point answers, range boundaries, tile guards, and exact compression. Path tests cover variable fanouts, early leaves, prefix uniqueness, reverse digit erasure, and sentinel behavior. Exact-rational checks support the finite-filter calculation, while its analytical bound covers the full interval.
+
+Generalized parameter checks additionally vary fallback fanout and capacity, include non-power-of-two adaptive fanouts, exercise precisions outside the reference set, verify exact coefficient rescaling, and check tile cores smaller than their correction windows. Accuracy checks use several application tolerances and error allocations. These finite cases support the general lemmas without turning the reference profile into a restriction.
+
+Small Qiskit witnesses additionally check the path mechanism and a low-degree real-part QSVT circuit with full complex amplitudes. They are mechanism tests, not resource benchmarks. The low-degree witness is not the degree-141 implementation. Its error is checked against its own stated polynomial, rather than against the production tolerance.
+
+The supplied QSVT witness uses $P_1(s)=(3s-s^3)/2$ with phases $(-\pi/3,-5\pi/6,-5\pi/6)$ in the stated alternating-projector convention. Its opposite-sign branches produce the real overlap $P_1(s)$. It includes empty and nonempty counts in one entangled input and checks the compiled state against an independent dense calculation. The path witness similarly retains child digits, copies a rank-parity probe into an arbitrary output, and reverses the rank and path. Both use ideal rotations lowered to the general single-qubit and controlled-NOT basis. They do not certify Clifford+$T$ synthesis at the production accuracy.
+
+The revised path witness has a three-way root, non-power-of-two child routing, and an early leaf. A separate full-operator check validates the exact Clifford+$T$ controlled-Hadamard identity used by offset preparation.
+
+A paired-rotation witness deliberately adds a small off-diagonal rotation error. It confirms that the complete state error stays within the telescoping bound, while the empty branch still cancels. It also exposes nonzero predicate-control leakage on nonempty queries. This supports retaining both QSVT control qubits and accounting for their full state error. It is a controlled mechanism check rather than production synthesis.
+
+The proofs in Section~\ref{sec:proofs} cover the mathematical architecture under their stated contracts. Finite tests are supporting checks rather than proofs over all datasets or widths. A complete index circuit, a certified phase sequence for the selected application accuracy, and matched real-data resource counts remain required for implementation and performance claims.
+
+
+\section{Implementation order and final decision register}
+\begin{enumerate}
+\item Export exact certificates, immutable records, and a balanced separator snapshot with the common rank interface.
+\item Implement clean prefix-addressed descriptor selection and retained child digits. Check variable fanout, early leaves, superposed queries, and reverse erasure before adding prediction.
+\item Add affine prediction, exact correction, safe record access, and the exact point XOR interface. Compare the full cost with the equally optimized separator.
+\item Generate and certify the fixed QSVT phase sequence. Implement its guarded real-part circuit, active flags, and predicates. Check complex amplitudes across empty, power-of-two, and non-power-of-two counts together.
+\item Compose both retained boundary paths with range preparation and final record loading. Reconcile the full register lifetime and complete native-gate ledger.
+\item Evaluate guarded tiles, compression, and optional unitary SelectSwap under the same cap. Run the frozen real-data matrix and publish all outcomes, including non-improving cases.
+\end{enumerate}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.68\linewidth}@{}}
+\toprule
+Decision category & Final position \\
+\midrule
+\endhead
+Fixed interfaces & Exact first-occurrence point XOR lookup. Approximate range state over all matching positions, keys, and payloads, with an empty flag and a full coherent error bound. \\
+Fixed correctness core & All-threshold certificates, lower-bound duplicate semantics, saturated windows, safe reads, and true-adjoint cleanup, with component and composition proofs. \\
+Primary traversal & Retained child digits with public stage widths. Sparse prefix-addressed stage catalogs. Early leaves extend with zero digits. Two paths remain live for a range query. \\
+Primary range method & Real-polynomial phase-correct QSVT. Query-dependent integer flags and predicates, fixed classically generated phases, no quantum angle arithmetic, no postselection. \\
+Resource-selected choices & Node fanouts, balanced fallback parameters, partitions, leaf sizes, coefficient precision, certified windows, catalog packing, tile lengths, compression, correction kernels, and memory selection. \\
+Costed references & Optimized separator, full-ID traversal, direct memory, and the earlier calibrated preparation where a complete certified circuit is available. \\
+Research alternatives & Residual-oracle indexing is not assumed. Adopt it only after certifying an exact residual representation and demonstrating a complete cost advantage on real data. \\
+Outside this snapshot & Concurrent updates, linked overflow bins, version chains, measurement-based routing, quantum training, and unknown quantum records. \\
+Application inputs & Accuracy and total-use error budget, live-qubit cap, query interfaces, selection objective, and construction budget. \\
+Acceptance still required & Complete compiled index, selected-accuracy phase certificate, native resource reconciliation, and matched real-data evaluation. \\
+\bottomrule
+\end{longtable}
+
+\begin{thebibliography}{13}
+\small
+\setlength{\baselineskip}{11pt}
+\setlength{\itemsep}{1pt}
+\raggedright
+\bibitem{pgm}
+P. Ferragina and G. Vinciguerra.
+The PGM-index: a fully-dynamic compressed learned index with provable worst-case bounds.
+\emph{Proceedings of the VLDB Endowment}, 13(8):1162--1175, 2020.
+\href{https://www.vldb.org/pvldb/vol13/p1162-ferragina.pdf}{Official paper}.
+
+\bibitem{cuccaro}
+S. A. Cuccaro, T. G. Draper, S. A. Kutin, and D. P. Moulton.
+A new quantum ripple-carry addition circuit.
+arXiv:quant-ph/0410184, 2004.
+\url{https://arxiv.org/abs/quant-ph/0410184}.
+
+\bibitem{babbush}
+R. Babbush, C. Gidney, D. W. Berry, N. Wiebe, J. McClean, A. Paler, A. Fowler, and H. Neven.
+Encoding Electronic Spectra in Quantum Circuits with Linear T Complexity.
+\emph{Physical Review X}, 8:041015, 2018.
+\url{https://arxiv.org/abs/1805.03662}.
+
+\bibitem{qualtran}
+M. P. Harrigan et al.
+Expressing and Analyzing Quantum Algorithms with Qualtran.
+arXiv:2409.04643, 2024.
+\url{https://arxiv.org/abs/2409.04643}.
+
+\bibitem{selectswap}
+G. H. Low, V. Kliuchnikov, and L. Schaeffer.
+Trading T gates for dirty qubits in state preparation and unitary synthesis.
+\emph{Quantum}, 8:1375, 2024. Preprint first released in 2018.
+\url{https://arxiv.org/abs/1812.00954}.
+
+\bibitem{amplification}
+G. Brassard, P. H\o yer, M. Mosca, and A. Tapp.
+Quantum Amplitude Amplification and Estimation.
+arXiv:quant-ph/0005055, 2000.
+\url{https://arxiv.org/abs/quant-ph/0005055}.
+
+\bibitem{synthesis}
+V. Kliuchnikov, D. Maslov, and M. Mosca.
+Fast and efficient exact synthesis of single qubit unitaries generated by Clifford and T gates.
+\emph{Quantum Information and Computation}, 13(7--8):607--630, 2013.
+\url{https://arxiv.org/abs/1206.5236}.
+
+\bibitem{qiskit}
+IBM Quantum.
+HighLevelSynthesis, Qiskit SDK 2.5 API reference.
+Software documentation, accessed 16 December 2026.
+\href{https://quantum.cloud.ibm.com/docs/en/api/qiskit/2.5/qiskit.transpiler.passes.HighLevelSynthesis}{Official API reference}.
+
+\bibitem{sosd}
+Learned Systems.
+SOSD: Search on Sorted Data benchmark.
+Official software repository, accessed 16 December 2026.
+\url{https://github.com/learnedsystems/SOSD}.
+
+\bibitem{qsvt}
+A. Gily\'en, Y. Su, G. H. Low, and N. Wiebe.
+Quantum singular value transformation and beyond: exponential improvements for quantum matrix arithmetics.
+\emph{Proceedings of the 51st Annual ACM SIGACT Symposium on Theory of Computing}, pages 193--204, 2019.
+The detailed construction used here is in Corollary 18, Lemma 19, and Theorems 26--27 of the full manuscript.
+\url{https://arxiv.org/abs/1806.01838}.
+
+\bibitem{qrisp}
+Qrisp developers.
+Quantum backtracking tree implementation.
+Official software source documentation, accessed 16 December 2026.
+\href{https://www.qrisp.eu/_modules/qrisp/algorithms/quantum_backtracking/backtracking_tree.html}{Path-register implementation}.
+\bibitem{bennett}
+C. H. Bennett.
+Logical Reversibility of Computation.
+\emph{IBM Journal of Research and Development}, 17(6):525--532, 1973.
+\href{https://doi.org/10.1147/rd.176.0525}{Publisher DOI}.
+
+\bibitem{rossselinger}
+N. J. Ross and P. Selinger.
+Optimal ancilla-free Clifford+T approximation of z-rotations.
+\emph{Quantum Information and Computation}, 16(11--12):901--953, 2016.
+\url{https://arxiv.org/abs/1403.2975}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,15 @@
+\begin{tikzpicture}[>=Latex,font=\small,
+ box/.style={draw=ink!65,rounded corners=2pt,align=center,minimum height=12mm,text width=39mm,fill=paper},
+ arr/.style={->,thick,draw=ink!75}]
+\node[box] (d) at (0,0) {Frozen sorted records\\application constraints};
+\node[box,fill=blue!7] (g) at (4.8,0) {Generate candidates\\topology and precision};
+\node[box,fill=green!7] (c) at (9.6,0) {Certify exact coverage\\and arithmetic widths};
+\node[box] (r) at (9.6,-1.8) {Evaluate full resources\\tiles, catalogs, QSVT};
+\node[box,fill=green!7] (f) at (4.8,-1.8) {Select feasible layout\\freeze its manifest};
+\node[box] (q) at (0,-1.8) {Generate final circuit\\execute coherently};
+\draw[arr] (d)--(g);\draw[arr] (g)--(c);\draw[arr] (c)--(r);
+\draw[arr] (r)--(f);\draw[arr] (f)--(q);
+\node[align=center,text width=137mm,font=\small] at (4.8,-3.05)
+ {Construction is classical and happens before queries.\\
+ Every query-dependent selection and cleanup remains coherent.};
+\end{tikzpicture}

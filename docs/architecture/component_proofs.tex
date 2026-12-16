@@ -1,0 +1,367 @@
+\section{Component proofs and end-to-end correctness}
+\label{sec:proofs}
+This section states the assumptions, proves the component contracts, and composes them into the public query interfaces. The proofs apply to every sorted dataset and every finite parameter configuration satisfying the stated conditions. They do not depend on a favorable real-data distribution.
+
+The proofs are mathematical arguments, not a formal-verification certificate for an emitted circuit. An optimized implementation must implement the same contracts, including phases, initialized registers, widths, and cleanup. A component can be replaced only after its replacement satisfies that contract.
+
+\subsection{Assumptions and proof dependencies}
+The following conditions define an accepted snapshot.
+\begin{enumerate}
+\item The immutable records are sorted by their unsigned keys. Positions preserve the chosen stable order of duplicates. Every internal partition is contiguous, nonempty, and covers its parent exactly.
+\item The topology is a finite rooted tree. All descriptor catalogs, addresses, register widths, mode controls, and schedules are public and fixed before execution. Every actual internal child has a distinct encoded child number.
+\item Each learned node uses the stated nonnegative-slope integer predictor. Its error certificate covers its entire owned threshold interval after quantization. Every intermediate arithmetic value fits its certified representation.
+\item Integer kernels are phase-correct reversible circuits. Memory loaders implement their XOR contract on arbitrary output words and restore their helpers. Invalid addresses have the specified safe behavior.
+\item Range preparation uses an accepted real-polynomial phase sequence with the stated convention. Numerical phase errors and native synthesis satisfy a uniform full-state error budget. No measurement, reset, or postselection is used inside an oracle.
+\end{enumerate}
+These conditions are construction and kernel obligations, rather than assumptions that the predictor happens to fit well. A constant predictor and full local search remain valid.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/proof_dependencies.tex}}
+\caption{Component contracts compose into the two public query guarantees.}
+\end{figure}
+
+\subsection{Reversible embedding and width safety}
+\begin{lemma}[Clean computation of a finite function]
+\label{lem:embedding}
+Let $g$ be a finite classical function with a fixed output width. There is a phase-correct reversible implementation of
+\[
+\ket{x}\ket{y}\ket{0}_{\rm work}
+\longmapsto
+\ket{x}\ket{y\oplus g(x)}\ket{0}_{\rm work}
+\]
+for arbitrary $y$, using a finite allocation of work.
+\end{lemma}
+\begin{proof}
+Implement a Boolean circuit for $g$ reversibly, retaining the inputs and intermediate bits. XOR its output bits into $y$ with controlled-NOT gates, and reverse the entire computation. Reversal clears every intermediate without changing $x$ or the copied output. Pauli-$X$, controlled-NOT, and exact Toffoli gates permute computational basis states without relative phases. Their linear extension gives the same operation on superpositions. This is the compute--copy--uncompute construction \cite{bennett}.
+\end{proof}
+The lemma establishes existence, not an efficient workspace bound for an arbitrary circuit. Resource certificates must count the particular implementation used. Ripple-style arithmetic provides more economical components than retaining every gate intermediate \cite{cuccaro}.
+
+\begin{lemma}[Predictor arithmetic and monotonicity]
+\label{lem:arithmetic}
+Suppose all chosen arithmetic intermediates fit their representations. The implemented predictor equals Equation~\eqref{eq:predictor} and is nondecreasing in $t$.
+\end{lemma}
+\begin{proof}
+Unsigned multiplication and signed addition produce the exact integer $A_vt+B_v$ under the width premise. Arithmetic floor division by $2^{f_v}$ implements the stated floor, including negative values. Multiplication by a nonnegative $A_v$, division by a positive constant, the floor function, and clipping are each nondecreasing. Their composition is therefore nondecreasing.
+
+For ordinary thresholds and catalog bounds $A_{\max},B_{\max}$, the numerator has absolute value at most
+$M=A_{\max}(2^w-1)+B_{\max}$. A signed register of
+$1+\lceil\log_2(M+1)\rceil$ bits contains $[-M,M]$. This proves the numerator bound. Partial products, carries, certificate additions, and alternative arithmetic templates need their separately exported bounds. Lemma~\ref{lem:embedding} permits computing floor and clipping while clearing their work.
+\end{proof}
+An overflowing implementation fails the premise. Increasing precision without updating widths and certificates is not an allowed optimization.
+
+\begin{lemma}[Exact grouping of coefficient precisions]
+\label{lem:rescaling}
+Nodes with different fractional precisions can be represented at a common precision $f_g\geq\max_v f_v$ without changing their predictors.
+\end{lemma}
+\begin{proof}
+Set $A'_v=A_v2^{f_g-f_v}$ and $B'_v=B_v2^{f_g-f_v}$. Then
+$(A'_vt+B'_v)/2^{f_g}=(A_vt+B_v)/2^{f_v}$ exactly. Applying the same floor and clipping therefore gives the same integer prediction. The rescaled coefficients and all intermediates need newly checked widths. An implementation can instead keep separate fixed-precision catalogs and charge their coherent mode selection.
+\end{proof}
+The classical fitting procedure proposes coefficients. Correctness does not require a small fitting loss or an optimal fit. Certification after rounding supplies the guarantee, and a poor fit can select full correction.
+
+\subsection{Exact error certificates and bounded correction}
+\begin{lemma}[Finite endpoint certification]
+\label{lem:certificate}
+For a nonempty finite integer interval $I_v$, the minimum and maximum of $z_v(t)-p_v(t)$ occur among its endpoints, table values in the interval, and valid successors of table values.
+\end{lemma}
+\begin{proof}
+For lower bound, $z_v(t)$ changes only when $t$ moves from a stored table value to its successor. Duplicate table entries can increase the size of that jump, but add no other change locations. Between successive change locations, $z_v(t)$ is constant. Lemma~\ref{lem:arithmetic} makes $p_v(t)$ nondecreasing, so $z_v(t)-p_v(t)$ is nonincreasing on each such integer plateau. Its extrema occur at that plateau's endpoints. The listed points contain every plateau endpoint after intersecting with $I_v$. Taking their exact extrema therefore gives Equation~\eqref{eq:certificate}.
+\end{proof}
+
+\begin{lemma}[Exact correction in a certified window]
+\label{lem:correction}
+For every $t\in I_v$, the saturated endpoints in Equation~\eqref{eq:window} contain the exact rank. Searching $T_v[L:R]$ and adding $L$ returns $z_v(t)$ exactly.
+\end{lemma}
+\begin{proof}
+The certificate gives $p_v(t)+e_v^-\leq z_v(t)\leq p_v(t)+e_v^+$. Since $z_v(t)\in[0,m_v]$, clipping both bounds to that interval preserves the inequalities. Thus $L\leq z_v(t)\leq R$.
+
+Sorted order makes exactly the first $z_v(t)$ table entries smaller than $t$. Consequently, exactly $z_v(t)-L$ entries of $T_v[L:R]$ are smaller than $t$. Its lower bound plus $L$ is $z_v(t)$. A balanced binary decision tree over $W=R-L+1$ possible ranks uses at most $\lceil\log_2 W\rceil$ comparisons. Compare-and-count gives the same rank by summing those exact predicates. Both functions admit clean reversible implementations by Lemma~\ref{lem:embedding}.
+\end{proof}
+The one-rank case $W=1$ reads no correction key. Rank $m_v$ is a valid answer but is never used as an unmasked key address. Full exact search is the special case $L=0,R=m_v$. These statements cover present keys, missing keys, gaps, and duplicate runs.
+
+\subsection{Partition ownership, duplicates, and fallback termination}
+\begin{lemma}[Exact child ownership]
+\label{lem:ownership}
+Let child maxima except the last form the separator table of a sorted contiguous partition. Selecting their lower bound preserves the global lower-bound rank.
+\end{lemma}
+\begin{proof}
+Let the selected child be $j$. If $j>0$, the previous child's maximum is strictly smaller than $t$, so every record in earlier children is smaller than $t$. If $j$ is not the last child, its own maximum is at least $t$, so every record in later children is at least $t$. Hence the global rank equals the selected child's global start plus its local rank. Equality chooses the earliest child whose maximum is at least $t$, including when several child maxima are equal.
+
+Intersecting these inequalities with the parent's interval gives the owned interval assigned by the builder. Repeated separators may create empty intervals, which no valid traversal selects. Repeating the argument from the root to a leaf proves the global rank decomposition.
+\end{proof}
+
+\begin{lemma}[Configurable fallback termination]
+\label{lem:fallback}
+For $m_0\geq2$ and $C_0\geq1$, the balanced fallback terminates. For $N>0$, its height is at most the stated $H_0$.
+\end{lemma}
+\begin{proof}
+Every split of $n>C_0$ has $F=\min(m_0,n)\geq2$ children. Their largest size is $\lceil n/F\rceil$, strictly smaller than $n$. If $n<m_0$, each child has size one. Otherwise the largest size is $\lceil n/m_0\rceil$.
+
+After $d$ actual split stages, any branch that has not already stopped has at most $\lceil N/m_0^d\rceil$ records. This follows by induction and the identity
+$\lceil\lceil x\rceil/m_0\rceil=\lceil x/m_0\rceil$. At $d=H_0$, this bound is at most $C_0$, so every branch has stopped. Empty input uses its constant oracle and needs no split.
+\end{proof}
+This proof supplies a valid finite topology for arbitrary data. It does not prove that its compiled circuit fits every requested qubit cap. An infeasible cap must be reported rather than silently increased.
+
+\subsection{Coherent catalogs, unused codes, and path inversion}
+\begin{lemma}[Sparse XOR catalog]
+\label{lem:catalog}
+A catalog with unique address patterns, zero output for unlisted patterns, and a reversible prefix decoder implements the stated read contract with zero private work.
+\end{lemma}
+\begin{proof}
+For a basis address, compute its prefix-match flags down the public decoder trie. At each populated terminal pattern, XOR that row's word into the target under its match flag. At most one populated row matches because patterns are unique. Reverse each decoder step after visiting its subtree. This restores all temporary flags without modifying the address or target word.
+
+An unlisted address matches no row, so the target is unchanged and the stored validity bit being XORed is zero. A zero-initialized validity target consequently stays zero. A listed zero-valued data row can still have a set validity bit. The same XOR mapping holds for arbitrary target words. Linearity preserves coherence and external entanglement.
+\end{proof}
+All decoder branches are emitted. Sharing controls reduces redundant tests but does not eliminate coherent selection. Optional SelectSwap kernels must satisfy this same read and cleanup contract, including restoration of dirty workspace \cite{selectswap}.
+
+\begin{lemma}[Unique path state and clean reversal]
+\label{lem:path}
+\leavevmode\par
+The fixed-stage child encoding uniquely identifies each reachable traversal state. Its digits can be erased in reverse order while preserving the threshold.
+\end{lemma}
+\begin{proof}
+At a true internal node, distinct child numbers occupy distinct $b_d$-bit strings. Therefore appending a digit distinguishes its children. A carried leaf appends only zero. It has no genuine descendants, so its extended prefix cannot also name a descendant of that leaf. Distinct earlier prefixes remain distinct after extension. Induction on the public stages proves uniqueness.
+
+For an internal fanout not equal to a power of two, unused codes name no child and are handled by the invalid catalog behavior in Lemma~\ref{lem:catalog}. A valid zero-initialized traversal never creates such a code.
+
+The clean stage function computes $\gamma_d$ from the preserved threshold and earlier prefix. Clear the terminal rank first. At stage $d$ of the reverse schedule, the earlier prefix still exists because only later digits have been erased. Recomputing $\gamma_d$ and XORing it into its retained slot clears that slot. Reversing the recomputation clears its private work. Induction down to the root clears the entire path.
+\end{proof}
+
+\begin{theorem}[Exact coherent rank]
+\label{thm:rank}
+An accepted snapshot implements Equation~\eqref{eq:forwardrank} exactly on the valid threshold domain, with no query-dependent phase. Its adjoint clears its rank and path. The specified sentinel and invalid branches are also reversible.
+\end{theorem}
+\begin{proof}
+Lemmas~\ref{lem:certificate} and~\ref{lem:correction} make each local rank exact. Lemma~\ref{lem:ownership} composes those ranks into the global lower bound. Lemmas~\ref{lem:catalog} and~\ref{lem:path} give coherent descriptor access and clean local transitions with a reversible retained path. Exact permutation kernels introduce no relative phase.
+
+The threshold $2^w$ coherently selects the constant rank $N$ and a zero path, while larger invalid encodings select zero. These branches are distinguished by the preserved threshold and implemented by controlled XORs. They therefore introduce no irreversible merging. Reversing the gate sequence gives the adjoint on every branch, including a superposition of ordinary, sentinel, and invalid thresholds.
+\end{proof}
+
+\subsection{Tile coverage, compression, and cache cleanup}
+\begin{lemma}[General guarded-tile coverage]
+\label{lem:tiles}
+For any $B\geq1$ and $1\leq h\leq h_{\max}$, the row selected by $\lfloor L/B\rfloor$ with $B+h_{\max}-1$ slots contains every correction index in $[L,L+h)$. One additional slot covers the point-equality boundary.
+\end{lemma}
+\begin{proof}
+Write $L=aB+o$ with $0\leq o\leq B-1$. The last required correction index is $aB+o+h-1$, at most $aB+B+h_{\max}-2$. The row ends exactly at that upper index. The equality index $L+h$ is at most $aB+B+h_{\max}-1$ and fits after adding one slot. Out-of-table positions are padding and are masked.
+
+For a fixed key position, possible row starts lie in an interval of $T$ consecutive integers and are separated by $B$. There are at most $\lceil T/B\rceil$ such starts. This proves the duplication bound for any guard length. When $h=0$, correction uses no key, and a membership-only row of $B$ slots covers the queried boundary if it is valid.
+\end{proof}
+
+\begin{lemma}[Lossless key comparison]
+\label{lem:compression}
+Shared-prefix and base-and-delta layouts preserve exact key reconstruction and lower-bound comparisons when their public widths and validity masks are correct.
+\end{lemma}
+\begin{proof}
+For a shared prefix $p$ and $r$ low bits, every key equals $p2^r+\lambda_i$ with $0\leq\lambda_i<2^r$. Comparing unsigned integers first compares the high part, then the low part when the high parts agree. This is exactly the full-width ordering. The argument includes $r=0$ and $r=w$.
+
+For base $a_0$ and nonnegative deltas $\delta_i<2^r$, every valid key equals $a_0+\delta_i$. Let $d=t-a_0$ be evaluated with sufficient signed width. If $d<0$, no key is smaller than $t$. If $d\geq2^r$, every valid key is smaller. Otherwise $a_0+\delta_i<t$ is equivalent to $\delta_i<d$. Reconstruction and comparison are therefore exact, including $r=0$. Invalid padded slots are excluded by masks and cannot change rank.
+\end{proof}
+
+\begin{lemma}[Reusable clean key cache]
+\label{lem:cache}
+A correct tile loader, exact resident correction, and true reverse cleanup return the cache and its private work to zero after retaining the local answer.
+\end{lemma}
+\begin{proof}
+Load the tile while preserving its address and all inputs that determine it. Compute the local answer, XOR it into its designated output, and reverse the correction, including any resident swaps. The cache returns to its original loaded contents. Applying the loader's true adjoint then returns the cache and loader work to zero. Lemma~\ref{lem:compression} permits exact compressed comparisons in the middle. The argument holds branchwise and therefore coherently.
+\end{proof}
+Overlapping physical tile rows do not change the logical dataset. Final payload access still uses the exact global position. Every later inverse rank call includes its own required load and unload operations.
+
+\subsection{Exact point lookup}
+\begin{theorem}[Point XOR oracle]
+\label{thm:point}
+An accepted snapshot implements Equation~\eqref{eq:point} for arbitrary query and answer states, with exact private cleanup in the logical model.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:rank} computes $r=r_D(x)$. If $r=N$, there is no valid candidate and the answer is missing. If $r<N$, sorted order makes $k_r$ the first key at least $x$. It equals $x$ exactly when the key is present, and then $r$ is its first occurrence. A validity-masked loader returns this key and its payload.
+
+The found flag, position, and payload therefore equal $\Ans_D(x)$. XORing them into arbitrary $y$ gives the public output. Reverse equality, record loading, and rank computation while preserving $x$. All private registers return to zero. Expanding arbitrary query and output states in the computational basis proves the stated XOR action, including external entanglement.
+\end{proof}
+
+\subsection{Range boundaries and the initial offset state}
+\begin{lemma}[Inclusive range boundaries]
+\label{lem:boundaries}
+For $a\leq b$, matching positions are exactly $[\ell,u)$ with $\ell=r_D(a)$ and $u=r_D(b+1)$. For $a>b$, the computed count is zero. The upper sentinel is safe.
+\end{lemma}
+\begin{proof}
+Exactly $\ell$ keys are smaller than $a$, and exactly $u$ keys are at most $b$. Sorted order therefore places all and only matches at positions $\ell,\ldots,u-1$. Duplicates remain distinct positions. If $a>b$, integer endpoints satisfy $a\geq b+1$, and monotonicity gives $\ell\geq u$, so $\max(0,u-\ell)=0$.
+
+The widened successor represents $2^w$ without wrapping when $b=2^w-1$. Theorem~\ref{thm:rank} returns $N$ there. Ranks and count lie in $[0,N]$, which fits the declared $q$ bits. Empty data yields both ranks zero.
+\end{proof}
+
+\begin{lemma}[Active flags and a uniform success gap]
+\label{lem:flags}
+The stated active-bit circuit implements $A_c$ with clean temporary work. For every nonempty count, its good amplitude is at least $1/\sqrt2$.
+\end{lemma}
+\begin{proof}
+For $c>0$, the suffix OR of bits $i,\ldots,q-1$ in $c-1$ is one exactly when $c-1\geq2^i$, or $c>2^i$. These are precisely the $n=\lceil\log_2 c\rceil$ consecutive active low positions. Controlled Hadamards therefore produce the uniform state on $M=2^n$ offsets. Its other offset bits stay zero.
+
+The good predicate marks exactly $c$ of those $M$ positions, so the success probability is $c/M$. The definition of the least power of two gives $M/2<c\leq M$, including the power-of-two case $c=M$. Thus the probability exceeds $1/2$ and its amplitude is at least $1/\sqrt2$.
+
+Compute--copy--uncompute clears the temporary subtraction and suffix work. The retained flags depend only on the unchanged count and can be cleared after QSVT. For $c=0$, explicit masking gives zero flags and the identity offset preparation. No logarithm or division is executed on zero.
+\end{proof}
+
+\subsection{Phase-correct QSVT and its complete error bound}
+\begin{lemma}[Bounded real filter]
+\label{lem:filter}
+For every $K\geq0$, Equation~\eqref{eq:filter} is a real odd polynomial bounded in absolute value by one on $[-1,1]$. On $s\in[1/\sqrt2,1]$, its deficit is at most $2^{-K}$.
+\end{lemma}
+\begin{proof}
+Let $a_j=\binom{2j}{j}/4^j$. Then $0<a_j\leq1$. For $0<s\leq1$, the binomial series gives
+\[
+\sum_{j=0}^{\infty}a_j(1-s^2)^j=(s^2)^{-1/2}=1/s.
+\]
+All terms are nonnegative. Multiplying a finite partial sum by $s$ yields $0<P_K(s)\leq1$. At zero, the polynomial is zero, and odd symmetry proves the bound at negative arguments.
+
+On the specified positive interval set $z=1-s^2\leq1/2$. The omitted tail obeys
+\[
+0\leq1-P_K(s)
+=s\sum_{j=K+1}^{\infty}a_jz^j
+\leq\frac{z^{K+1}}{1-z}
+\leq2^{-K}.
+\]
+This proves the bound on the full interval.
+\end{proof}
+
+\begin{lemma}[Ideal real-part amplification]
+\label{lem:qsvt}
+There exists an ideal phase sequence in the frozen convention for which the complete prepared state has positive real target overlap $P_K(s_c)$. Its state error is at most $\sqrt{2^{1-K}}$ for every nonempty count.
+\end{lemma}
+\begin{proof}
+The polynomial in Lemma~\ref{lem:filter} has the parity and boundedness required by real-polynomial singular value transformation, Corollary 18 of \cite{qsvt}. Apply that construction to $\Pi_{\rm good}A\Pi_{\rm in}$. In each preserved count block this projected map is $s_c\ket{g_c}\bra{0}$. The coherent $\Phi,-\Phi$ circuit in Equation~\eqref{eq:realpart} therefore has target matrix element
+$\langle 0_\eta,g_c|\mathcal U_{\rm prep}|0_\eta,0\rangle=P_K(s_c)$.
+Other ancilla components are included in the following error bound.
+
+Let $\ket{\psi_c}$ be the complete normalized output, including its private qubits, and let $\ket{\tau_c}=\ket{g_c}\ket{0}_{\rm private}$. The real overlap is $P_K(s_c)$, so
+\[
+\|\ket{\psi_c}-\ket{\tau_c}\|_2^2
+=2-2\operatorname{Re}\langle\tau_c|\psi_c\rangle
+=2-2P_K(s_c)\leq2^{1-K}.
+\]
+The bound includes every undesired offset, phase difference, and private-ancilla component. The order in Equation~\eqref{eq:degree} makes it at most $\epsilon_{\rm filter}$.
+\end{proof}
+This step uses the established real-polynomial QSVT theorem as a mathematical dependency. It does not replace the required certificate for a particular numerically generated phase list.
+
+\begin{lemma}[Predicate phases and the empty branch]
+\label{lem:phase}
+With ideal rotations, the two-control implementation realizes projected phases with their complementary phases intact. Coherent bypass leaves the empty branch with the same reference phase as the ideal nonempty target.
+\end{lemma}
+\begin{proof}
+Computing a projector's predicate into $\zeta$ places that bit at $\chi\in\{0,1\}$. For $\eta=h\in\{0,1\}$,
+$e^{-i\phi Z_\eta Z_\zeta}$ contributes
+$e^{i(-1)^h\phi(2\chi-1)}$. After reversing the predicate, this is exactly $R_\Pi(\phi)$ or $R_\Pi(-\phi)$ on the signal register, and $\zeta$ is zero. The controlled-NOT, $Z$-rotation, controlled-NOT decomposition realizes this operator including its complement phase.
+
+Before the sequence, flip the public empty flag to use it as a nonempty control. Restore it after the sequence. When $c=0$, that temporary control is zero, every $A$ call is the identity, and every guarded phase rotation is disabled. The surrounding controlled-NOT pairs and predicate computations cancel. The outer Hadamards also cancel. Thus the empty branch preserves its public empty flag and is exactly the identity on offset and private work, with scalar phase $+1$. The circuit never measures the real-part ancilla.
+
+At the native level, construct each guarded rotation from one synthesized single-qubit factor and its true adjoint. When its guard is zero, those factors cancel exactly even if the synthesized factor has a small off-diagonal component. For nonempty branches, any resulting predicate-control leakage is included in the synthesis allowance.
+\end{proof}
+
+\begin{lemma}[Certified numerical phases and synthesis]
+\label{lem:precision}
+Suppose a valid ideal phase solution is enclosed and the sum of all applied angle deviations is at most $\epsilon_{\rm phase}$. Suppose native-gate errors sum to at most $\epsilon_{\rm synth}$. The implemented preparation error is at most their sum with $\epsilon_{\rm filter}$.
+\end{lemma}
+\begin{proof}
+For a Pauli phase $e^{i\phi Z}$, changing $\phi$ by $\Delta\phi$ changes the operator norm by at most $|\Delta\phi|$. The same bound holds with coherent controls because the operator is block diagonal. A telescoping expansion of a product of unitaries bounds its operator error by the sum of the factor errors. Apply it first to the represented phase sequence and then to the synthesized native gates. The triangle inequality with Lemma~\ref{lem:qsvt} proves the result.
+
+An alternative certificate can bound the realized real target overlap directly. In that route, overlap at least $1-(\epsilon_{\rm filter}+\epsilon_{\rm phase})^2/2$ certifies the combined pre-synthesis state allowance. Add the native synthesis bound afterward. A floating-point residual of order $\epsilon$ is insufficient when the required overlap deficit is of order $\epsilon^2$.
+\end{proof}
+Approximate $Z$-rotation synthesis is an established component \cite{rossselinger}. Its exported operator error, including controlled phase conventions, is part of the snapshot certificate.
+
+\subsection{Range composition, external entanglement, and repeated uses}
+\begin{theorem}[End-to-end range state]
+\label{thm:range}
+For an accepted snapshot and $\epsilon_{\rm filter}+\epsilon_{\rm phase}+\epsilon_{\rm synth}\leq\epsilon$, the complete range circuit satisfies Equation~\eqref{eq:range} within state norm $\epsilon$ for every allowed coherent input, including external entanglement. Integer boundary work is exact. All private output is zero in the ideal target.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:rank} and Lemma~\ref{lem:boundaries} compute exact ranks, paths, count, and empty flag. For nonempty branches, Lemmas~\ref{lem:flags}--\ref{lem:precision} prepare the uniform offset target within $\epsilon$. For empty branches, Lemma~\ref{lem:phase} leaves the result zero with the correct reference phase.
+
+On the ideal nonempty support, $0\leq j<c$ implies $\ell\leq\ell+j<u\leq N$. Controlled modular addition of $\ell$ therefore produces the exact global position without overflow on that support. A validity-masked XOR loader writes the corresponding key and payload into their zero result registers. Empty branches disable both operations.
+
+For undesired offsets, modular addition and safe loading are still total unitaries. They cannot increase the norm of the preparation error. The count and paths remain functions of the preserved query and are unchanged by preparation. Reverse the exact active flags, count arithmetic, both rank computations, and the widened successor using their separately clean work. These exact unitaries also preserve the error norm. Both QSVT control qubits are retained within the same bound, rather than erased by a reset.
+
+Finally, expand an arbitrary entangled input as $\sum_x\ket{x}\ket{\alpha_x}$, where $x$ denotes the range endpoints and the external vectors need not be orthogonal. The preserved query labels are orthogonal. The squared error is therefore at most
+$\sum_x\|\alpha_x\|^2\epsilon^2=\epsilon^2$. This proves the uniform coherent guarantee.
+\end{proof}
+The ideal range map is an isometry because it preserves its query and assigns a normalized result to each query. It can be extended to a unitary on the full register space. Finite QSVT produces an approximation to this isometry. Strict zero amplitude on every nonmatching record is an ideal-target statement, while the implemented circuit has the stated bounded error.
+
+\begin{proposition}[Composition of compatible calls]
+\label{prop:composition}
+If each ideal call receives its declared initialized result and work registers, then $n_{\rm calls}$ sequential approximate calls with errors $\epsilon_j$ differ from the ideal composition by at most $\sum_j\epsilon_j$.
+\end{proposition}
+\begin{proof}
+Compare actual and ideal computations after each call. Propagating an existing state error through the next actual unitary preserves its norm. On the corresponding ideal input, the next call adds at most its uniform error allowance, including external entanglement. Induction and the triangle inequality give the sum. This argument requires compatible initialization on the ideal path, for example fresh result registers or a correctly unprepared earlier result. It permits no measurement-based cleanup inside a call.
+\end{proof}
+
+\subsection{Gate primitives and implementation obligations}
+Integer kernels can use exact Pauli-$X$, controlled-NOT, and Toffoli decompositions. The offset kernel also needs controlled Hadamard. It has an exact Clifford+$T$ construction. Set
+\[
+J=SHTHS^\dagger,\qquad
+JZJ^\dagger=(X+Z)/\sqrt2=H.
+\]
+Thus $(I\otimes J)\,\mathrm{CZ}\,(I\otimes J^\dagger)$ is controlled Hadamard, with its full phase fixed. The $J$ here names a single-qubit gate, not an index-model parameter. Hadamard conjugation of controlled-NOT supplies controlled-$Z$. Arbitrary QSVT rotations are the components that require approximate synthesis.
+
+Use true adjoints for inverse blocks. A relative-phase replacement needs a compositional proof, not just agreement of basis answers. Optional optimized QROM and arithmetic kernels must preserve the stated clean-work and phase contracts. These obligations can be checked on finite compiled witnesses but require a general kernel argument for unrestricted sizes.
+
+Compile standalone point oracles with unknown query and output states. In Qiskit, set \texttt{qubits\_\allowbreak initially\_\allowbreak zero} to \texttt{False} for generic synthesis unless a state-aware proof establishes which private wires are clean \cite{qiskit}. Range preparation initializes only its declared result and private registers. Query and arbitrary point-output wires cannot be borrowed as clean work.
+
+\subsection{Builder feasibility and resource claims}
+\begin{proposition}[Constructive reference gate ledger]
+\label{prop:ledger}
+Let $K_d$ count one guarded reversible computation of the stage-$d$ local child function, including its full coherent catalog and arithmetic. Let $K_{\rm leaf}$ count one terminal global-rank computation into temporary work. A reference compute--copy--uncompute rank circuit has native-gate count
+\[
+C_{\rm rank}=G_{\rm dispatch}
++\sum_{d=1}^{H}(2K_d+b_d)+2K_{\rm leaf}+q.
+\]
+Here $G_{\rm dispatch}$ contains ordinary/sentinel/invalid dispatch computation, constant sentinel output, and dispatch cleanup. The controlled gates themselves are included in $K_d$ and $K_{\rm leaf}$.
+\end{proposition}
+\begin{proof}
+Each stage computes its child function, copies $b_d$ bits with controlled-NOT gates, and applies the true inverse. Its cost is $2K_d+b_d$ because the native basis contains every gate's adjoint at equal unit gate cost. The terminal stage similarly copies $q$ rank bits. Summing these costs and the separate dispatch gives the ledger. A shorter public branch does not delete other emitted stage branches. An optimized implementation can reduce this reference cost only through recorded transformations with matching correctness and resource certificates.
+\end{proof}
+
+The QSVT primitive also has a concrete reference ledger. The exact controlled-Hadamard construction above uses 13 gates in the stated basis. A guarded signed projected phase uses two predicate invocations, four controlled-NOT gates, and two single-qubit $Z$ rotations. Two of the controlled-NOT gates select the phase sign, while the other two decompose the guarded rotation.
+
+If $g_{Z}(\theta)$ counts certified synthesis of a $Z$ rotation of angle $\theta$, the described schedule has the upper bound
+\[
+\begin{split}
+G_{\rm prep}\leq {}&2G_{\rm flags}+13q\,d_{\rm Q}+4\\
+&+\sum_{\nu=1}^{d_{\rm Q}}
+\left(2g_{{\rm predicate},\nu}+4+
+g_Z(\phi_\nu)+g_Z(-\phi_\nu)\right).
+\end{split}
+\]
+The outer four gates are two real-part Hadamards and the two flips that restore the public empty flag. The inequality allows statically omitted inactive Hadamards or simplified phases. All predicate, flag, and synthesis work is included in its named cost. Assigning operator error at most $\epsilon_{\rm synth}/(2d_{\rm Q})$ to each of the $2d_{\rm Q}$ synthesized rotations is a sufficient native synthesis budget. Additional approximations would need their own allowance.
+
+These formulas are constructive logical ledgers, not measurements. Combined with the actual catalog decoders, register lifetimes, point/range schedules, and selected accuracy, they expose every cost term before making a resource claim.
+
+\begin{theorem}[Finite certified selection]
+\label{thm:builder}
+\leavevmode\par
+A builder that generates finitely many candidates, bounds its construction and verification work, and accepts only certified candidates terminates. Every accepted candidate has the query guarantees above. If none is accepted, it reports that no certified feasible candidate was found within the recorded search.
+\end{theorem}
+\begin{proof}
+Each candidate has finite topology, finite integer widths, finite catalogs, and finite gate templates. Lemma~\ref{lem:certificate} certifies its error bounds using finitely many points. Height and partition checks are finite tree checks. Phase search and other verification either finish within their declared work limit or reject the candidate. Thus finite candidate generation and evaluation terminate.
+
+Every accepted candidate satisfies the premises of Theorems~\ref{thm:point} and~\ref{thm:range}, independent of prediction quality. Rejecting a candidate changes neither theorem. If no candidate passes, the qualified failure report makes no unsupported resource guarantee. It does not prove that every possible architecture is infeasible.
+\end{proof}
+
+\begin{proposition}[Cost selection with an included baseline]
+\label{prop:cost}
+If an optimized separator candidate is feasible and exact complete gate counts are used, selecting the least-gate evaluated feasible candidate cannot use more gates than that included separator.
+\end{proposition}
+\begin{proof}
+The separator is an element of the finite feasible candidate set. The minimum gate count over that set is no greater than the count of any member. The selected candidate can be the separator itself, so the conclusion proves no strict learned advantage.
+\end{proof}
+With estimated costs, the same comparison holds only for the estimates. Two upper bounds do not establish an actual gate advantage. A certified upper bound on all live registers can establish feasibility, while an actual performance advantage requires exact matched counts or a valid separating lower bound.
+
+\begin{proposition}[Existence without a preset resource cap]
+\label{prop:existence}
+For every finite sorted dataset and every allowed positive error target, a finite circuit satisfying both query contracts exists if no incompatible resource cap is imposed.
+\end{proposition}
+\begin{proof}
+Empty input has constant answers. Otherwise choose the terminating binary fallback with unit-capacity leaves, direct XOR catalogs, and full exact local correction. Lemma~\ref{lem:embedding} gives finite exact circuits for its Boolean functions, and Theorem~\ref{thm:point} supplies point lookup. For ranges, Lemmas~\ref{lem:filter} and~\ref{lem:qsvt} supply a finite-degree ideal transformation. Approximate its finite list of $Z$ rotations within the positive synthesis allowance. Theorem~\ref{thm:range} gives the requested range contract. Every register and circuit is finite. This existence proof supplies no practical size bound or guarantee under an arbitrary preset cap.
+\end{proof}
+
+For each emitted stage, peak-qubit accounting sums every register that is simultaneously live. It includes both boundary paths, model and cache buffers, active flags, phase controls, and query/result registers. Mutually exclusive quantum modes do not automatically remove registers from the emitted circuit. Reusing a buffer is valid only when the schedule and cleanup establish that reuse.
+
+The balanced fallback supplies a correctness option, not a distribution-independent speedup. General fanouts, precisions, windows, and tiles enlarge the planner's choices. Their complete selected costs determine the resource result. Theorems above establish functional correctness and conservative acceptance, while real-data comparisons establish whether the learned architecture improves the declared metric.

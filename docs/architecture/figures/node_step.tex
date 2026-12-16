@@ -1,0 +1,14 @@
+\begin{tikzpicture}[>=Latex,font=\small,
+ box/.style={draw=ink!60,rounded corners=2pt,align=center,minimum height=11mm,text width=38mm,fill=paper},
+ arr/.style={->,thick,draw=ink!75}]
+\node[box] (m) at (0,0) {Load node descriptor\\and predict rank};
+\node[box,fill=orange!8] (k) at (4.65,0) {Select keys directly\\or load a key tile};
+\node[box,fill=green!7] (c) at (9.3,0) {Compute exact\\local rank};
+\node[box] (r) at (9.3,-1.7) {Copy child digit\\or terminal rank};
+\node[box,fill=orange!8] (u) at (4.65,-1.7) {Reverse correction\\and unload keys};
+\node[box] (z) at (0,-1.7) {Clear prediction\\and descriptor};
+\draw[arr] (m)--(k);\draw[arr] (k)--(c);\draw[arr] (c)--(r);
+\draw[arr] (r)--(u);\draw[arr] (u)--(z);
+\node[align=center,text width=135mm,font=\footnotesize] at (4.65,-2.8)
+ {Query and earlier path prefix are preserved.\\Temporary registers return to zero after copying the output.};
+\end{tikzpicture}

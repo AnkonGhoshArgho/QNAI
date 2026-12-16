@@ -1,0 +1,290 @@
+{
+  "config": {
+    "candidate_limit": 128,
+    "epsilon": 1e-06,
+    "fanouts": [
+      2,
+      4
+    ],
+    "leaf_capacity": 4,
+    "max_depth": null,
+    "max_native_gates": 3000000,
+    "max_qubits": 1024,
+    "max_window": null,
+    "precisions": [
+      0,
+      8
+    ],
+    "tile_sizes": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ]
+  },
+  "format": "qnli_v3.snapshot.v2",
+  "height": 2,
+  "layout": {
+    "format": "qnli_v3.layout.v1",
+    "name": "balanced_separator_fallback",
+    "policy": {
+      "generator": "qnli_v3.adaptive.v1",
+      "policy": {
+        "fallback_fanout": 2,
+        "fallback_leaf_capacity": 4,
+        "fanout_choices": [
+          2,
+          4
+        ],
+        "leaf_capacity": 4,
+        "max_depth": null,
+        "max_evaluations": 64,
+        "max_layouts": 4,
+        "max_model_fits": 100000,
+        "max_proposals": 48,
+        "max_window": null,
+        "precision_choices": [
+          0,
+          8
+        ],
+        "refinement_steps": 1
+      },
+      "proposal": {}
+    },
+    "root": {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [],
+              "end": 4,
+              "learned": false,
+              "max_window": null,
+              "precision": null,
+              "start": 0
+            },
+            {
+              "children": [],
+              "end": 8,
+              "learned": false,
+              "max_window": null,
+              "precision": null,
+              "start": 4
+            }
+          ],
+          "end": 8,
+          "learned": false,
+          "max_window": null,
+          "precision": null,
+          "start": 0
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "end": 12,
+              "learned": false,
+              "max_window": null,
+              "precision": null,
+              "start": 8
+            },
+            {
+              "children": [],
+              "end": 16,
+              "learned": false,
+              "max_window": null,
+              "precision": null,
+              "start": 12
+            }
+          ],
+          "end": 16,
+          "learned": false,
+          "max_window": null,
+          "precision": null,
+          "start": 8
+        }
+      ],
+      "end": 16,
+      "learned": false,
+      "max_window": null,
+      "precision": null,
+      "start": 0
+    }
+  },
+  "learned": false,
+  "path_widths": [
+    1,
+    1
+  ],
+  "records": {
+    "key_width": 64,
+    "keys": [
+      6531438780,
+      6789641255,
+      15614930624,
+      33565731338,
+      34040715925,
+      39775115852,
+      40795923474,
+      50715891611,
+      54000372217,
+      55531543805,
+      56943918324,
+      58906585898,
+      59902085365,
+      60848165095,
+      66508782530,
+      75433773536
+    ],
+    "payload_width": 32,
+    "payloads": [
+      17189127,
+      17850189,
+      40293905,
+      86603042,
+      87775682,
+      102645314,
+      105295792,
+      130914295,
+      139473600,
+      143495453,
+      147150471,
+      152227938,
+      154791198,
+      157212860,
+      171719575,
+      195124465
+    ]
+  },
+  "root": {
+    "children": [
+      {
+        "children": [
+          {
+            "children": [],
+            "end": 4,
+            "model": null,
+            "owned": [
+              0,
+              33565731338
+            ],
+            "prefix": [
+              0,
+              0
+            ],
+            "start": 0,
+            "table": [
+              6531438780,
+              6789641255,
+              15614930624,
+              33565731338
+            ]
+          },
+          {
+            "children": [],
+            "end": 8,
+            "model": null,
+            "owned": [
+              33565731339,
+              50715891611
+            ],
+            "prefix": [
+              0,
+              1
+            ],
+            "start": 4,
+            "table": [
+              34040715925,
+              39775115852,
+              40795923474,
+              50715891611
+            ]
+          }
+        ],
+        "end": 8,
+        "model": null,
+        "owned": [
+          0,
+          50715891611
+        ],
+        "prefix": [
+          0
+        ],
+        "start": 0,
+        "table": [
+          33565731338
+        ]
+      },
+      {
+        "children": [
+          {
+            "children": [],
+            "end": 12,
+            "model": null,
+            "owned": [
+              50715891612,
+              58906585898
+            ],
+            "prefix": [
+              1,
+              0
+            ],
+            "start": 8,
+            "table": [
+              54000372217,
+              55531543805,
+              56943918324,
+              58906585898
+            ]
+          },
+          {
+            "children": [],
+            "end": 16,
+            "model": null,
+            "owned": [
+              58906585899,
+              18446744073709551615
+            ],
+            "prefix": [
+              1,
+              1
+            ],
+            "start": 12,
+            "table": [
+              59902085365,
+              60848165095,
+              66508782530,
+              75433773536
+            ]
+          }
+        ],
+        "end": 16,
+        "model": null,
+        "owned": [
+          50715891612,
+          18446744073709551615
+        ],
+        "prefix": [
+          1
+        ],
+        "start": 8,
+        "table": [
+          58906585898
+        ]
+      }
+    ],
+    "end": 16,
+    "model": null,
+    "owned": [
+      0,
+      18446744073709551615
+    ],
+    "prefix": [],
+    "start": 0,
+    "table": [
+      50715891611
+    ]
+  },
+  "snapshot_hash": "ea696ae9c2915ed67eee9e2a4daf9f3485c8b490a89e023ab9a9a8bc96510ca4"
+}

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qnai"
+version = "0.2.0"
+description = "QNAI - Quantum Native Adaptive Index"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["qiskit==2.6.2", "numpy>=2.0", "scipy>=1.14", "mpmath==1.3.0"]
+
+[project.scripts]
+qnai = "qnai.cli:main"
+
+[project.optional-dependencies]
+test = ["pytest==9.2.0"]
+
+[project.urls]
+Repository = "https://github.com/AnkonGhoshArgho/QNAI"
+
+[tool.setuptools.packages.find]
+include = ["qnai*", "qnli_v3*"]
+
+[tool.setuptools.package-data]
+qnli_v3 = ["phase_plans/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

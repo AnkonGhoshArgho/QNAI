@@ -1,0 +1,140 @@
+{
+  "config": {
+    "candidate_limit": 128,
+    "epsilon": 1e-06,
+    "fanouts": [
+      2,
+      4
+    ],
+    "leaf_capacity": 4,
+    "max_depth": null,
+    "max_native_gates": 3000000,
+    "max_qubits": 1024,
+    "max_window": null,
+    "precisions": [
+      0,
+      8
+    ],
+    "tile_sizes": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ]
+  },
+  "format": "qnli_v3.snapshot.v2",
+  "height": 1,
+  "layout": {
+    "format": "qnli_v3.layout.v1",
+    "name": "frozen",
+    "policy": {},
+    "root": {
+      "children": [
+        {
+          "children": [],
+          "end": 4,
+          "learned": false,
+          "max_window": null,
+          "precision": null,
+          "start": 0
+        },
+        {
+          "children": [],
+          "end": 8,
+          "learned": false,
+          "max_window": null,
+          "precision": null,
+          "start": 4
+        }
+      ],
+      "end": 8,
+      "learned": false,
+      "max_window": null,
+      "precision": null,
+      "start": 0
+    }
+  },
+  "learned": false,
+  "path_widths": [
+    1
+  ],
+  "records": {
+    "key_width": 64,
+    "keys": [
+      6531438780,
+      6789641338,
+      33565731434,
+      34040719532,
+      50715893413,
+      54000372487,
+      59902087331,
+      66508783780
+    ],
+    "payload_width": 32,
+    "payloads": [
+      17189127,
+      17850190,
+      86603045,
+      87775686,
+      130914300,
+      139473605,
+      154791205,
+      171719582
+    ]
+  },
+  "root": {
+    "children": [
+      {
+        "children": [],
+        "end": 4,
+        "model": null,
+        "owned": [
+          0,
+          34040719532
+        ],
+        "prefix": [
+          0
+        ],
+        "start": 0,
+        "table": [
+          6531438780,
+          6789641338,
+          33565731434,
+          34040719532
+        ]
+      },
+      {
+        "children": [],
+        "end": 8,
+        "model": null,
+        "owned": [
+          34040719533,
+          18446744073709551615
+        ],
+        "prefix": [
+          1
+        ],
+        "start": 4,
+        "table": [
+          50715893413,
+          54000372487,
+          59902087331,
+          66508783780
+        ]
+      }
+    ],
+    "end": 8,
+    "model": null,
+    "owned": [
+      0,
+      18446744073709551615
+    ],
+    "prefix": [],
+    "start": 0,
+    "table": [
+      34040719532
+    ]
+  },
+  "snapshot_hash": "938ae872243085c6552cc0987bc9520326e65070d27a4a5ec3829056495b10c8"
+}

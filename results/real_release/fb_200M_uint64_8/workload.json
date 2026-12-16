@@ -1,0 +1,156 @@
+{
+  "fingerprint": "1a6c1c35454cd2277fb83c66da9f50e07f162344e24463d991dbdfccd6b818ee",
+  "independent_of_model_fit": true,
+  "point_absent": 8,
+  "point_present": 8,
+  "points": [
+    33565731434,
+    50715893413,
+    33565731435,
+    6531438779,
+    6531438780,
+    6789641338,
+    34040719531,
+    34040719532,
+    6789641338,
+    34040719532,
+    0,
+    59902087330,
+    66508783781,
+    0,
+    6531438781,
+    6789641338
+  ],
+  "policy": "present and absent domain queries; quantile-width, singleton, empty, full and reversed ranges",
+  "ranges": [
+    {
+      "first": 0,
+      "lower": 0,
+      "matches": 8,
+      "reversed": false,
+      "selectivity": 1.0,
+      "upper": 18446744073709551615
+    },
+    {
+      "first": 8,
+      "lower": 18446744073709551615,
+      "matches": 0,
+      "reversed": true,
+      "selectivity": 0.0,
+      "upper": 0
+    },
+    {
+      "first": 2,
+      "lower": 33565731434,
+      "matches": 1,
+      "reversed": false,
+      "selectivity": 0.125,
+      "upper": 33565731434
+    },
+    {
+      "first": 3,
+      "lower": 34040719532,
+      "matches": 1,
+      "reversed": false,
+      "selectivity": 0.125,
+      "upper": 34040719532
+    },
+    {
+      "first": 6,
+      "lower": 59902087331,
+      "matches": 2,
+      "reversed": false,
+      "selectivity": 0.25,
+      "upper": 66508783780
+    },
+    {
+      "first": 2,
+      "lower": 33565731434,
+      "matches": 4,
+      "reversed": false,
+      "selectivity": 0.5,
+      "upper": 54000372487
+    },
+    {
+      "first": 0,
+      "lower": 6531438780,
+      "matches": 8,
+      "reversed": false,
+      "selectivity": 1.0,
+      "upper": 66508783780
+    },
+    {
+      "first": 2,
+      "lower": 33565731434,
+      "matches": 1,
+      "reversed": false,
+      "selectivity": 0.125,
+      "upper": 33565731434
+    },
+    {
+      "first": 4,
+      "lower": 50715893413,
+      "matches": 1,
+      "reversed": false,
+      "selectivity": 0.125,
+      "upper": 50715893413
+    },
+    {
+      "first": 3,
+      "lower": 33565731435,
+      "matches": 0,
+      "reversed": false,
+      "selectivity": 0.0,
+      "upper": 33565731435
+    },
+    {
+      "first": 0,
+      "lower": 6531438779,
+      "matches": 0,
+      "reversed": false,
+      "selectivity": 0.0,
+      "upper": 6531438779
+    },
+    {
+      "first": 0,
+      "lower": 0,
+      "matches": 0,
+      "reversed": false,
+      "selectivity": 0.0,
+      "upper": 0
+    },
+    {
+      "first": 8,
+      "lower": 7008421793132065041,
+      "matches": 0,
+      "reversed": false,
+      "selectivity": 0.0,
+      "upper": 15633511715795505806
+    },
+    {
+      "first": 8,
+      "lower": 6982726854198922401,
+      "matches": 0,
+      "reversed": false,
+      "selectivity": 0.0,
+      "upper": 13461175517354889571
+    },
+    {
+      "first": 8,
+      "lower": 12198155279199315353,
+      "matches": 0,
+      "reversed": false,
+      "selectivity": 0.0,
+      "upper": 12997056404186059564
+    },
+    {
+      "first": 8,
+      "lower": 1863147539596959666,
+      "matches": 0,
+      "reversed": false,
+      "selectivity": 0.0,
+      "upper": 15777827095392894769
+    }
+  ],
+  "seed": 42
+}

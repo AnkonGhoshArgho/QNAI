@@ -1,0 +1,23 @@
+import argparse
+import sys
+
+from qnli_v3 import cli as engine
+
+
+def _brand(parser):
+    parser.prog = parser.prog.replace("qnli-v3", "qnai", 1)
+    for action in parser._actions:
+        if isinstance(action, argparse._SubParsersAction):
+            for child in action.choices.values():
+                _brand(child)
+
+
+def main(argv=None):
+    arguments = list(sys.argv[1:] if argv is None else argv)
+    if arguments[:1] != ["verify"] and any(value in ("-h", "--help") for value in arguments):
+        parser = engine._parser()
+        _brand(parser)
+        parser.description = "QNAI - Quantum Native Adaptive Index"
+        parser.parse_args(arguments)
+        return 0
+    return engine.main(arguments)

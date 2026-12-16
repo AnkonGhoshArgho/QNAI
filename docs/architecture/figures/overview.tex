@@ -1,0 +1,25 @@
+\begin{tikzpicture}[>=Latex,font=\small,
+ box/.style={draw=ink!65,rounded corners=3pt,align=center,minimum height=10mm,text width=39mm,fill=paper},
+ model/.style={box,fill=blue!7,draw=blue!55!black},
+ exact/.style={box,fill=green!7,draw=green!45!black},
+ arr/.style={->,thick,draw=ink!75}]
+\node[model,text width=45mm] (root) at (0,0) {Root\\public fixed node};
+\node[model] (a) at (-3.6,-1.7) {Model-assisted node\\predict, then correct};
+\node[exact] (b) at (3.6,-1.7) {Exact separator node\\full local search};
+\node[model,text width=31mm] (l1) at (-5.0,-3.6) {Large leaf\\small window};
+\node[model,text width=31mm] (a2) at (-1.35,-3.6) {Internal node\\further levels};
+\node[exact,text width=31mm] (l2) at (3.6,-3.6) {Small leaf\\exact local search};
+\node[model,text width=31mm] (l3) at (-1.35,-5.2) {Adaptive leaf};
+\draw[arr] (root)--(a);
+\draw[arr] (root)--(b);
+\draw[arr] (a)--(l1);
+\draw[arr] (a)--(a2);
+\draw[arr] (a2)--(l3);
+\draw[arr] (b)--(l2);
+\node[box,fill=orange!8,text width=116mm] (catalog) at (0,-6.75)
+ {Coherent catalogs: descriptors, separators, key tiles, records\\Paths select stage catalogs coherently.};
+\draw[<->,dashed,draw=orange!70!black,thick] (catalog.west) -| (-7,-1.7) -- (a.west);
+\draw[<->,dashed,draw=orange!70!black,thick] (catalog.east) -| (6.5,-1.7) -- (b.east);
+\node[align=center,text width=130mm,font=\footnotesize] at (0,-7.8)
+ {Logical tree and shared data layout. Colors show node functions, not measured resource savings.};
+\end{tikzpicture}

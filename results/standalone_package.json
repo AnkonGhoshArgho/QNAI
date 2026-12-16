@@ -1,0 +1,26 @@
+{
+  "audited_engine": "byte-identical implementation, tests, phase plans and witness generators verified against engine_release_manifest.json",
+  "fresh_environment_install": "requirements.lock plus editable QNAI install",
+  "public_command_outside_repository": "qnai --help passed from a separate working directory",
+  "python": "3.12.16",
+  "quickstart_build": "SELECTED; all four evaluated candidates completed",
+  "quickstart_replay": "identical point and range resources",
+  "source_sha256": {
+    "engine_release_manifest.json": "1ac1da3b0b5b286a9993e27200e6df3bdbc739ee7457f06a48b2b6fb53538e4c",
+    "pyproject.toml": "5202e0988e7bce3367d658f3bf1d08f723cf9436d11caacfec7f3510239ca44b",
+    "qnai/__init__.py": "5ae808ee5bd90f3391664c2769ed2f556e07483cd632786b7ae2b0f7f48b6f3e",
+    "qnai/__main__.py": "37f787270a1aecc51d981bd02cbdc5709fda26f9c6467f06931b35daa8c3af73",
+    "qnai/cli.py": "ad2c42f743ca4527450131d0255f1159587b41c41f4d38566f2f8c21e40d7f06",
+    "release.py": "99c1102d401ae688d1ea778938c6c14364001f7809c231e7e62679fc5da229e3",
+    "requirements.lock": "1ffb87b80ced8a32e1c14e3a92af0c7e7adf36e8b8cd4c262da952fd8b237bf4",
+    "run_qnai.sh": "04210d4c863ea28606f9d3f5698c6dab7e21a1a64074ee0b76c46b76ab570ed5",
+    "tests/test_public_package.py": "7598beb58937ca625704416234b51a7f69b2bc3aa475ec6a1daa8a75ace10030"
+  },
+  "standalone_subtests_passed": 8,
+  "standalone_tests_passed": 191,
+  "status": "PASS",
+  "wheel_default_qsvt_degree": 141,
+  "wheel_install": "installed with no dependencies from the built wheel into an isolated directory; imported both packages from that directory",
+  "wheel_phase_plans": 7,
+  "wheel_sha256": "8eea1fa554ffbd3254a2586c358030ed56b8ed0bc8e542a50c871806508a34fa"
+}

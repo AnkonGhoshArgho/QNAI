@@ -1,0 +1,16 @@
+\begin{tikzpicture}[>=Latex,font=\small,
+ box/.style={draw=ink!65,rounded corners=2pt,align=center,minimum height=12mm,text width=39mm,fill=paper},
+ arr/.style={->,thick,draw=ink!75}]
+\node[box] (f) at (0,0) {Exact count $c$\\compute active flags};
+\node[box,fill=blue!7] (a) at (4.8,0) {Offset preparation $A_c$\\controlled Hadamards};
+\node[box,fill=blue!7] (p) at (9.6,0) {Projected phases\\$j<c$ or offset zero};
+\node[box,fill=green!7] (u) at (9.6,-1.8) {Finish real-part circuit\\clear exact helpers};
+\node[box] (s) at (4.8,-1.8) {Add lower rank\\load record once};
+\node[box] (z) at (0,-1.8) {Clear count and ranks\\reverse both paths};
+\draw[arr] (f)--(a);\draw[arr] (a)--(p);
+\draw[arr] (p.north) -- ++(0,0.7) -| node[pos=0.25,above,font=\small] {fixed phase sequence} (a.north);
+\draw[arr] (p)--(u);\draw[arr] (u)--(s);\draw[arr] (s)--(z);
+\node[align=center,text width=138mm,font=\small] at (4.8,-3.15)
+ {Only the blue offset operations repeat. Empty queries bypass them coherently.\\
+ The full state error includes the remaining private-ancilla amplitude.};
+\end{tikzpicture}
