@@ -2,6 +2,8 @@
 
 The builder must find useful learned layouts without assuming that learned routing is cheaper. The final choice remains the certified candidate with the lowest sum of point-query and range-query native gate counts. Peak logical qubits break gate-count ties. Both operations include coherent memory selection, prediction, exact correction, record retrieval, and uncomputation. Classical construction is separate from quantum query execution.
 
+The completed [100K Books/Facebook comparison](results/adaptive_builder_100k/README.md) includes all candidate budgets, same-topology controls, and fitting-budget sensitivity checks. The best total gates improve by 12.68% for Books and 6.11% for Facebook among the tested fanouts. Peak qubit use increases.
+
 ## Diagnosis of the preceding search
 
 The completed 100K runs evaluated three dense learned layouts per configuration. Their model counts ranged from thousands to tens of thousands. They passed certification. The cheapest dense layout still used more gates than the balanced separator in all six configurations below. These ratios use the sum of point and range native gates.

@@ -1,9 +1,11 @@
 import argparse
 import csv
 from dataclasses import replace
+import gzip
 import hashlib
 import json
 from pathlib import Path
+import shutil
 
 from qnai.adaptive_build import select_snapshot
 from qnai.builder_study import HistoricalProfiles
@@ -28,6 +30,109 @@ def save_controls(path, rows, controls, identity):
     _write_json(path, report)
 
 
+def export_evidence(study, destination):
+    destination.mkdir(parents=True, exist_ok=True)
+    for name in ("ratios.csv", "complete_budget_ratios.csv", "matched_topology_controls.json", "builder_budget_ratios.png"):
+        if (study / name).exists():
+            shutil.copyfile(study / name, destination / name)
+    manifest = json.loads((study / "study_manifest.json").read_text())
+    settings = manifest["identity"]["settings"]
+    datasets = {}
+    for name in settings["datasets"]:
+        data = json.loads((study / f"{name}_provenance.json").read_text())
+        datasets[name] = dict(source=data["source"], records_fingerprint=data["records_fingerprint"],
+            workload_fingerprint=data["workload"]["fingerprint"])
+    provenance = dict(format="qnai.builder_review_evidence.v1",
+        settings={key: value for key, value in settings.items() if key not in ("books", "facebook", "reference_run")},
+        source_hashes=manifest["identity"]["source_hashes"], runtime=manifest["identity"]["runtime"],
+        dataset_provenance=datasets,
+        software_revision=json.loads((study / "software_revision.json").read_text())
+            if (study / "software_revision.json").exists() else None,
+        reference="Existing builder under identical data, workloads, circuit sources and resource limits",
+        metrics="Complete compiled logical circuit gate counts and peak logical qubits; hardware throughput is not measured")
+    audit_path = destination / "candidate_audit.jsonl.gz"
+    with audit_path.open("wb") as raw:
+        with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as stream:
+            for path in sorted((study / "cases").glob("*/*/*/*/selection.json")):
+                report = json.loads(path.read_text())
+                checksum = report.pop("checksum", None)
+                if checksum != fingerprint(report):
+                    raise ValueError("Cannot export a selection with a failed checksum")
+                context = {key: report[key] for key in ("dataset", "records", "fanout", "leaf_capacity", "candidate_budget", "builder")}
+                context["model_fit_limit"] = settings["model_fit_limit"]
+                selection = report["selection"]
+                search = selection["search"]
+                effective_policy = dict(search.get("policy", selection["policy"]))
+                if selection["search_policy"] == "diverse" and "policy" not in search:
+                    effective_policy["max_proposals"] = max(8 * report["candidate_budget"], 16)
+                fitting_work = search.get("model_fit_evaluations")
+                if fitting_work is None:
+                    fitting_work = {phase: search[phase]["model_fit_evaluations"] for phase in ("generation", "refinement")}
+                summary = dict(context, record_type="search_summary",
+                    selected_layout=selection["selected_layout"], policy=effective_policy,
+                    model_fit_evaluations=fitting_work,
+                    fitting_budget_scope="whole_search" if selection["search_policy"] == "diverse" else "per_phase",
+                    evaluated_candidates=len(selection["candidates"]),
+                    generation_stop_reason=selection["generation_stop_reason"],
+                    refinement_stop_reason=selection["refinement_stop_reason"],
+                    all_evaluated_correctness_pass=all(row["correctness_status"] == "PASS" for row in selection["candidates"]))
+                stream.write((json.dumps(summary, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n").encode())
+                for row in selection["search"]["proposals"]:
+                    encoded = json.dumps(dict(context, record_type="proposal", proposal=row), sort_keys=True, separators=(",", ":"), allow_nan=False)
+                    stream.write((encoded + "\n").encode())
+    names = ("ratios.csv", "complete_budget_ratios.csv", "matched_topology_controls.json",
+             "builder_budget_ratios.png", "candidate_audit.jsonl.gz")
+    provenance["artifact_sha256"] = {name: hashlib.sha256((destination / name).read_bytes()).hexdigest()
+        for name in names if (destination / name).is_file()}
+    _write_json(destination / "provenance.json", provenance)
+
+
+def complete_budget_comparison(study, checks):
+    identity = json.loads((study / "study_manifest.json").read_text())["identity"]
+    settings = identity["settings"]
+    with (study / "ratios.csv").open() as stream:
+        rows = list(csv.DictReader(stream))
+    def key(row):
+        return tuple(row[name] for name in ("dataset", "fanout", "candidate_budget", "builder", "operation"))
+    merged = {key(row): dict(row, model_fit_limit=settings["model_fit_limit"], evidence="primary") for row in rows}
+    primary = {key(row): row for row in rows}
+    for check in checks:
+        check = check.resolve()
+        additional = json.loads((check / "study_manifest.json").read_text())["identity"]
+        if additional["source_hashes"] != identity["source_hashes"] or additional["runtime"] != identity["runtime"]:
+            raise ValueError("Fitting-budget check used different source or library versions")
+        if additional["settings"]["model_fit_limit"] <= settings["model_fit_limit"]:
+            raise ValueError("A fitting-budget check must increase the fitting allowance")
+        for name in ("records", "leaf_capacity", "sample_seed", "query_seed", "query_count", "epsilon", "refinement_steps", "max_qubits"):
+            if additional["settings"][name] != settings[name]:
+                raise ValueError("Fitting-budget check changed another scientific setting")
+        for dataset in additional["settings"]["datasets"]:
+            before = json.loads((study / f"{dataset}_provenance.json").read_text())
+            after = json.loads((check / f"{dataset}_provenance.json").read_text())
+            if before["records_fingerprint"] != after["records_fingerprint"] or before["workload"]["fingerprint"] != after["workload"]["fingerprint"]:
+                raise ValueError("Fitting-budget check changed records or queries")
+        with (check / "ratios.csv").open() as stream:
+            additions = list(csv.DictReader(stream))
+        grouped = {}
+        for row in additions:
+            grouped.setdefault((row["dataset"], row["fanout"], row["candidate_budget"]), []).append(row)
+        for group in grouped.values():
+            if {(row["builder"], row["operation"]) for row in group} != {
+                (builder, operation) for builder in ("legacy", "diverse") for operation in ("point", "range")}:
+                raise ValueError("A fitting-budget check must compare both builders and operations")
+            if any(int(row["evaluated_candidates"]) < int(row["candidate_budget"]) for row in group):
+                raise ValueError("The larger fitting allowance still did not complete its candidate budget")
+            if any(int(primary[key(row)]["evaluated_candidates"]) < int(row["candidate_budget"]) for row in group):
+                for row in group:
+                    merged[key(row)] = dict(row, model_fit_limit=additional["settings"]["model_fit_limit"],
+                        evidence="matched_higher_fitting_budget_check")
+    values = list(merged.values())
+    with (study / "complete_budget_ratios.csv").open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(values[0]))
+        writer.writeheader()
+        writer.writerows(values)
+
+
 def plot_summary(study):
     import matplotlib
     matplotlib.use("Agg")
@@ -35,7 +140,8 @@ def plot_summary(study):
     from matplotlib.lines import Line2D
     from matplotlib.ticker import FuncFormatter
 
-    with (study / "ratios.csv").open() as stream:
+    path = study / "complete_budget_ratios.csv"
+    with (path if path.exists() else study / "ratios.csv").open() as stream:
         rows = list(csv.DictReader(stream))
     groups = {}
     for row in rows:
@@ -120,6 +226,8 @@ def main(argv=None):
     parser.add_argument("--datasets", nargs="+", choices=("books", "facebook"))
     parser.add_argument("--output", type=Path)
     parser.add_argument("--control-cache", type=Path)
+    parser.add_argument("--export", type=Path)
+    parser.add_argument("--fit-checks", nargs="+", type=Path, default=[])
     args = parser.parse_args(argv)
     study = args.study.resolve()
     output = (args.output or study).resolve()
@@ -220,7 +328,16 @@ def main(argv=None):
         print(dataset, fanout, budget, report["builder"], "matched topology checked", flush=True)
     save_controls(output / "matched_topology_controls.json", rows, controls, identity)
     if args.datasets is None:
+        if args.fit_checks:
+            complete_budget_comparison(study, args.fit_checks)
         plot_summary(study)
+    if args.export is not None:
+        if args.datasets is not None:
+            raise ValueError("Export requires the complete dataset comparison")
+        export_evidence(study, args.export.resolve())
+        for check in args.fit_checks:
+            destination = args.export.resolve() / "fitting_budget_checks" / check.name
+            export_evidence(check.resolve(), destination)
     return 0
 
 
