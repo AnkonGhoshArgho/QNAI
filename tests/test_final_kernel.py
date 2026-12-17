@@ -136,7 +136,7 @@ def test_final_affine_full_domain_and_resource_parity(coordinate,guard):
     from qnli_v3.validation import pack,permutation,point_answer
     from qnli_v3.resources import native_compile
     records=Records([1,3,5,7,9,11],key_width=4,payload_width=3)
-    tree=build_snapshot(records,fanout=3,leaf_capacity=3,learned=False)
+    tree=build_snapshot(records,fanout=2,leaf_capacity=3,learned=False)
     exact=FinalSnapshot(tree,guard)
     snapshot,fit=fit_frontier(exact,tree.height,0,coordinate)
     assert snapshot is not None,fit
