@@ -39,3 +39,15 @@ def test_final_caps_and_checkpoint_context_fail_closed(tmp_path):
     assert result['status']=='NO_FEASIBLE_CANDIDATE'
     with pytest.raises(ValueError,match='context changed'):
         FinalSearch(records,fanout=2,leaf_capacity=2,cap=2,budget=2,proposal_limit=8,bound_limit=4,output=tmp_path)
+
+
+def test_final_joint_structure_can_generate_learning_from_pivot_parent(tmp_path):
+    records=Records(list(range(0,32,2)),key_width=5)
+    options=dict(fanout=4,leaf_capacity=4,epsilon=1e-10,cap=100000,budget=6,proposal_limit=64,bound_limit=32,trial_limit=24)
+    parent=FinalSearch(records,output=tmp_path/'parent',**options).run()
+    search=FinalSearch(records,output=tmp_path/'learned',parent=parent,learned=True,**dict(options,budget=4))
+    result=search.run()
+    joint=[r for r in search.rows if r['source']=='joint_structural_cohort' and r.get('learned_nodes',0)>0]
+    assert joint
+    assert result['selected']['objective_native_gates']<=parent['selected']['objective_native_gates']
+    assert result['evaluations']<=4

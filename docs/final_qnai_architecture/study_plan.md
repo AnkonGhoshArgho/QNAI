@@ -54,3 +54,18 @@ Stop after the cumulative allowance or a hard correctness/resource mismatch.
 No inference of physical throughput, quantum execution latency, large statevector
 simulation, universal advantage or conference readiness is permitted. Correct
 negative results can support exact-first architecture freeze.
+
+## Pre-outcome coverage correction
+
+A preliminary campaign at code 2bb9575 consumed 155.52961579267867 guarded
+seconds and was interrupted after detecting a planner coverage defect: a strong
+exact pivot-leaf parent had no nontrivial domain to fit, while promising joint
+structural/learned interventions were not proposed before full exact evaluation.
+The preliminary evidence remains separately archived, including its incomplete
+absolute-only worker. It is not combined with revised-policy results.
+The corrected policy proposes terminal learned cohorts on a bounded number
+(max(1,isqrt(post budget))) of structural alternatives per parent/generation.
+This is a general coverage repair, without forced learned placement or winners.
+A regression test requires such proposals from a pivot-leaf exact parent.
+The final campaign receives at most 5,244 additional guarded seconds, leaving
+the sum below the original 5,400-second allowance.

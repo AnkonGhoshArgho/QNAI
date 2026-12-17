@@ -226,6 +226,11 @@ class FinalSearch:
         stages=[stage_plan(snapshot,d) for d in range(snapshot.height+1)]
         stages.sort(key=lambda p:(-sum(len(c['rows']) for c in p['catalogs'].values()),-p['depth']))
         for plan in stages:
+            if not any(row['bound']['width']>1 for row in plan['frontier']):
+                row=self._row('cohort_domain',dict(depth=plan['depth']))
+                if row is not None:
+                    row.update(status='REJECTED_FIT',reason='ONLY_EXACT_CONSTANT_OR_PIVOT_DOMAINS',certification_status='NO_MODEL')
+                continue
             targets=sorted({max(0,plan['rounds']-1),max(0,plan['rounds']-2)})
             for target in targets:
                 for coordinate in self.coordinates:
@@ -283,10 +288,31 @@ class FinalSearch:
                     continue
                 for candidate,source,details in self._exact_options(parent):
                     self.submit(candidate,source,dict(details,parent=identity,step=step))
+                joint_proposals=0
                 for root,source,details in self._structural(parent):
                     candidate=self._build(root,source,details,parent.guard)
                     if candidate is not None:
                         self.submit(candidate,source,dict(details,parent=identity,step=step))
+                        terminal=stage_plan(candidate,candidate.height)
+                        if (self.learned and joint_proposals<max(1,math.isqrt(self.budget))
+                                and terminal['maximum']>1 and self.model.analyses<self.bound_limit):
+                            joint_proposals+=1
+                            target=max(0,terminal['rounds']-1)
+                            for coordinate in self.coordinates:
+                                start=time.perf_counter()
+                                fitted,fit=fit_frontier(candidate,candidate.height,target,coordinate,method=self.fit_method,
+                                    trial_limit=self.trial_limit,fit_limit=max(0,self.fit_limit-self.fit_trials))
+                                self.fit_seconds+=time.perf_counter()-start
+                                self.fits+=fit.get('nodes',0)
+                                self.fit_trials+=fit.get('trials',0)
+                                self.fit_pairs+=fit.get('pairs',0)
+                                info=dict(details,parent=identity,step=step,coordinate=coordinate,target_rounds=target,fit=fit)
+                                if fitted is None:
+                                    row=self._row('joint_structural_cohort',info)
+                                    if row is not None:
+                                        row.update(status='REJECTED_FIT',reason=fit['status'],certification_status='NO_MODEL')
+                                else:
+                                    self.submit(fitted,'joint_structural_cohort',info)
                     if len(self.pending)>=8:
                         self._fill(min(self.budget,self.full_calls+1))
                     if self.full_calls>=self.budget or self.model.analyses>=self.bound_limit or len(self.rows)>=self.proposal_limit:
