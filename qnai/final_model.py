@@ -65,7 +65,7 @@ class FinalSnapshot:
     tree: Snapshot
     guard: str = "none"
     specialization: str = "auto"
-    narrow: bool = False
+    narrow: bool = True
     models: tuple = field(default_factory=tuple)
 
     def __post_init__(self):

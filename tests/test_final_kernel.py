@@ -83,7 +83,7 @@ def test_final_guard_coherent_range_and_phases():
     assert state_error(actual,expected)<tree.config.epsilon
 
 
-@pytest.mark.parametrize('guard,specialization,narrow',product(['none','extreme'],['auto','binary'],[False,True]))
+@pytest.mark.parametrize('guard,specialization,narrow',list(product(['none','extreme'],['auto','binary'],[False,True])))
 def test_final_resource_expanded_parity(guard,specialization,narrow):
     from qnai.final_kernel import build_point,build_range
     from qnai.final_resources import FinalResourceModel,full_evaluate
@@ -104,3 +104,89 @@ def test_final_resource_expanded_parity(guard,specialization,narrow):
     assert [(i.operation.name,tuple(point.circuit.find_bit(b).index for b in i.qubits)) for i in point.circuit.data]==[(name,bits) for block in counted.circuit.data for name,bits,angle in block.gates()]
     assert model.analyze(snapshot)['objective']==bounds['objective']
     assert model.hits>0
+
+
+@pytest.mark.parametrize('maximum',[0,1,2,3,4,7,8,15,16])
+def test_final_local_index_width_all_intervals(maximum):
+    q=max(1,maximum.bit_length())
+    for low,high in combinations_with_replacement(range(maximum+1),2):
+        rounds=(high-low).bit_length()
+        for answer in range(1 << rounds):
+            for level in range(rounds):
+                index=low+(answer >> (level+1) << (level+1))+(1 << level)-1
+                assert 0<=index<1 << (q+1)
+
+
+def test_final_narrow_local_rank_saves_complete_resources():
+    from qnai.final_resources import full_evaluate
+    records=Records(list(range(32)),key_width=5,payload_width=0)
+    tree=build_snapshot(records,fanout=4,leaf_capacity=2,learned=False)
+    wide=full_evaluate(FinalSnapshot(tree,'extreme','auto',False))
+    narrow=full_evaluate(FinalSnapshot(tree,'extreme','auto',True))
+    assert narrow['objective_native_gates']<wide['objective_native_gates']
+    assert narrow['peak_qubits']<wide['peak_qubits']
+
+
+@pytest.mark.parametrize('coordinate',['absolute','local'])
+@pytest.mark.parametrize('guard',['none','extreme'])
+def test_final_affine_full_domain_and_resource_parity(coordinate,guard):
+    from qnai.final_fit import fit_frontier
+    from qnai.final_kernel import build_point,build_rank
+    from qnai.final_resources import FinalResourceModel,full_evaluate
+    from qnli_v3.validation import pack,permutation,point_answer
+    from qnli_v3.resources import native_compile
+    records=Records([1,3,5,7,9,11],key_width=4,payload_width=3)
+    tree=build_snapshot(records,fanout=3,leaf_capacity=3,learned=False)
+    exact=FinalSnapshot(tree,guard)
+    snapshot,fit=fit_frontier(exact,tree.height,0,coordinate)
+    assert snapshot is not None,fit
+    assert FinalSnapshot.from_dict(snapshot.to_dict()).to_dict()==snapshot.to_dict()
+    query=build_point(snapshot)
+    for t in range(16):
+        source=pack(query.registers['query'],t)|pack(query.registers['answer'],7)
+        expected=source^pack(query.registers['answer'],point_answer(records,t))
+        assert permutation(query.circuit,source)==expected
+    model=FinalResourceModel(records,tree.config.epsilon)
+    bounds=model.analyze(snapshot)
+    actual=full_evaluate(snapshot)
+    model.validate(bounds,actual)
+    _,expanded=native_compile(query.circuit,max_gates=None,max_logical_gates=None)
+    for key in ['native_gates','peak_qubits','native_operations']:
+        assert actual['operations']['point'][key]==expanded[key]
+
+
+@pytest.mark.parametrize('w',[8,32,64])
+def test_final_modular_coordinate_wrap_and_all_patterns(w):
+    from qnai.final_fit import fit_node
+    from qnai.final_model import FinalPredictor
+    from qnli_v3.model import Predictor
+    for ell in range(1,min(w,6)+1):
+        for base in [(1 << w)-1-(1 << ell), (1 << ell)-1, 0]:
+            for x in range(1 << ell):
+                t=base+x
+                assert ((t % (1 << ell))-(base % (1 << ell))) % (1 << ell)==x
+    tree=build_snapshot(Records([(1 << w)-8,(1 << w)-5,(1 << w)-2],key_width=w),learned=False)
+    bound=owned_bounds(tree.root,tree.records,'extreme')
+    result=fit_node(tree.root,tree.records,'extreme','local',1)
+    assert result['candidates']
+    for model in result['candidates']:
+        assert model.certify(tree.root.table,bound['domain'])
+        raw=model.predictor
+        assert raw.A>0
+        for t in range(*[bound['domain'][0],bound['domain'][1]+1]):
+            r=bisect_left(tree.root.table,t)
+            assert raw.e_low<=r-model.predict(t)<=raw.e_high
+
+
+def test_final_frozen_local_tampering_rejected():
+    from qnai.final_fit import fit_frontier
+    from qnai.final_model import digest
+    tree=build_snapshot(Records([1,3,5,7],key_width=3),leaf_capacity=8,learned=False)
+    frozen,_=fit_frontier(FinalSnapshot(tree,'extreme'),0,1,'local')
+    assert frozen is not None
+    for field,value in [('base',0),('coordinate','absolute')]:
+        raw=frozen.to_dict()
+        raw['models'][0]['model'][field]=value
+        raw['snapshot_hash']=digest({k:v for k,v in raw.items() if k!='snapshot_hash'})
+        with pytest.raises(ValueError):
+            FinalSnapshot.from_dict(raw)
