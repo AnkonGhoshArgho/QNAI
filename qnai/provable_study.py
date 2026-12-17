@@ -19,6 +19,7 @@ import numpy as np
 from qnli_v3.datasets import verify_source
 from qnli_v3.circuits import build_point, build_range
 from qnli_v3.model import LayoutSpec, Records, build_snapshot
+from qnli_v3.model import Snapshot
 from qnli_v3.planner import _write_json
 
 from .adaptive_build import select_snapshot
@@ -130,15 +131,23 @@ def worker(job_path):
             trajectory.append(dict(elapsed_seconds=progress_state["elapsed_seconds"],
                 identity=details["layout"], gates=details["objective_native_gates"]))
     arm = job["arm"]
+    parent = None
+    if job.get("initial_parent"):
+        parent_path = Path(job["initial_parent"])
+        if hashlib.sha256(parent_path.read_bytes()).hexdigest() != job["initial_parent_sha256"]:
+            raise ValueError("Frozen attribution parent changed")
+        parent = Snapshot.load(parent_path)
     snapshot, selection = select_snapshot(records, fanout=job["fanout"], leaf_capacity=job["leaf_capacity"],
-        precision=0, epsilon=job["epsilon"], candidate_limit=1 if arm == "separator" else job["candidate_budget"],
-        model_fit_limit=job["model_fit_limit"], refinement_steps=job["refinement_steps"],
+        precision=0, epsilon=job["epsilon"], candidate_limit=job.get("effective_budget", 1 if arm == "separator" else job["candidate_budget"]),
+        model_fit_limit=job["model_fit_limit"], refinement_steps=job.get("steps", job["refinement_steps"]),
         max_qubits=job["max_qubits"], max_native_gates=job["max_native_gates"], workload=workload,
         checkpoint_dir=output / "checkpoints", progress=progress,
-        search_policy="provable" if arm in ("provable", "adaptive-separator") else "diverse",
-        cost_cache_dir=Path(job["study_output"]) / "circuit_cache",
+        search_policy=job.get("search_policy", "provable" if arm in ("provable", "adaptive-separator") else "diverse"),
+        cost_cache_dir=Path(job.get("circuit_cache_dir", Path(job["study_output"]) / "circuit_cache")),
         proposal_limit=job["proposal_limit"], bound_analysis_limit=job["bound_analysis_limit"],
-        lookahead=job["lookahead"], learned_allowed=arm != "adaptive-separator")
+        lookahead=job["lookahead"], learned_allowed=job.get("learned_allowed", arm != "adaptive-separator"),
+        fitter_mode=job.get("fitter", "bucket"), fixed_topology=job.get("fixed_topology", False),
+        separator_budget=job.get("separator_budget"), cap_aware=job.get("cap_aware", True), initial_snapshot=parent)
     selection_seconds = time.perf_counter() - started
     profiles = selection.pop("selected_profiles")
     selected = next(row for row in selection["candidates"]
@@ -161,8 +170,13 @@ def worker(job_path):
             "logical_state_error_bound", 0) + metrics["synthesis_operator_error_bound"])
         operations[name] = metrics
     row = dict(status="COMPLETE", arm=arm, dataset=job["dataset"], records=records.n,
+        study_kind=job.get("study_kind", "provable"), qubit_cap=job["max_qubits"],
+        cap_mode=job.get("cap_mode", "wide"), repetition=job.get("repetition", 0),
+        independent_cold_cache=job.get("independent_cold_cache", False),
+        parent_construction=job.get("parent_construction"), steps=job.get("steps", job["refinement_steps"]),
+        fitter=job.get("fitter", "bucket"),
         evidence_scope=job["evidence_scope"], fanout=job["fanout"], leaf_capacity=job["leaf_capacity"],
-        candidate_budget=job["candidate_budget"], effective_evaluations=len(selection["candidates"]),
+        candidate_budget=job.get("effective_budget", job["candidate_budget"]), effective_evaluations=len(selection["candidates"]),
         source=job["source"], records_fingerprint=records.fingerprint, workload_fingerprint=workload["fingerprint"],
         sample_seed=job["sample_seed"], query_seed=job["query_seed"], query_count=job["query_count"],
         key_width=records.key_width, payload_width=records.payload_width, epsilon=job["epsilon"],
@@ -184,6 +198,8 @@ def worker(job_path):
         row["fixed_topology_model_removal"] = None
     snapshot.save(output / "selected_snapshot.json")
     row["worker_seconds"] = time.perf_counter() - started
+    row["worker_peak_rss_bytes"] = _rss()
+    row["persisted_bytes_before_result"] = sum(p.stat().st_size for p in output.rglob("*") if p.is_file())
     _save_checked(output / "result.json", row)
     print(json.dumps(dict(dataset=row["dataset"], records=records.n, fanout=row["fanout"],
         arm=arm, gates=row["objective_native_gates"], qubits=row["peak_qubits"],

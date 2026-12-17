@@ -65,3 +65,38 @@ Current candidate plans are regenerated even on cache hits, while resource templ
 The new search keeps compact cost/identity/stage records and a deduplicated registry instead of retaining full frontier diagnostics in every candidate bound. Full certificate hashes remain references to the original pre-evaluation proof; compact displays do not pretend to contain every original diagnostic field. Frozen replay inputs contain explicit tree, chosen coefficients, configuration and correction caps. Evicted candidate object graphs are rebuilt and independently certified before reuse, with a circuit-identity equality check. Active beam and pending snapshots remain available.
 
 Intermediate checkpoint writes omit the large shared stage registry, which is included once in the final result. Timing counters expose audit serialization, allocator analysis, stage emission and cache behavior. Fitting, endpoint verification, full catalog hashing and changed integer-stage emission remain real work. This is not a constant-time analytical oracle, and the cache limits do not prove a total-process RSS bound. Worker RSS/time guards provide the external limit. Cold construction timing is measured with isolated caches per arm in the new study.
+
+## P5: declared campaign and commands
+
+The new certified-study command reuses the existing guarded worker, source verifier, sampler, immutable profile cache, query validators and operation counters. Each arm/repetition starts with its own empty operation-profile cache. Within-arm identical profiles may be reused and still consume a scientific full-evaluation slot. A resumed partial arm is marked noncold. All source/runtime/settings checks remain active. Complete query evaluation remains separate from stage/shell prediction.
+
+The declared main cases are both datasets at 1K/fanout 16 and 4K/fanout 128, then 10K and 100K/fanout 128 if earlier checks and time permit. The alternative 1K/fanout 128, 4K/fanout 16 and larger fanout-16 cases are deferred under this campaign budget. This choice is made before observing new-policy real-data outcomes. Native keys, original uint32 ordinal payloads, seeds 42/43, 64 point plus 64 range reference queries, leaf capacity 16, epsilon 1e-10 and direct/raw/binary/path/compact semantics remain matched.
+
+Arms are balanced separator, reviewed diverse, corrected one-step provable, independently adaptive exact, fixed-topology learned insertion, an equal post-parent-budget exact refinement, and certified-learned. Diverse/provable/adaptive-exact/certified-learned each have 16 total full-evaluation slots including fallback. The latter two share the same separator-phase allowance and three refinement steps. Insertion and post-parent exact controls each receive eight additional slots including the charged parent, and explicitly report the parent's sixteen-slot construction cost. They are attribution diagnostics, not sixteen-slot end-to-end competitors.
+
+At 1K, extra arms compare one versus three steps at identical total budget and regression versus bucket fitting. Fresh cap-constrained adaptive-exact, insertion, post-parent exact and certified-learned constructions use the balanced separator's actual peak logical width. A gate-only scheduling ablation retains the same final cap. A second isolated cold timing repetition covers adaptive-exact and certified-learned on the first dataset's 1K case. These timings include construction and remain host measurements, not hardware query throughput.
+
+The initial new campaign permits 1,800 seconds, 120 seconds per worker and 4 GiB RSS, separate from development/tests and the frozen P0 historical recheck. Optional larger groups need at least three worker allowances remaining and earlier mandatory primary workers completed. This is a scheduling guard, not a mathematical runtime estimate. Any incomplete group is excluded from favorable comparisons and retained with its explicit outcome. No large statevector simulation or dataset download is used.
+
+~~~sh
+./run_qnai.sh verify
+
+PYTHONPATH=. .venv/bin/python -m scripts.audit_stage_identity \
+  --output runs/stage_identity_check.json
+
+./run_qnai.sh certified-study --smoke \
+  --candidate-budget 4 --post-parent-budget 3 \
+  --time-budget 300 --case-timeout 60 --max-rss-gb 4 \
+  --output runs/certified_smoke
+
+./run_qnai.sh certified-study \
+  --cases 1000:16 4000:128 10000:128 100000:128 \
+  --ablation-cases 1000:16 --cap-cases 1000:16 \
+  --candidate-budget 16 --post-parent-budget 8 \
+  --proposal-limit 128 --bound-analysis-limit 128 \
+  --model-fit-limit 1000000 --steps 3 --timing-repetitions 2 \
+  --time-budget 1800 --case-timeout 120 --max-rss-gb 4 \
+  --output runs/certified_learned_pilot
+~~~
+
+Resume by repeating the exact scientific settings and replacing --output with --resume. Only the cumulative wall allowance can increase without changing identity. A separate worktree can use the locked environment from the original checkout by setting QNAI_PYTHON. Full datasets, sample arrays, operation caches and bulky local checkpoints are not committed.

@@ -72,3 +72,34 @@ def test_native_key_boundaries_and_snapshot_replay_remain_exact():
             validate_actual(bounds, dict(operations=complete_counts(changed)))
             for threshold in (0, *keys, (1 << width) - 1, 1 << width, (1 << width) + 1):
                 assert changed.rank(threshold) == base.rank(threshold)
+
+
+def test_bucket_predictor_preserves_reference_entanglement_xor_and_range_phase():
+    import math
+    from qiskit import QuantumRegister
+    from qnli_v3.circuits import build_point, build_range
+    from tests.test_provable_search import pack, point_answer, ideal_range, sparse_evolve, state_error
+    records = Records((0, 1, 1, 3), (3, 2, 1, 0), 2, 2)
+    base = build_snapshot(records, config=BuilderConfig(fanouts=(3,), leaf_capacity=16,
+        precisions=(0,), epsilon=1e-10), learned=False)
+    models = fit_bucket(base.root.table, base.root.owned, 2, 1)["candidates"]
+    assert models
+    snapshot = with_models(base, {(): models[0]}, family="bucket")
+    for build in (build_point, build_range):
+        query = build(snapshot)
+        query.circuit.add_register(QuantumRegister(1, "external_reference"))
+        reference = query.circuit.num_qubits - 1
+        initial, expected = {}, {}
+        if build is build_point:
+            for key, output, ref, amplitude in ((0, 3, 0, 0.6), (2, 1, 1, 0.8j)):
+                source = pack(query.registers["query"], key) | pack(query.registers["answer"], output) | ref << reference
+                target = pack(query.registers["query"], key) | pack(query.registers["answer"],
+                    output ^ point_answer(records, key)) | ref << reference
+                initial[source], expected[target] = amplitude, amplitude
+        else:
+            for lower, upper, ref, amplitude in ((1, 1, 0, 0.5), (3, 2, 1, 0.5j), (0, 3, 1, math.sqrt(0.5))):
+                source = pack(query.registers["lower"], lower) | pack(query.registers["upper"], upper) | ref << reference
+                initial[source] = amplitude
+                for target, weight in ideal_range(query, snapshot, lower, upper).items():
+                    expected[target | ref << reference] = amplitude * weight
+        assert state_error(sparse_evolve(query.circuit, initial, timeout=120), expected) < 1e-10

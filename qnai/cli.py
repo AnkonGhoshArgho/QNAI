@@ -23,6 +23,9 @@ def main(argv=None):
     if arguments[:1] == ["provable-study"]:
         from .provable_study import main as provable_main
         return provable_main(arguments[1:])
+    if arguments[:1] == ["certified-study"]:
+        from .certified_study import main as certified_main
+        return certified_main(arguments[1:])
     if arguments[:1] != ["verify"] and any(value in ("-h", "--help") for value in arguments):
         parser = engine._parser()
         _brand(parser)
