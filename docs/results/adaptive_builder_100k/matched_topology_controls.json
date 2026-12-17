@@ -1,0 +1,689 @@
+{
+  "analysis_sha256": "edaf1a058854e52e77c55f6b4eaebaf0f09f259ea490e05a3edf6e1c4ed70787",
+  "checksum": "b214577d1dc2562df48c105ceb4f8ce0c84aebb259af86b16e869a49782b5882",
+  "controls": [
+    {
+      "node_count": 19699,
+      "operations": {
+        "point": {
+          "component_native_gates": {
+            "correction_and_rank": 669668,
+            "interface_and_arithmetic": 6938,
+            "qrom": 314649076
+          },
+          "native_gates": 315325682,
+          "peak_qubits": 293
+        },
+        "range": {
+          "component_native_gates": {
+            "correction_and_rank": 1339336,
+            "interface_and_arithmetic": 53887,
+            "qrom": 607891216,
+            "range_preparation": 335143
+          },
+          "native_gates": 609619582,
+          "peak_qubits": 443
+        }
+      },
+      "role": "POST_SELECTION_CONTROL_OUTSIDE_SEARCH_BUDGET",
+      "selected_layout": "5208f722b10f837b705972f631182ffa296a35306a0cf4677cf67d0450790d82",
+      "tree_height": 3,
+      "validation": "PASS"
+    },
+    {
+      "node_count": 69907,
+      "operations": {
+        "point": {
+          "component_native_gates": {
+            "correction_and_rank": 461940,
+            "interface_and_arithmetic": 6938,
+            "qrom": 332946484
+          },
+          "native_gates": 333415362,
+          "peak_qubits": 293
+        },
+        "range": {
+          "component_native_gates": {
+            "correction_and_rank": 923880,
+            "interface_and_arithmetic": 53887,
+            "qrom": 644486032,
+            "range_preparation": 335143
+          },
+          "native_gates": 645798942,
+          "peak_qubits": 443
+        }
+      },
+      "role": "POST_SELECTION_CONTROL_OUTSIDE_SEARCH_BUDGET",
+      "selected_layout": "b87d98d069cbc6775014f24981481bfb02e58de0df0050addff6562d95c74305",
+      "tree_height": 5,
+      "validation": "PASS"
+    },
+    {
+      "node_count": 4385,
+      "operations": {
+        "point": {
+          "component_native_gates": {
+            "correction_and_rank": 775930,
+            "interface_and_arithmetic": 6938,
+            "qrom": 348683764
+          },
+          "native_gates": 349466632,
+          "peak_qubits": 291
+        },
+        "range": {
+          "component_native_gates": {
+            "correction_and_rank": 1551860,
+            "interface_and_arithmetic": 53887,
+            "qrom": 675960592,
+            "range_preparation": 335143
+          },
+          "native_gates": 677901482,
+          "peak_qubits": 440
+        }
+      },
+      "role": "POST_SELECTION_CONTROL_OUTSIDE_SEARCH_BUDGET",
+      "selected_layout": "c9dece73f780804506e5ffb3f8d5fe07869e24337fee0360fc6910051d81b70f",
+      "tree_height": 4,
+      "validation": "PASS"
+    },
+    {
+      "node_count": 709,
+      "operations": {
+        "point": {
+          "component_native_gates": {
+            "correction_and_rank": 1569520,
+            "interface_and_arithmetic": 6938,
+            "qrom": 542151976
+          },
+          "native_gates": 543728434,
+          "peak_qubits": 293
+        },
+        "range": {
+          "component_native_gates": {
+            "correction_and_rank": 3139040,
+            "interface_and_arithmetic": 53887,
+            "qrom": 1062897016,
+            "range_preparation": 335143
+          },
+          "native_gates": 1066425086,
+          "peak_qubits": 443
+        }
+      },
+      "role": "POST_SELECTION_CONTROL_OUTSIDE_SEARCH_BUDGET",
+      "selected_layout": "ce7c67effc73ce198f31e604e71e18751540edd968e88c5f12bc5428797601f1",
+      "tree_height": 2,
+      "validation": "PASS"
+    },
+    {
+      "node_count": 23138,
+      "operations": {
+        "point": {
+          "component_native_gates": {
+            "correction_and_rank": 1017828,
+            "interface_and_arithmetic": 13210,
+            "qrom": 347287904
+          },
+          "native_gates": 348318942,
+          "peak_qubits": 386
+        },
+        "range": {
+          "component_native_gates": {
+            "correction_and_rank": 2035656,
+            "interface_and_arithmetic": 161087,
+            "qrom": 672100770,
+            "range_preparation": 335143
+          },
+          "native_gates": 674632656,
+          "peak_qubits": 632
+        }
+      },
+      "role": "POST_SELECTION_CONTROL_OUTSIDE_SEARCH_BUDGET",
+      "selected_layout": "50b1906392c84d5a0612e63301cbd40ac2065038ff7bb94077190811796ab17c",
+      "tree_height": 3,
+      "validation": "PASS"
+    },
+    {
+      "node_count": 69907,
+      "operations": {
+        "point": {
+          "component_native_gates": {
+            "correction_and_rank": 792692,
+            "interface_and_arithmetic": 13210,
+            "qrom": 346808376
+          },
+          "native_gates": 347614278,
+          "peak_qubits": 386
+        },
+        "range": {
+          "component_native_gates": {
+            "correction_and_rank": 1585384,
+            "interface_and_arithmetic": 161087,
+            "qrom": 671141714,
+            "range_preparation": 335143
+          },
+          "native_gates": 673223328,
+          "peak_qubits": 632
+        }
+      },
+      "role": "POST_SELECTION_CONTROL_OUTSIDE_SEARCH_BUDGET",
+      "selected_layout": "b87d98d069cbc6775014f24981481bfb02e58de0df0050addff6562d95c74305",
+      "tree_height": 5,
+      "validation": "PASS"
+    },
+    {
+      "node_count": 4385,
+      "operations": {
+        "point": {
+          "component_native_gates": {
+            "correction_and_rank": 1141498,
+            "interface_and_arithmetic": 13210,
+            "qrom": 364112424
+          },
+          "native_gates": 365267132,
+          "peak_qubits": 385
+        },
+        "range": {
+          "component_native_gates": {
+            "correction_and_rank": 2282996,
+            "interface_and_arithmetic": 161087,
+            "qrom": 705749810,
+            "range_preparation": 335143
+          },
+          "native_gates": 708529036,
+          "peak_qubits": 630
+        }
+      },
+      "role": "POST_SELECTION_CONTROL_OUTSIDE_SEARCH_BUDGET",
+      "selected_layout": "c9dece73f780804506e5ffb3f8d5fe07869e24337fee0360fc6910051d81b70f",
+      "tree_height": 4,
+      "validation": "PASS"
+    },
+    {
+      "node_count": 709,
+      "operations": {
+        "point": {
+          "component_native_gates": {
+            "correction_and_rank": 2004720,
+            "interface_and_arithmetic": 13210,
+            "qrom": 565823620
+          },
+          "native_gates": 567841550,
+          "peak_qubits": 386
+        },
+        "range": {
+          "component_native_gates": {
+            "correction_and_rank": 4009440,
+            "interface_and_arithmetic": 161087,
+            "qrom": 1109172202,
+            "range_preparation": 335143
+          },
+          "native_gates": 1113677872,
+          "peak_qubits": 632
+        }
+      },
+      "role": "POST_SELECTION_CONTROL_OUTSIDE_SEARCH_BUDGET",
+      "selected_layout": "ce7c67effc73ce198f31e604e71e18751540edd968e88c5f12bc5428797601f1",
+      "tree_height": 2,
+      "validation": "PASS"
+    }
+  ],
+  "purpose": "Post-selection attribution; these controls do not alter builder selection or consume its candidate budget",
+  "rows": [
+    {
+      "builder": "diverse",
+      "candidate_budget": 16,
+      "dataset": "books",
+      "fanout": 128,
+      "gate_ratio_to_matched_topology": 0.8013200206128469,
+      "learned_nodes": 15871,
+      "matched_separator_gates": 315325682,
+      "matched_separator_qubits": 293,
+      "operation": "point",
+      "qubit_ratio_to_matched_topology": 1.6484641638225257,
+      "selected_gates": 252676782,
+      "selected_qubits": 483
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 16,
+      "dataset": "books",
+      "fanout": 128,
+      "gate_ratio_to_matched_topology": 0.7944655918221472,
+      "learned_nodes": 15871,
+      "matched_separator_gates": 609619582,
+      "matched_separator_qubits": 443,
+      "operation": "range",
+      "qubit_ratio_to_matched_topology": 1.4288939051918736,
+      "selected_gates": 484321782,
+      "selected_qubits": 633
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 32,
+      "dataset": "books",
+      "fanout": 128,
+      "gate_ratio_to_matched_topology": 0.8013200206128469,
+      "learned_nodes": 15871,
+      "matched_separator_gates": 315325682,
+      "matched_separator_qubits": 293,
+      "operation": "point",
+      "qubit_ratio_to_matched_topology": 1.6484641638225257,
+      "selected_gates": 252676782,
+      "selected_qubits": 483
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 32,
+      "dataset": "books",
+      "fanout": 128,
+      "gate_ratio_to_matched_topology": 0.7944655918221472,
+      "learned_nodes": 15871,
+      "matched_separator_gates": 609619582,
+      "matched_separator_qubits": 443,
+      "operation": "range",
+      "qubit_ratio_to_matched_topology": 1.4288939051918736,
+      "selected_gates": 484321782,
+      "selected_qubits": 633
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 16,
+      "dataset": "books",
+      "fanout": 16,
+      "gate_ratio_to_matched_topology": 0.8324262815460794,
+      "learned_nodes": 65535,
+      "matched_separator_gates": 333415362,
+      "matched_separator_qubits": 293,
+      "operation": "point",
+      "qubit_ratio_to_matched_topology": 1.689419795221843,
+      "selected_gates": 277543710,
+      "selected_qubits": 495
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 16,
+      "dataset": "books",
+      "fanout": 16,
+      "gate_ratio_to_matched_topology": 0.8269688958394112,
+      "learned_nodes": 65535,
+      "matched_separator_gates": 645798942,
+      "matched_separator_qubits": 443,
+      "operation": "range",
+      "qubit_ratio_to_matched_topology": 1.4559819413092552,
+      "selected_gates": 534055638,
+      "selected_qubits": 645
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 32,
+      "dataset": "books",
+      "fanout": 16,
+      "gate_ratio_to_matched_topology": 0.8324262815460794,
+      "learned_nodes": 65535,
+      "matched_separator_gates": 333415362,
+      "matched_separator_qubits": 293,
+      "operation": "point",
+      "qubit_ratio_to_matched_topology": 1.689419795221843,
+      "selected_gates": 277543710,
+      "selected_qubits": 495
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 32,
+      "dataset": "books",
+      "fanout": 16,
+      "gate_ratio_to_matched_topology": 0.8269688958394112,
+      "learned_nodes": 65535,
+      "matched_separator_gates": 645798942,
+      "matched_separator_qubits": 443,
+      "operation": "range",
+      "qubit_ratio_to_matched_topology": 1.4559819413092552,
+      "selected_gates": 534055638,
+      "selected_qubits": 645
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 8,
+      "dataset": "books",
+      "fanout": 16,
+      "gate_ratio_to_matched_topology": 0.8233390133796809,
+      "learned_nodes": 4095,
+      "matched_separator_gates": 349466632,
+      "matched_separator_qubits": 291,
+      "operation": "point",
+      "qubit_ratio_to_matched_topology": 1.6219931271477663,
+      "selected_gates": 287729512,
+      "selected_qubits": 472
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 8,
+      "dataset": "books",
+      "fanout": 16,
+      "gate_ratio_to_matched_topology": 0.8178581353212029,
+      "learned_nodes": 4095,
+      "matched_separator_gates": 677901482,
+      "matched_separator_qubits": 440,
+      "operation": "range",
+      "qubit_ratio_to_matched_topology": 1.4113636363636364,
+      "selected_gates": 554427242,
+      "selected_qubits": 621
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 16,
+      "dataset": "books",
+      "fanout": 512,
+      "gate_ratio_to_matched_topology": 0.6455765857556752,
+      "learned_nodes": 511,
+      "matched_separator_gates": 543728434,
+      "matched_separator_qubits": 293,
+      "operation": "point",
+      "qubit_ratio_to_matched_topology": 1.6177474402730376,
+      "selected_gates": 351018346,
+      "selected_qubits": 474
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 16,
+      "dataset": "books",
+      "fanout": 512,
+      "gate_ratio_to_matched_topology": 0.6385867314452879,
+      "learned_nodes": 511,
+      "matched_separator_gates": 1066425086,
+      "matched_separator_qubits": 443,
+      "operation": "range",
+      "qubit_ratio_to_matched_topology": 1.4085778781038374,
+      "selected_gates": 681004910,
+      "selected_qubits": 624
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 32,
+      "dataset": "books",
+      "fanout": 512,
+      "gate_ratio_to_matched_topology": 0.6455765857556752,
+      "learned_nodes": 511,
+      "matched_separator_gates": 543728434,
+      "matched_separator_qubits": 293,
+      "operation": "point",
+      "qubit_ratio_to_matched_topology": 1.6177474402730376,
+      "selected_gates": 351018346,
+      "selected_qubits": 474
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 32,
+      "dataset": "books",
+      "fanout": 512,
+      "gate_ratio_to_matched_topology": 0.6385867314452879,
+      "learned_nodes": 511,
+      "matched_separator_gates": 1066425086,
+      "matched_separator_qubits": 443,
+      "operation": "range",
+      "qubit_ratio_to_matched_topology": 1.4085778781038374,
+      "selected_gates": 681004910,
+      "selected_qubits": 624
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 8,
+      "dataset": "books",
+      "fanout": 512,
+      "gate_ratio_to_matched_topology": 0.6455765857556752,
+      "learned_nodes": 511,
+      "matched_separator_gates": 543728434,
+      "matched_separator_qubits": 293,
+      "operation": "point",
+      "qubit_ratio_to_matched_topology": 1.6177474402730376,
+      "selected_gates": 351018346,
+      "selected_qubits": 474
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 8,
+      "dataset": "books",
+      "fanout": 512,
+      "gate_ratio_to_matched_topology": 0.6385867314452879,
+      "learned_nodes": 511,
+      "matched_separator_gates": 1066425086,
+      "matched_separator_qubits": 443,
+      "operation": "range",
+      "qubit_ratio_to_matched_topology": 1.4085778781038374,
+      "selected_gates": 681004910,
+      "selected_qubits": 624
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 16,
+      "dataset": "facebook",
+      "fanout": 128,
+      "gate_ratio_to_matched_topology": 0.8130632930091984,
+      "learned_nodes": 15315,
+      "matched_separator_gates": 348318942,
+      "matched_separator_qubits": 386,
+      "operation": "point",
+      "qubit_ratio_to_matched_topology": 1.66580310880829,
+      "selected_gates": 283205346,
+      "selected_qubits": 643
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 16,
+      "dataset": "facebook",
+      "fanout": 128,
+      "gate_ratio_to_matched_topology": 0.8069657748675599,
+      "learned_nodes": 15315,
+      "matched_separator_gates": 674632656,
+      "matched_separator_qubits": 632,
+      "operation": "range",
+      "qubit_ratio_to_matched_topology": 1.4066455696202531,
+      "selected_gates": 544405464,
+      "selected_qubits": 889
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 32,
+      "dataset": "facebook",
+      "fanout": 128,
+      "gate_ratio_to_matched_topology": 0.8130632930091984,
+      "learned_nodes": 15315,
+      "matched_separator_gates": 348318942,
+      "matched_separator_qubits": 386,
+      "operation": "point",
+      "qubit_ratio_to_matched_topology": 1.66580310880829,
+      "selected_gates": 283205346,
+      "selected_qubits": 643
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 32,
+      "dataset": "facebook",
+      "fanout": 128,
+      "gate_ratio_to_matched_topology": 0.8069657748675599,
+      "learned_nodes": 15315,
+      "matched_separator_gates": 674632656,
+      "matched_separator_qubits": 632,
+      "operation": "range",
+      "qubit_ratio_to_matched_topology": 1.4066455696202531,
+      "selected_gates": 544405464,
+      "selected_qubits": 889
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 16,
+      "dataset": "facebook",
+      "fanout": 16,
+      "gate_ratio_to_matched_topology": 0.8468232884266048,
+      "learned_nodes": 65535,
+      "matched_separator_gates": 347614278,
+      "matched_separator_qubits": 386,
+      "operation": "point",
+      "qubit_ratio_to_matched_topology": 1.7046632124352332,
+      "selected_gates": 294367866,
+      "selected_qubits": 658
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 16,
+      "dataset": "facebook",
+      "fanout": 16,
+      "gate_ratio_to_matched_topology": 0.8418164974817985,
+      "learned_nodes": 65535,
+      "matched_separator_gates": 673223328,
+      "matched_separator_qubits": 632,
+      "operation": "range",
+      "qubit_ratio_to_matched_topology": 1.4303797468354431,
+      "selected_gates": 566730504,
+      "selected_qubits": 904
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 32,
+      "dataset": "facebook",
+      "fanout": 16,
+      "gate_ratio_to_matched_topology": 0.8468232884266048,
+      "learned_nodes": 65535,
+      "matched_separator_gates": 347614278,
+      "matched_separator_qubits": 386,
+      "operation": "point",
+      "qubit_ratio_to_matched_topology": 1.7046632124352332,
+      "selected_gates": 294367866,
+      "selected_qubits": 658
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 32,
+      "dataset": "facebook",
+      "fanout": 16,
+      "gate_ratio_to_matched_topology": 0.8418164974817985,
+      "learned_nodes": 65535,
+      "matched_separator_gates": 673223328,
+      "matched_separator_qubits": 632,
+      "operation": "range",
+      "qubit_ratio_to_matched_topology": 1.4303797468354431,
+      "selected_gates": 566730504,
+      "selected_qubits": 904
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 8,
+      "dataset": "facebook",
+      "fanout": 16,
+      "gate_ratio_to_matched_topology": 0.8265448532062283,
+      "learned_nodes": 4095,
+      "matched_separator_gates": 365267132,
+      "matched_separator_qubits": 385,
+      "operation": "point",
+      "qubit_ratio_to_matched_topology": 1.6363636363636365,
+      "selected_gates": 301909668,
+      "selected_qubits": 630
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 8,
+      "dataset": "facebook",
+      "fanout": 16,
+      "gate_ratio_to_matched_topology": 0.8211577485724947,
+      "learned_nodes": 4095,
+      "matched_separator_gates": 708529036,
+      "matched_separator_qubits": 630,
+      "operation": "range",
+      "qubit_ratio_to_matched_topology": 1.3888888888888888,
+      "selected_gates": 581814108,
+      "selected_qubits": 875
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 16,
+      "dataset": "facebook",
+      "fanout": 512,
+      "gate_ratio_to_matched_topology": 0.6467837057714427,
+      "learned_nodes": 511,
+      "matched_separator_gates": 567841550,
+      "matched_separator_qubits": 386,
+      "operation": "point",
+      "qubit_ratio_to_matched_topology": 1.6269430051813472,
+      "selected_gates": 367270662,
+      "selected_qubits": 628
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 16,
+      "dataset": "facebook",
+      "fanout": 512,
+      "gate_ratio_to_matched_topology": 0.6398044837870317,
+      "learned_nodes": 511,
+      "matched_separator_gates": 1113677872,
+      "matched_separator_qubits": 632,
+      "operation": "range",
+      "qubit_ratio_to_matched_topology": 1.3829113924050633,
+      "selected_gates": 712536096,
+      "selected_qubits": 874
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 32,
+      "dataset": "facebook",
+      "fanout": 512,
+      "gate_ratio_to_matched_topology": 0.6467837057714427,
+      "learned_nodes": 511,
+      "matched_separator_gates": 567841550,
+      "matched_separator_qubits": 386,
+      "operation": "point",
+      "qubit_ratio_to_matched_topology": 1.6269430051813472,
+      "selected_gates": 367270662,
+      "selected_qubits": 628
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 32,
+      "dataset": "facebook",
+      "fanout": 512,
+      "gate_ratio_to_matched_topology": 0.6398044837870317,
+      "learned_nodes": 511,
+      "matched_separator_gates": 1113677872,
+      "matched_separator_qubits": 632,
+      "operation": "range",
+      "qubit_ratio_to_matched_topology": 1.3829113924050633,
+      "selected_gates": 712536096,
+      "selected_qubits": 874
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 8,
+      "dataset": "facebook",
+      "fanout": 512,
+      "gate_ratio_to_matched_topology": 0.6467837057714427,
+      "learned_nodes": 511,
+      "matched_separator_gates": 567841550,
+      "matched_separator_qubits": 386,
+      "operation": "point",
+      "qubit_ratio_to_matched_topology": 1.6269430051813472,
+      "selected_gates": 367270662,
+      "selected_qubits": 628
+    },
+    {
+      "builder": "diverse",
+      "candidate_budget": 8,
+      "dataset": "facebook",
+      "fanout": 512,
+      "gate_ratio_to_matched_topology": 0.6398044837870317,
+      "learned_nodes": 511,
+      "matched_separator_gates": 1113677872,
+      "matched_separator_qubits": 632,
+      "operation": "range",
+      "qubit_ratio_to_matched_topology": 1.3829113924050633,
+      "selected_gates": 712536096,
+      "selected_qubits": 874
+    }
+  ],
+  "runtime": {
+    "mpmath": "1.3.0",
+    "numpy": "2.5.4",
+    "python": "3.12.16",
+    "qiskit": "2.6.2",
+    "scipy": "1.18.1"
+  },
+  "study_identity": "7ea9dae98205dca9b1a4643514227cdcc861924efbc76b0b2035f3c015ff16a7"
+}

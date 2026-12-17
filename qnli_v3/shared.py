@@ -1,5 +1,5 @@
-from .primitives import add_const, add_register, less_register, less_const, equal_const, affine_accumulate, mcx
-from .memory import load_qrom, packed_tiles, inverse_events
+from .primitives import add_const, add_register, less_register, less_const, equal_const, affine_accumulate, multiply_accumulate, mcx
+from .memory import load_qrom, packed_tiles, inverse_events, prepare_qrom
 
 
 def _copy(e, source, target, controls=()):
@@ -240,6 +240,7 @@ def shared_frontier_rank(e, snapshot, depth, threshold, prefix, result, controls
         rows[address] = word
         for index, key in enumerate(node.table):
             keys[address | (index << len(prefix))] = int(key) | (1 << w)
+    rows, keys = prepare_qrom(rows), prepare_qrom(keys)
     start = e.mark()
     load_qrom(e, prefix, descriptor, rows, "descriptors")
     if separator_only:
@@ -250,9 +251,7 @@ def shared_frontier_rank(e, snapshot, depth, threshold, prefix, result, controls
         numerator, prediction = e.alloc(numerator_width), e.alloc(q)
         numerator_start = e.mark()
         _copy(e, b_bits, numerator)
-        for ai, coefficient in enumerate(a_bits):
-            for ti, threshold_bit in enumerate(threshold):
-                add_const(e, numerator, 1 << (ai + ti), controls=[coefficient, threshold_bit])
+        multiply_accumulate(e, threshold, a_bits, numerator)
         numerator_end = e.mark()
         _clip(e, numerator, fractional, maximum, prediction)
         _inverse(e, numerator_start, numerator_end)

@@ -1,0 +1,102 @@
+{
+  "artifact_sha256": {
+    "candidate_audit.jsonl.gz": "71ef94b867ad2b4f87953938ac44ffb29dc303b9ed3bddccb9ddc2cd7b07c31e",
+    "ratios.csv": "82d76e65721d876b2c1a63590bccc0cc092753c7720a17b0b9d53aa50d7f20ca"
+  },
+  "dataset_provenance": {
+    "facebook": {
+      "records_fingerprint": "730a0cf513a25c06eb5785b2bcf7bda434b63e15006bc88984715f8caabf6bda",
+      "source": {
+        "checksum_reference": "https://github.com/learnedsystems/SOSD/blob/master/scripts/download.sh",
+        "checksum_verified": true,
+        "dataset": "fb_200M_uint64",
+        "native_key_width": 64,
+        "source_bytes": 1600000008,
+        "source_md5": "3b0f820caa0d62150e87ce94ec989978",
+        "source_records": 200000000,
+        "source_sha256": "22d5fd6f608e528c2ab60b77d4592efa5765516b75a75350f564feb85d573415",
+        "source_url": "https://dataverse.harvard.edu/api/access/datafile/:persistentId?persistentId=doi:10.7910/DVN/JGVF9A/EATHF7"
+      },
+      "workload_fingerprint": "ffae5f58347dfb5a3b2e61b43b75ed7cf8b87a4027c54a80abe2dd97f44412a5"
+    }
+  },
+  "format": "qnai.builder_review_evidence.v1",
+  "metrics": "Complete compiled logical circuit gate counts and peak logical qubits; hardware throughput is not measured",
+  "reference": "Existing builder under identical data, workloads, circuit sources and resource limits",
+  "runtime": {
+    "mpmath": "1.3.0",
+    "numpy": "2.5.4",
+    "python": "3.12.16",
+    "qiskit": "2.6.2",
+    "scipy": "1.18.1"
+  },
+  "settings": {
+    "candidate_budgets": [
+      32
+    ],
+    "datasets": [
+      "facebook"
+    ],
+    "epsilon": 1e-10,
+    "fanouts": [
+      512
+    ],
+    "leaf_capacity": 16,
+    "max_qubits": 100000,
+    "model_fit_limit": 4000000,
+    "query_count": 64,
+    "query_seed": 43,
+    "records": 100000,
+    "refinement_steps": 1,
+    "sample_seed": 42
+  },
+  "software_revision": {
+    "commit": "6fbe29bc0e306d0ca6795f42574cf0bd3b4536ce",
+    "source_revision_id": "72761e48c6be5e0817a8340d30822baf484e13e139cfb38c44b3fe0f4a683d45",
+    "status": "EXPERIMENTAL_SOURCES_MATCH_COMMIT"
+  },
+  "source_hashes": {
+    "pyproject.toml": "60b9baf31866bbf486f54ad157f963fd1f98465da009567abc50524b0f5e39d6",
+    "qnai/__init__.py": "7aafae806c3cf6bef9102833c08170340921b114a0cbec3b61fdeed922bb6b57",
+    "qnai/__main__.py": "37f787270a1aecc51d981bd02cbdc5709fda26f9c6467f06931b35daa8c3af73",
+    "qnai/adaptive_build.py": "c086468fafff7bea0e19dd00a47016b2ec55c2e2ab09b2dbc6cc6805998ab236",
+    "qnai/artifacts.py": "6828ccab00bfeaba9b9754da4de522ee2cc74bf722166dab29afc0a8169765dc",
+    "qnai/builder_study.py": "869a88e77bb2ff8f0fe1600d544b230b5b3fe81714ffab2e6099d8bd4bc447f5",
+    "qnai/cli.py": "2c097af583a2b32ab114ecc2a351b1aa122029cfb7262863c79a22dafa6609b8",
+    "qnai/counting.py": "b2d7852c982021cb7548bf459d7a7759319b6499acf513ce776e0f66adf3fb69",
+    "qnai/crossover.py": "b1021296940db83ccdc16b63aa258dd750a6abca9f92e5acf97ad9fc3ce4ee71",
+    "qnai/historical.py": "eab29ebd07931cff9f541dbad63ada92436d9033814362118a3dc6f8e1fe5cc1",
+    "qnai/layout_search.py": "cb0cc43016419be15852004502bf34428e13a6f97bb657914e533836a2aafcad",
+    "qnai/profile_cache.py": "91c20f930603c4366d5a2893977926063b9393b7fa750c79396128e240eb2267",
+    "qnli_v3/__init__.py": "1df8d53aba539e667ec551426125665f9d045da050789b5e5071be3c3ea242cf",
+    "qnli_v3/adaptive.py": "c232ac516b8c842b56dc4dfd5ff8852b8a4ff09c180d9254861ca4e959b0fbe9",
+    "qnli_v3/benchmark.py": "3280845bc24611ae9716f0bff58f1e35c18cadbf60fe3cfd54dd8d9f4ec7d5f8",
+    "qnli_v3/calibrated.py": "904fa33408b76b41d1ae117c1caa5426a22c23ee2a13ac9cb12857db267b4983",
+    "qnli_v3/circuits.py": "c64b80ca05d87442103d16fb9997a7344f3aaebd31a7f2561f894f1cb2d7a88b",
+    "qnli_v3/cli.py": "2c9bb1d3293c3a433ea54a39e19c8eae8c29d6244b37bb27dfa39eeed6e91194",
+    "qnli_v3/compact_qsvt.py": "ff2baf816a5394970fddd27a2d4adf1f46df446b649c3346d1d6f339151895bd",
+    "qnli_v3/construction.py": "47ba2c8c7f284d12504a7b45a0e6ba99d5adec257343b3e2c157fc556cc7ef47",
+    "qnli_v3/datasets.py": "90b7d2bedddfe3794b98edb86b729a38a85e3dcab844e615b7abcabc57a2257b",
+    "qnli_v3/execution.py": "eed40dcba87740b6a8a75a1ae4edd4e53b33466a5ebfed6e961bf31c29da7616",
+    "qnli_v3/memory.py": "b1aeb672da514bf318f4a59eb86bf999f70298f1f887e0130ca4c18ad8068e4e",
+    "qnli_v3/model.py": "de444bfe58ef01c02eb3134f07311eabb5c159878bc111cc7d6593f6adddc36b",
+    "qnli_v3/phase_plans/3980a16d46c3be96.json": "f8e44680e03be28f4e486832540756689df828587cf1f0b2352a15b5445a07ac",
+    "qnli_v3/phase_plans/4520c24cc55cac24.json": "d41e601c6a369040f4f23dbc3dede3479a53ec5daf7c2bef020e9b07057a3582",
+    "qnli_v3/phase_plans/70079639649fe7c1.json": "34608081641da43785edf3b6fd20ff65d43ef22c96556e67b461e8ea2e018b71",
+    "qnli_v3/phase_plans/90f38481fcde6c64.json": "1eb08c2d86eaadc823c08bd1614606ecef6813b6f1eed8552375855a3ee8baa1",
+    "qnli_v3/phase_plans/9508821ec984c398.json": "2bc6b0b6b9951c053e761c6d545c05235c380cb0ef4fda50d0ba686950f7e1e0",
+    "qnli_v3/phase_plans/a88fc579a71f5c22.json": "91322d8d45e8c1e5024c95a751837a5b40c35110ac724fb733a200c0150d4882",
+    "qnli_v3/phase_plans/d54bfc4be00bdbd9.json": "5b260ab8097f9bc451b66ba7e3f6e2c26d007d00a8b45244417c854d9346eb0c",
+    "qnli_v3/planner.py": "c6c0565ea9ed5be73b3d10f658f09a08f29d49e646409cf5b49f1b45d26e8fdc",
+    "qnli_v3/primitives.py": "2946650d3924a861f652718f6e259a1dc23b1e4560ac63f213fdc13364945e78",
+    "qnli_v3/qsvt.py": "07da13fcd258934876a6afd0944d5eb0271aab7ec6ff45b143f1b3dffbbf1f86",
+    "qnli_v3/resources.py": "001884f4d6e0f975c7e731a01c93d1387a19abffb32655e4ce0163666a5f8093",
+    "qnli_v3/shared.py": "4df96e38b11cfdebf92d4af24007633ce75670c82f101b6f38cdaa1c7e21b46c",
+    "qnli_v3/traversal.py": "b8b7aa91e998448119ad99cd735c1ca0ef369b3607d178764138638c460a01d8",
+    "qnli_v3/validation.py": "a0ef29d09f15cfb57a6df285b4a4aff28c6950a21ec07230662db1707640b1f4",
+    "qnli_v3/workloads.py": "0876019c3cd9ff521e732c7b50d3a1c247171d7673f535234253b930072fb9da",
+    "requirements.lock": "e943d59c8cf3adf11a23a252ee6ef997be899883ca405e18c2d42bb2ce85a604",
+    "run_qnai.sh": "04210d4c863ea28606f9d3f5698c6dab7e21a1a64074ee0b76c46b76ab570ed5",
+    "scripts/benchmark_crossover.py": "cb4a88d889fd3c57610a006329e84a92acf5e4b7f0bf71bf73d80099235f1c39"
+  }
+}

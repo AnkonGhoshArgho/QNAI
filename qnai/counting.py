@@ -261,26 +261,17 @@ def _count_qrom(e, address, target, rows):
     address, target = tuple(address), tuple(target)
     if set(address) & set(target):
         raise ValueError("QROM address and target must be disjoint")
-    if any(not isinstance(index, Integral) or not isinstance(value, Integral) for index, value in rows.items()):
-        raise ValueError("QROM rows must contain integer addresses and words")
-    if any(not 0 <= index < 1 << len(address) or not 0 <= value < 1 << len(target) for index, value in rows.items()):
-        raise ValueError("QROM row exceeds the address or target width")
-    normalized = tuple(sorted((int(index), int(value)) for index, value in rows.items() if value))
+    rows = memory.prepare_qrom(rows)
+    rows.validate(len(address), len(target))
+    normalized = rows.nonzero
     if not normalized:
         return
     flags = tuple(e.alloc(len(address)))
-    counts = Counter()
-    previous = None
-    width = len(address)
-    for index, value in normalized:
-        counts["cx" if width else "x"] += value.bit_count()
-        common = 0 if previous is None else width - (previous ^ index).bit_length()
-        new = width - common
-        zeros = new - (index & ((1 << new) - 1)).bit_count()
-        counts["x"] += 4 * zeros
-        counts["cx"] += 2 * int(common == 0 and width > 0)
-        counts["ccx"] += 2 * (new - int(common == 0 and width > 0))
-        previous = index
+    decoder = rows.decoder(len(address))
+    counts = Counter({"cx" if address else "x": rows.one_bits})
+    counts["x"] += 4 * decoder["zeros"]
+    counts["cx"] += 2 * decoder["roots"]
+    counts["ccx"] += 2 * (decoder["edges"] - decoder["roots"])
     e.qc.data.append(Block("qrom", (address, target, normalized, flags), +counts, "qrom"))
     e.free(flags)
 
@@ -308,6 +299,7 @@ def counting_backend():
     token = _ACTIVE.set(True)
     modules = (primitives, circuits, shared, traversal, memory, qsvt, compact_qsvt, calibrated)
     replacements = {primitives.mcx: _count_mcx, primitives.add_const: _count_add,
+                    primitives.multiply_accumulate: _tagged(primitives.multiply_accumulate, "prediction"),
                     primitives.sparse_qrom: _count_qrom,
                     shared._clip: _tagged(shared._clip, "prediction"),
                     shared._shifted_error_bound: _tagged(shared._shifted_error_bound, "prediction"),

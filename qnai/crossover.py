@@ -4,6 +4,8 @@ import argparse
 import bisect
 import cmath
 import csv
+from copy import deepcopy
+from types import SimpleNamespace
 import fcntl
 import hashlib
 from importlib.metadata import version
@@ -31,6 +33,7 @@ from qnli_v3.planner import _write_json
 from qnli_v3.resources import native_compile, _ccx_template
 from qnli_v3.validation import ideal_range, pack, point_answer, sparse_evolve, state_error
 from .counting import count_resources, counting_backend
+from .artifacts import ANALYTICS_FORMAT, compact_metadata, compact_study, distribution, predictor_summary, remove_sampling_cache
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -72,15 +75,43 @@ def nested_ordinals(total, count, seed):
     return result
 
 
-def thresholds(points, *, minimum=0.01, growth=2):
+def planned_sizes(settings):
+    explicit = settings.get("sizes")
+    if explicit is not None:
+        if not explicit or any(n <= 0 for n in explicit) or any(a >= b for a, b in zip(explicit, explicit[1:])):
+            raise ValueError("Explicit sizes must be positive and strictly increasing, without duplicates")
+        return list(explicit)
+    sizes, size = [], settings["initial_size"]
+    if size <= 0 or settings["max_size"] < size:
+        raise ValueError("Initial size must be positive and no larger than the maximum size")
+    while size <= settings["max_size"]:
+        sizes.append(size)
+        size *= 2
+    return sizes
+
+
+def consecutive_sizes(a, b, schedule=None, growth=2):
+    if schedule is None:
+        return b == growth * a
+    return any(a == left and b == right for left, right in zip(schedule, schedule[1:]))
+
+
+def thresholds(points, *, minimum=0.01, growth=2, schedule=None):
+    if schedule is not None:
+        schedule = planned_sizes(dict(sizes=schedule))
+        if any(row["n"] not in schedule for row in points):
+            raise ValueError("Threshold observations must belong to the planned size schedule")
     ordered = sorted(points, key=lambda row: row["n"])
     result = dict(positive_trend=None, unfiltered_positive_trend=None, crossover=None,
                   observations=len(ordered), minimum_absolute_ratio_drop=minimum,
-                  no_global_monotonicity_assumed=True)
+                  no_global_monotonicity_assumed=True,
+                  size_progression="explicit_schedule" if schedule is not None else "geometric",
+                  growth_factor=growth if schedule is None else None,
+                  scheduled_sizes=schedule)
     valid = lambda row: row.get("ratio") is not None and math.isfinite(row["ratio"])
     for index in range(len(ordered) - 2):
         a, b, c = ordered[index:index + 3]
-        if b["n"] != growth * a["n"] or c["n"] != growth * b["n"] or not all(map(valid, (a, b, c))):
+        if not consecutive_sizes(a["n"], b["n"], schedule, growth) or not consecutive_sizes(b["n"], c["n"], schedule, growth) or not all(map(valid, (a, b, c))):
             continue
         decreases = (a["ratio"] - b["ratio"], b["ratio"] - c["ratio"])
         finding = dict(beginning=a["n"], confirmed_at=c["n"], ratios=[a["ratio"], b["ratio"], c["ratio"]])
@@ -90,13 +121,14 @@ def thresholds(points, *, minimum=0.01, growth=2):
             result["positive_trend"] = finding
     for index in range(len(ordered) - 1):
         a, b = ordered[index:index + 2]
-        if b["n"] != growth * a["n"] or not valid(a) or not valid(b) or not a["ratio"] < 1 or not b["ratio"] < 1:
+        if not consecutive_sizes(a["n"], b["n"], schedule, growth) or not valid(a) or not valid(b) or not a["ratio"] < 1 or not b["ratio"] < 1:
             continue
-        previous = next((row for row in ordered if row["n"] * growth == a["n"]), None)
+        previous = next((row for row in ordered if consecutive_sizes(row["n"], a["n"], schedule, growth)), None)
         bracket = [previous["n"], a["n"]] if previous and valid(previous) and previous["ratio"] >= 1 else None
+        left_censored = a["n"] == schedule[0] if schedule is not None else index == 0
         result["crossover"] = dict(observed_at=a["n"], confirmed_at=b["n"], bracket=bracket,
-                                   left_censored=index == 0,
-                                   missing_predecessor=previous is None and index > 0,
+                                   left_censored=left_censored,
+                                   missing_predecessor=previous is None and not left_censored,
                                    statement="Observed finite-sample crossover; later reversals remain possible")
         break
     return result
@@ -120,7 +152,7 @@ def make_workload(records, count, seed):
     return result
 
 
-def validate_classical(snapshot, workload):
+def validate_classical(snapshot, workload, *, compact=False):
     records, checks, witnesses = snapshot.records, 0, 0
     for node in snapshot.nodes:
         if node.model is None:
@@ -160,7 +192,7 @@ def validate_classical(snapshot, workload):
         if count and not (lower <= records.keys[low] <= records.keys[high - 1] <= upper):
             raise ValueError("Range membership or endpoints failed")
         matches.append(count)
-    diagnostics = predictor_diagnostics(snapshot)
+    diagnostics = predictor_summary(snapshot) if compact else predictor_diagnostics(snapshot)
     if diagnostics["slope_underflows"]:
         raise ValueError("A positive exact slope underflowed after quantization")
     return dict(status="PASS", quantum_simulation=False, certified_models=checks,
@@ -286,12 +318,19 @@ def worker(job):
     output, started = Path(job["output"]), time.perf_counter()
     output.mkdir(parents=True, exist_ok=True)
     parent_pid = os.getppid()
+    progress_state = {}
+
+    def progress(details):
+        nonlocal progress_state
+        progress_state = dict(details, updated_utc=datetime.now(timezone.utc).isoformat())
+        _write_json(output / "progress.json", progress_state)
+        print("Adaptive progress: " + json.dumps(progress_state, sort_keys=True), flush=True)
 
     def monitor():
         while True:
             if os.getppid() != parent_pid:
                 os._exit(88)
-            _write_json(output / "heartbeat.json", dict(peak_rss_bytes=_rss_bytes()))
+            _write_json(output / "heartbeat.json", dict(peak_rss_bytes=_rss_bytes(), progress=progress_state))
             time.sleep(.5)
 
     threading.Thread(target=monitor, daemon=True).start()
@@ -308,12 +347,27 @@ def worker(job):
         records = Records(tuple(map(int, raw[ordinals])), tuple(map(int, ordinals)), width, 32)
         workload = make_workload(records, job["query_count"], job["query_seed"])
         build_start, timing = time.perf_counter(), {}
-        snapshot = build_snapshot(records, learned=job["architecture"] == "learned", timing_sink=timing,
-            config=BuilderConfig(fanouts=(job["fanout"],), leaf_capacity=job["leaf_capacity"],
-                                 precisions=(job["precision"],), epsilon=job["epsilon"], precision_policy="auto"))
+        selection = None
+        selected_profiles = {}
+        if job["architecture"] == "learned" and job.get("layout_policy", "fixed") == "adaptive":
+            from .adaptive_build import select_snapshot
+            baseline_paths = {name: output.parent / "separator" / f"{name}.json" for name in ("point", "range")}
+            baseline_rows = {name: json.loads(path.read_text()) for name, path in baseline_paths.items()} if all(path.exists() for path in baseline_paths.values()) else None
+            snapshot, selection = select_snapshot(records, fanout=job["fanout"],
+                leaf_capacity=job["leaf_capacity"], precision=job["precision"], epsilon=job["epsilon"],
+                candidate_limit=job["adaptive_candidates"], model_fit_limit=job["adaptive_model_fits"],
+                refinement_steps=job["adaptive_refinement_steps"], max_qubits=job["max_qubits"],
+                max_native_gates=job["max_native_gates"], workload=workload,
+                checkpoint_dir=output / "selection_checkpoints", progress=progress, baseline_rows=baseline_rows,
+                search_policy=job.get("adaptive_search", "diverse"))
+            selected_profiles = selection.pop("selected_profiles")
+            _write_json(output / "adaptive_selection.json", selection)
+        else:
+            snapshot = build_snapshot(records, learned=job["architecture"] == "learned", timing_sink=timing,
+                config=BuilderConfig(fanouts=(job["fanout"],), leaf_capacity=job["leaf_capacity"],
+                                     precisions=(job["precision"],), epsilon=job["epsilon"], precision_policy="auto"))
         build_seconds = time.perf_counter() - build_start
-        snapshot.save(output / "snapshot.json")
-        correctness = validate_classical(snapshot, workload)
+        correctness = validate_classical(snapshot, workload, compact=True)
         topology = fingerprint([dict(span=node.span, prefix=node.prefix, table=node.table, owned=node.owned)
                                 for node in sorted(snapshot.nodes, key=lambda node: node.prefix)])
         common = dict(dataset=job["dataset"], n=job["n"], fanout=job["fanout"],
@@ -321,11 +375,14 @@ def worker(job):
                       records_fingerprint=records.fingerprint, topology_fingerprint=topology,
                       workload_fingerprint=workload["fingerprint"], snapshot_hash=snapshot.snapshot_hash,
                       memory_backend=MEMORY, payload_width=32, key_width=width, application_epsilon=job["epsilon"],
+                      layout_policy=job.get("layout_policy", "fixed"),
+                      adaptive_selection=selection,
                       one_time_classical_build_seconds=build_seconds, construction_timing=timing,
                       training="ONCE_PER_SNAPSHOT_EXACT_RATIONAL_CIRCUIT_DERIVED_CLASSICAL_FIT",
                       tree_height=snapshot.height, node_count=len(snapshot.nodes),
-                      leaf_occupancy=[node.size for node in snapshot.nodes if node.is_leaf],
-                      internal_occupancy=[len(node.children) for node in snapshot.nodes if not node.is_leaf])
+                      leaf_occupancy_summary=distribution(node.size for node in snapshot.nodes if node.is_leaf),
+                      internal_occupancy_summary=distribution(len(node.children) for node in snapshot.nodes if not node.is_leaf),
+                      artifact_format=ANALYTICS_FORMAT, source_revision_id=fingerprint(source_hashes()))
         _write_json(output / "workload.json", workload)
         _write_json(output / "validation.json", correctness)
         _write_json(output / "index.json", common)
@@ -333,36 +390,51 @@ def worker(job):
             result_path = output / f"{operation}.json"
             if operation in job.get("completed_operations", []):
                 continue
+            profile = selected_profiles.get(operation)
             emission_started = time.perf_counter()
-            with counting_backend():
-                query = build(snapshot, **MEMORY)
-            emission_seconds = time.perf_counter() - emission_started
-            allowance = query.metadata.get("preparation", {}).get("native_synthesis_error_allowance", job["epsilon"])
-            metrics = count_resources(query, epsilon=allowance, depth_work_limit=0)
+            if profile is None:
+                with counting_backend():
+                    query = build(snapshot, **MEMORY)
+                emission_seconds = time.perf_counter() - emission_started
+                allowance = query.metadata.get("preparation", {}).get("native_synthesis_error_allowance", job["epsilon"])
+                metrics = count_resources(query, epsilon=allowance, depth_work_limit=0)
+            else:
+                query = SimpleNamespace(metadata=profile["query_metadata"], emitter=SimpleNamespace(
+                    memory_events=profile.get("memory_events", []), qrom_emission_seconds=0.0))
+                metrics = deepcopy(profile["metrics"])
+                metrics["cached_accounting_seconds"] = metrics["accounting_seconds"]
+                metrics["accounting_seconds"] = 0.0
+                metrics["construction_reuse"] = profile["cache_source"]
+                metrics["cached_emission_seconds"] = profile.get("emission_seconds", metrics.get("emission_seconds"))
+                emission_seconds = 0.0
             depth_requested = job["depth_work_limit"] is None or metrics["logical_gates"] <= job["depth_work_limit"]
             metrics["depth_work_limit"] = job["depth_work_limit"]
-            if depth_requested:
+            if depth_requested and metrics.get("circuit_depth") is None:
                 metrics["depth_status"] = "PENDING_EXACT_SCHEDULE"
             stages = query.metadata.get("rank", {}).get("stages", [])
-            widths = validate_widths(snapshot, stages)
-            layout = analyze_layout(snapshot, MEMORY, query=query)
+            widths = profile["arithmetic"] if profile is not None else validate_widths(snapshot, stages)
+            layout = profile.get("layout") if profile is not None else None
+            if layout is None:
+                layout = compact_metadata(analyze_layout(snapshot, MEMORY, query=query, include_snapshot_size=False))
             qrom_counts = {}
             for event in getattr(query.emitter, "memory_events", []):
                 for name, count in event["qrom_operations"].items():
                     qrom_counts[name] = qrom_counts.get(name, 0) + count
             ccx = len(_ccx_template().data)
             qrom_native = sum(count * (ccx if name == "ccx" else 1) for name, count in qrom_counts.items())
+            if profile is not None and "layout" in profile:
+                qrom_native = profile["metrics"]["qrom_native_gates"]
             components = metrics["component_native_gates"]
             metrics.update(emission_seconds=emission_seconds,
                 qrom_native_gates=qrom_native, qrom_calls=layout["qrom_calls"],
-                emitted_key_probe_qrom_calls=sum(event["category"] == "keys" for event in getattr(query.emitter, "memory_events", [])),
+                emitted_key_probe_qrom_calls=(profile["metrics"]["emitted_key_probe_qrom_calls"] if profile is not None and "layout" in profile else sum(event["category"] == "keys" for event in getattr(query.emitter, "memory_events", []))),
                 qrom_emission_seconds=getattr(query.emitter, "qrom_emission_seconds", 0.0),
                 qrom_emission_timing_status="FORWARD_COUNT_ONLY_EMISSION_AND_CATALOG_ACCOUNTING; inverse replay included in total emission time",
                 prediction_native_gates=components.get("prediction", 0),
                 correction_native_gates=components.get("correction_and_rank", 0),
                 range_preparation_native_gates=components.get("range_preparation", 0),
                 classical_metadata_bytes=layout["classical_storage"]["total_bytes"] - layout["classical_storage"]["records_bytes"],
-                snapshot_json_bytes=(output / "snapshot.json").stat().st_size)
+                snapshot_json_bytes=None)
             end_error = math.nextafter(query.metadata["preparation"]["logical_state_error_bound"] + metrics["synthesis_operator_error_bound"], math.inf) if operation == "range" else 0.0
             if end_error > job["epsilon"]:
                 raise ValueError("Large range circuit error certificate exceeds application tolerance")
@@ -416,12 +488,18 @@ def ratio_rows(rows):
         if set(pair) != {"learned", "separator"}:
             continue
         a, b = pair["learned"], pair["separator"]
-        matched = ("records_fingerprint", "topology_fingerprint", "workload_fingerprint", "memory_backend",
+        matched = ("records_fingerprint", "workload_fingerprint", "memory_backend",
                    "payload_width", "key_width", "application_epsilon")
         if any(a[field] != b[field] for field in matched):
             raise ValueError("Refusing an unmatched resource ratio")
+        policy = a.get("layout_policy", "fixed")
+        if policy != b.get("layout_policy", "fixed") or (policy == "fixed" and a["topology_fingerprint"] != b["topology_fingerprint"]):
+            raise ValueError("Refusing an unmatched layout policy or fixed topology")
         row = dict(zip(("dataset", "replicate", "fanout", "n", "operation"), key))
         row["ratio_definition"] = "learned / separator"
+        row["layout_policy"] = policy
+        row["separator_tree_height"] = b.get("tree_height")
+        row["selected_tree_height"] = a.get("tree_height")
         for metric in METRICS:
             x, y = a["metrics"].get(metric), b["metrics"].get(metric)
             row[metric] = x / y if isinstance(x, (int, float)) and isinstance(y, (int, float)) and y > 0 else None
@@ -443,7 +521,7 @@ def _csv(path, rows):
                              for key, value in row.items()})
 
 
-def explain_costs(rows):
+def explain_costs(rows, *, schedule=None):
     pairs = {}
     for row in rows:
         key = tuple(row[name] for name in ("dataset", "replicate", "fanout", "operation", "n"))
@@ -469,18 +547,20 @@ def explain_costs(rows):
                       largest_absolute_overhead_component=dominant,
                       maximum_signed_numerator_width=max((stage["signed_numerator_width"] for stage in learned.get("arithmetic", {}).get("stages", [])), default=0),
                       forward_probe_rounds=sum(stage["compiled_binary_probe_rounds"] for stage in learned.get("arithmetic", {}).get("stages", [])) * (2 if key[3] == "range" else 1),
-                      previous_doubling=None, ratio_change=None, normalized_component_changes=None)
+                      previous_doubling=None, previous_size=None, ratio_change=None, normalized_component_changes=None)
         earlier = previous.get(key[:4])
-        if earlier and earlier["n"] * 2 == key[4]:
+        if earlier and consecutive_sizes(earlier["n"], key[4], schedule):
             names = set(contribution) | set(earlier["normalized_learned_components"])
-            result.update(previous_doubling=earlier["n"], ratio_change=result["gate_ratio"] - earlier["gate_ratio"],
+            result.update(previous_size=earlier["n"],
+                          previous_doubling=earlier["n"] if earlier["n"] * 2 == key[4] else None,
+                          ratio_change=result["gate_ratio"] - earlier["gate_ratio"],
                           normalized_component_changes={name: contribution.get(name, 0) - earlier["normalized_learned_components"].get(name, 0) for name in sorted(names)})
         previous[key[:4]] = result
         explanations.append(result)
     return explanations
 
 
-def _plot(path, ratios, metric):
+def _plot(path, ratios, metric, schedule=None):
     os.environ.setdefault("MPLCONFIGDIR", str(Path(path).parent / ".matplotlib"))
     os.environ.setdefault("XDG_CACHE_HOME", str(Path(path).parent / ".cache"))
     import matplotlib
@@ -498,7 +578,7 @@ def _plot(path, ratios, metric):
         line, = axis.plot([row["n"] for row in ordered], [row[metric] for row in ordered],
                           marker="o", linestyle="none", label=label)
         for a, b in zip(ordered, ordered[1:]):
-            if b["n"] == a["n"] * 2:
+            if consecutive_sizes(a["n"], b["n"], schedule):
                 axis.plot([a["n"], b["n"]], [a[metric], b[metric]], color=line.get_color())
     axis.axhline(1, color="gray", linestyle="--", linewidth=1)
     axis.set(xscale="log", xlabel="Dataset size", ylabel="QNAI / separator", title=metric.replace("_", " "))
@@ -515,6 +595,9 @@ def _plot(path, ratios, metric):
 
 def summarize(output, minimum=0.01):
     output = Path(output)
+    manifest_path = output / "manifest.json"
+    settings = json.loads(manifest_path.read_text())["settings"] if manifest_path.exists() else {}
+    schedule = settings.get("sizes")
     rows = [json.loads(path.read_text()) for path in sorted((output / "cases").glob("*/*/*/*/*/*.json"))
             if path.name in ("point.json", "range.json")]
     ratios = ratio_rows(rows)
@@ -526,7 +609,7 @@ def summarize(output, minimum=0.01):
     findings = []
     for key, points in sorted(groups.items()):
         findings.append(dict(zip(("dataset", "replicate", "fanout", "operation", "metric"), key),
-                             **thresholds(points, minimum=minimum)))
+                             **thresholds(points, minimum=minimum, schedule=schedule)))
     raw = [dict(dataset=row["dataset"], replicate=row["replicate"], fanout=row["fanout"], n=row["n"],
                 operation=row["operation"], architecture=row["architecture"], status=row["status"],
                 **{metric: row["metrics"].get(metric) for metric in METRICS},
@@ -544,16 +627,14 @@ def summarize(output, minimum=0.01):
                       **row["metrics"]["component_native_gates"],
                       adjoint_replay_overlapping=row["metrics"]["adjoint_replay_native_gates"]) for row in rows]
     _csv(output / "components.csv", breakdown)
-    explanations = explain_costs(rows)
+    explanations = explain_costs(rows, schedule=schedule)
     _write_json(output / "cost_explanations.json", explanations)
     _csv(output / "cost_explanations.csv", explanations)
-    manifest_path = output / "manifest.json"
     if manifest_path.exists():
-        settings = json.loads(manifest_path.read_text())["settings"]
         existing = {(row["dataset"], row["fanout"], row["n"], row["architecture"], row["operation"]): row
                     for row in rows if row["replicate"] == 0}
-        coverage, size = [], settings["initial_size"]
-        while size <= settings["max_size"]:
+        coverage = []
+        for size in planned_sizes(settings):
             for dataset in settings["datasets"]:
                 for fanout in settings["fanouts"]:
                     for architecture in ("separator", "learned"):
@@ -566,15 +647,16 @@ def summarize(output, minimum=0.01):
                             coverage.append(dict(zip(("dataset", "fanout", "n", "architecture", "operation"), key),
                                 status=row["status"] if row else failure.get("status", "NOT_RUN"),
                                 reason=row.get("cap_reason") if row else failure.get("reason", "No completed result; inspect runtime.json for time/resource/interruption details")))
-            size *= 2
         _csv(output / "configuration_status.csv", coverage)
         _write_json(output / "configuration_status.json", coverage)
     for metric in ("native_gates", "peak_qubits", "t_count"):
-        _plot(output / f"ratio_{metric}.svg", ratios, metric)
+        _plot(output / f"ratio_{metric}.svg", ratios, metric, schedule=schedule)
     conclusions = ["QNAI crossover benchmark", "", "Ratios are learned / separator for identical data, partitions, payloads, query interfaces and direct QROM.",
                    "Training is performed once per classical snapshot and excluded from quantum query gate totals. No hardware throughput is inferred.",
                    "Large rows are symbolic counts of this implementation, validated against small emitted circuits. They are not quantum simulation measurements.",
                    "Missing depths are explicitly marked when exact native scheduling exceeds its configured work limit. Bounds are retained in raw JSON.", ""]
+    if schedule is not None:
+        conclusions.append("Explicit size schedule: " + ", ".join(map(str, schedule)) + ". Trend and crossover confirmation use consecutive planned sizes, not dataset doublings. All listed sizes remain scheduled after a crossover.")
     primary = [row for row in findings if row["metric"] == "native_gates"]
     for row in primary:
         label = f'{row["dataset"]}, fanout {row["fanout"]}, {row["operation"]}, subset {row["replicate"]}'
@@ -591,9 +673,9 @@ def summarize(output, minimum=0.01):
         changes = row["normalized_component_changes"]
         if changes:
             leading = max(changes, key=lambda name: abs(changes[name]))
-            conclusions.append(f'From N={row["previous_doubling"]} to {row["n"]}, the ratio changed {row["ratio_change"]:+.4f}. The largest component contribution was {leading}: {changes[leading]:+.4f}. All component changes sum to the ratio change.')
+            conclusions.append(f'From N={row["previous_size"]} to {row["n"]}, the ratio changed {row["ratio_change"]:+.4f}. The largest component contribution was {leading}: {changes[leading]:+.4f}. All component changes sum to the ratio change.')
     conclusions += ["", "Interpretation: inspect components.csv and each index.json/validation.json. Width-driven prediction cost, correction rounds, QROM decoder/data gates and range preparation are counted explicitly. A changing ratio alone does not identify its cause.",
-                    "The scan uses a fixed balanced partition policy and one corrected precision policy. It does not establish the best possible learned architecture or a universal crossover."]
+                    "The layout policy is recorded in each row. Adaptive runs compare complete selected circuits against the balanced separator fallback, allowing different topologies. Fixed runs preserve matched topology. Neither establishes a global optimum or universal crossover."]
     (output / "conclusions.txt").write_text("\n".join(conclusions) + "\n")
     return ratios, findings
 
@@ -649,8 +731,14 @@ def _parser():
     parser.add_argument("--datasets", nargs="+", choices=("books", "facebook"), default=["books", "facebook"])
     parser.add_argument("--initial-size", type=int, default=1024)
     parser.add_argument("--max-size", type=int, default=1048576)
+    parser.add_argument("--sizes", type=int, nargs="+", help="Strictly increasing record counts. Overrides initial/max size and tests every listed size unless time/resource limits intervene")
     parser.add_argument("--fanouts", type=int, nargs="+", default=[16, 64])
     parser.add_argument("--leaf-capacity", type=int, default=16)
+    parser.add_argument("--layout-policy", choices=("adaptive", "fixed"), default="adaptive", help="Adaptive construction permits certified learned leaves larger than leaf-capacity; fixed reproduces the old matched-tree experiment")
+    parser.add_argument("--adaptive-candidates", type=int, default=8, help="Maximum complete layouts costed, including separator fallback")
+    parser.add_argument("--adaptive-search", choices=("diverse", "legacy"), default="diverse")
+    parser.add_argument("--adaptive-model-fits", type=int, default=1000000, help="Maximum fits across diverse search, or in each phase of legacy search")
+    parser.add_argument("--adaptive-refinement-steps", type=int, default=1)
     parser.add_argument("--precision", type=int, default=0, help="Minimum fractional precision; automatic non-underflow policy always applies")
     parser.add_argument("--epsilon", type=float, default=1e-10)
     parser.add_argument("--sample-seed", type=int, default=42)
@@ -662,12 +750,13 @@ def _parser():
     parser.add_argument("--max-qubits", type=int, default=100000)
     parser.add_argument("--max-native-gates", type=int, default=0, help="0 disables the gate ceiling; full symbolic totals retained even above a configured ceiling")
     parser.add_argument("--depth-work-limit", type=int, default=2000000, help="Logical-gate work ceiling for exact native depth scheduling; 0 means no ceiling")
-    parser.add_argument("--minimum-improvement", type=float, default=.01, help="Absolute ratio drop per doubling; .01 means one percentage point")
+    parser.add_argument("--minimum-improvement", type=float, default=.01, help="Absolute ratio drop per scheduled size step (doubling by default); .01 means one percentage point")
     parser.add_argument("--confirm-subset", action="store_true", help="After a gate crossover, repeat its observed and confirmation sizes using seed+1")
     parser.add_argument("--retry-incomplete", action="store_true")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--resume", type=Path)
     parser.add_argument("--summarize", type=Path)
+    parser.add_argument("--compact-saved-results", type=Path, help="Keep analytics, remove regenerable saved data, and audit compatible storage-only source upgrades without running experiments")
     parser.add_argument("--preflight-only", action="store_true")
     parser.add_argument("--worker", type=Path, help=argparse.SUPPRESS)
     return parser
@@ -679,6 +768,10 @@ def main(argv=None):
     if args.worker:
         worker(json.loads(args.worker.read_text()))
         return 0
+    if args.compact_saved_results:
+        event = compact_study(args.compact_saved_results, current_hashes=source_hashes(), summarizer=summarize)
+        print(f"Preserved {event['preserved_operation_rows']} operation rows; compact analytics: {args.compact_saved_results}")
+        return 0
     if args.summarize:
         settings = json.loads((args.summarize / "manifest.json").read_text())["settings"]
         with (args.summarize / ".study.lock").open("a") as lock:
@@ -689,10 +782,19 @@ def main(argv=None):
             summarize(args.summarize, settings["minimum_improvement"])
         print(f"Updated summaries: {args.summarize}")
         return 0
+    if args.sizes is not None:
+        try:
+            args.sizes = planned_sizes(dict(sizes=args.sizes))
+        except ValueError as error:
+            parser.error(str(error))
+        args.initial_size, args.max_size = args.sizes[0], args.sizes[-1]
     positive = (args.initial_size, args.max_size, args.leaf_capacity, args.query_count, args.time_budget,
+                args.adaptive_candidates, args.adaptive_model_fits,
                 args.case_timeout, args.max_rss_gb, args.max_qubits)
     if any(value <= 0 for value in positive) or args.initial_size > args.max_size or args.precision < 0 or args.depth_work_limit < 0 or args.max_native_gates < 0:
         parser.error("Sizes, budgets, capacities and query count must be positive; precision and count limits must be nonnegative")
+    if args.adaptive_refinement_steps < 0:
+        parser.error("Adaptive refinement steps must be nonnegative")
     if any(fanout < 2 for fanout in args.fanouts) or not all(math.isfinite(value) for value in
             (args.time_budget, args.case_timeout, args.max_rss_gb, args.epsilon, args.minimum_improvement)) or not 0 < args.epsilon < 1 or args.minimum_improvement < 0 or min(args.sample_seed, args.query_seed) < 0:
         parser.error("Invalid fanout, error, seeds or improvement threshold")
@@ -700,10 +802,12 @@ def main(argv=None):
         parser.error("Use either --output for a new study or --resume for an existing study")
     output = (args.resume or args.output or ROOT / "runs" / ("crossover_" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"))).resolve()
     settings = {key: value for key, value in vars(args).items() if key not in
-                ("output", "resume", "summarize", "worker", "time_budget", "retry_incomplete")}
+                ("output", "resume", "summarize", "compact_saved_results", "worker", "time_budget", "retry_incomplete")}
     settings["books"], settings["facebook"] = str(args.books.resolve()), str(args.facebook.resolve())
     settings["depth_work_limit"] = args.depth_work_limit or None
     settings["fanouts"] = list(dict.fromkeys(args.fanouts))
+    if args.sizes is None:
+        settings.pop("sizes")
     hashes = source_hashes()
     if args.resume:
         manifest = json.loads((output / "manifest.json").read_text())
@@ -720,7 +824,7 @@ def main(argv=None):
                         created_utc=datetime.now(timezone.utc).isoformat(), sources={},
                         python=platform.python_version(), numpy=np.__version__, qiskit=qiskit.__version__,
                         matplotlib=version("matplotlib"),
-                        hardware_throughput="NOT_MEASURED", growth_factor=2,
+                        hardware_throughput="NOT_MEASURED", growth_factor=None if args.sizes is not None else 2,
                         selection="Fixed matched balanced partitions. No architecture or favorable-subset selection.")
         _write_json(output / "manifest.json", manifest)
         state = dict(elapsed_seconds=0.0, workers=[], stopped_series=[], resource_stopped_series={}, skipped=[], status="STARTING")
@@ -735,6 +839,9 @@ def main(argv=None):
     def checkpoint(status="RUNNING"):
         state["status"] = status
         state["elapsed_seconds"] = previous_elapsed + time.monotonic() - started
+        if status != "RUNNING":
+            removed = remove_sampling_cache(output)
+            state["sampling_cache_removed_bytes"] = state.get("sampling_cache_removed_bytes", 0) + sum(item["bytes"] for item in removed)
         _write_json(output / "runtime.json", state)
         summarize(output, args.minimum_improvement)
 
@@ -795,10 +902,7 @@ def main(argv=None):
                 manifest["sources"][dataset][key] = ordinal_hash
             _write_json(output / "manifest.json", manifest)
             checkpoint()
-        sizes, size = [], args.initial_size
-        while size <= args.max_size:
-            sizes.append(size)
-            size *= 2
+        sizes = planned_sizes(settings)
         interrupted = False
         for size in sizes:
             for dataset in args.datasets:
@@ -812,7 +916,7 @@ def main(argv=None):
                     ratios, findings = summarize(output, args.minimum_improvement)
                     cross = [row for row in findings if row["dataset"] == dataset and row["fanout"] == fanout
                              and row["replicate"] == 0 and row["metric"] == "native_gates" and row["crossover"]]
-                    if len({row["operation"] for row in cross}) == 2:
+                    if args.sizes is None and len({row["operation"] for row in cross}) == 2:
                         if series not in state["stopped_series"]:
                             state["stopped_series"].append(series)
                         state["skipped"].append(dict(dataset=dataset, fanout=fanout, n=size,

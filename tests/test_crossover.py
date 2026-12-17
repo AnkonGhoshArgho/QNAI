@@ -41,6 +41,22 @@ def test_symbolic_addition_and_adjoint_match_every_emitted_gate(width, controls,
     assert dict(actual.qc.count_ops()) == dict(counted.qc.count_ops())
 
 
+@pytest.mark.parametrize("widths", [(1, 3, 1), (2, 3, 5), (4, 2, 3)])
+def test_symbolic_multiplication_and_inverse_match_actual_emission(widths):
+    def build():
+        e = Emitter()
+        source, coefficient, target = [e.alloc(width) for width in widths]
+        begin = e.mark()
+        primitives.multiply_accumulate(e, source, coefficient, target)
+        e.uncompute(begin)
+        return e
+    actual = build()
+    with counting_backend():
+        counted = build()
+    assert actual.qc.num_qubits == counted.qc.num_qubits
+    assert _sequence(actual.qc) == _symbolic_sequence(counted.qc)
+
+
 @pytest.mark.parametrize("width,rows", [(0, {0: 7}), (4, {0: 3, 2: 0, 6: 13, 15: 1}), (3, {}), (2, {0: 1, 1: 3, 2: 5, 3: 7})])
 def test_symbolic_qrom_including_inverse_matches_gate_order(width, rows):
     def build():
@@ -106,6 +122,47 @@ def test_nested_uniform_subsets_are_deterministic_and_prefix_stable():
     assert not np.array_equal(large, nested_ordinals(1000, 200, 43))
     with pytest.raises(ValueError):
         nested_ordinals(10, 11, 42)
+
+
+def test_explicit_size_plan_preserves_exact_record_counts_and_default_doublings():
+    sizes = [1500000, 2000000, 2500000, 3000000, 3500000, 4000000]
+    assert crossover.planned_sizes(dict(sizes=sizes, initial_size=1024, max_size=1048576)) == sizes
+    assert crossover.planned_sizes(dict(initial_size=1024, max_size=5000)) == [1024, 2048, 4096]
+    with pytest.raises(ValueError, match="strictly increasing"):
+        crossover.planned_sizes(dict(sizes=[]))
+
+
+@pytest.mark.parametrize("sizes", [[0], [-1, 2], [2, 2], [4, 3]])
+def test_invalid_explicit_sizes_fail_before_creating_a_run(tmp_path, capsys, sizes):
+    output = tmp_path / "study"
+    with pytest.raises(SystemExit) as error:
+        crossover.main(["--sizes", *map(str, sizes), "--output", str(output)])
+    assert error.value.code == 2
+    assert "strictly increasing" in capsys.readouterr().err
+    assert not output.exists()
+
+
+def test_explicit_schedule_thresholds_use_consecutive_planned_sizes():
+    sizes = [1500000, 2000000, 2500000, 3000000]
+    rows = [dict(n=n, ratio=r) for n, r in zip(sizes, [1.1, .97, .93, .91])]
+    result = thresholds(rows, schedule=sizes)
+    assert result["size_progression"] == "explicit_schedule"
+    assert result["growth_factor"] is None
+    assert result["positive_trend"]["confirmed_at"] == 2500000
+    assert result["crossover"]["observed_at"] == 2000000
+    assert result["crossover"]["confirmed_at"] == 2500000
+    assert result["crossover"]["bracket"] == [1500000, 2000000]
+    assert not result["crossover"]["left_censored"]
+    assert not result["crossover"]["missing_predecessor"]
+    assert thresholds([dict(n=sizes[0], ratio=.9), dict(n=sizes[2], ratio=.8)], schedule=sizes)["crossover"] is None
+    missing = thresholds(rows[1:], schedule=sizes)["crossover"]
+    assert missing["missing_predecessor"]
+    assert not missing["left_censored"]
+    assert thresholds(rows[1:], schedule=sizes[1:])["crossover"]["left_censored"]
+    rows[1]["ratio"] = None
+    assert thresholds(rows, schedule=sizes)["positive_trend"] is None
+    with pytest.raises(ValueError, match="planned size"):
+        thresholds([dict(n=1234, ratio=.9)], schedule=sizes)
 
 
 def test_threshold_definitions_and_finite_crossover_bracket():
@@ -204,6 +261,82 @@ def test_component_explanation_exactly_decomposes_ratio_and_change():
     rows[2]["metrics"]["native_gates"] = 70
     with pytest.raises(ValueError, match="partition"):
         explain_costs(rows)
+
+
+def test_explicit_schedule_component_changes_do_not_claim_doublings_or_bridge_gaps():
+    sizes = [1500000, 2000000, 2500000]
+    rows = [_row(arch, n) for n in sizes for arch in ("learned", "separator")]
+    rows[2]["metrics"]["native_gates"] = 80
+    rows[2]["metrics"]["component_native_gates"]["other"] = 40
+    report = explain_costs(rows, schedule=sizes)
+    assert report[1]["previous_size"] == 1500000
+    assert report[1]["previous_doubling"] is None
+    assert report[1]["ratio_change"] == pytest.approx(-.1)
+    assert sum(report[1]["normalized_component_changes"].values()) == pytest.approx(-.1)
+    gap = explain_costs(rows[:2] + rows[4:], schedule=sizes)
+    assert gap[1]["previous_size"] is None
+    assert gap[1]["ratio_change"] is None
+
+
+def test_explicit_schedule_summary_uses_only_requested_sizes(tmp_path):
+    sizes = [1500000, 2000000, 2500000]
+    manifest = dict(settings=dict(sizes=sizes, initial_size=sizes[0], max_size=sizes[-1], datasets=["books"], fanouts=[16]))
+    (tmp_path / "manifest.json").write_text(json.dumps(manifest))
+    for n in sizes[:2]:
+        for arch in ("learned", "separator"):
+            folder = tmp_path / "cases/books/subset_0/fanout_16" / str(n) / arch
+            folder.mkdir(parents=True)
+            (folder / "point.json").write_text(json.dumps(_row(arch, n)))
+    ratios, findings = summarize(tmp_path)
+    assert len(ratios) == 2
+    coverage = json.loads((tmp_path / "configuration_status.json").read_text())
+    assert {r["n"] for r in coverage} == set(sizes)
+    assert len(coverage) == 12
+    gate = next(r for r in findings if r["metric"] == "native_gates")
+    assert gate["crossover"]["confirmed_at"] == sizes[1]
+    assert "not dataset doublings" in (tmp_path / "conclusions.txt").read_text()
+    assert "From N=1500000 to 2000000" in (tmp_path / "conclusions.txt").read_text()
+
+
+def test_explicit_scan_runs_all_sizes_after_crossover_and_reuses_completed_rows(tmp_path, monkeypatch):
+    source = tmp_path / "books"
+    source.write_bytes(b"control-flow fixture")
+    output = tmp_path / "study"
+    findings = [dict(dataset="books", replicate=0, fanout=16, operation=operation, metric="native_gates",
+                     crossover=dict(observed_at=3, confirmed_at=5)) for operation in ("point", "range")]
+    jobs = []
+    monkeypatch.setattr(crossover, "source_hashes", lambda: {})
+    monkeypatch.setattr(crossover, "verify_source", lambda *args: dict(source_records=128, native_key_width=32))
+    monkeypatch.setattr(crossover, "summarize", lambda *args: ([], findings))
+
+    def run(job, *args, **kwargs):
+        jobs.append(job)
+        folder = Path(job["output"])
+        folder.mkdir(parents=True, exist_ok=True)
+        if job.get("preflight"):
+            (folder / "validation.json").write_text(json.dumps(dict(status="PASS")))
+        else:
+            for operation in ("point", "range"):
+                (folder / f"{operation}.json").write_text(json.dumps(dict(status="COUNTED_VALIDATED", metrics=dict(depth_status="NOT_COMPUTED_DEPTH_WORK_LIMIT"))))
+        return dict(status="COMPLETE", elapsed_seconds=0, output=str(folder.relative_to(output)))
+
+    monkeypatch.setattr(crossover, "_run_worker", run)
+    common = ["--datasets", "books", "--books", str(source), "--sizes", "3", "5", "8", "--fanouts", "16"]
+    assert crossover.main([*common, "--output", str(output)]) == 0
+    assert [(j["n"], j["architecture"]) for j in jobs if not j.get("preflight")] == [(n, a) for n in (3, 5, 8) for a in ("separator", "learned")]
+    manifest = json.loads((output / "manifest.json").read_text())
+    assert manifest["settings"]["sizes"] == [3, 5, 8]
+    assert manifest["settings"]["initial_size"] == 3
+    assert manifest["settings"]["max_size"] == 8
+    assert manifest["growth_factor"] is None
+    before = {p: p.read_bytes() for p in (output / "cases").glob("*/*/*/*/*/*.json")}
+    job_count = len(jobs)
+    assert crossover.main([*common, "--resume", str(output), "--retry-incomplete", "--time-budget", "3600"]) == 0
+    assert len(jobs) == job_count
+    assert all(p.read_bytes() == content for p, content in before.items())
+    assert json.loads((output / "runtime.json").read_text())["status"] == "SCAN_COMPLETE"
+    with pytest.raises(SystemExit):
+        crossover.main([*common[:4], "--sizes", "3", "6", "8", "--fanouts", "16", "--resume", str(output)])
 
 
 def test_worker_retry_discards_a_previous_process_memory_sample(tmp_path, monkeypatch):

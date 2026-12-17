@@ -1,0 +1,60 @@
+{
+  "additional_fitting_budget_checks": 4,
+  "all_completed_budget_rows_checked_against_original_evidence": 72,
+  "application_error_budget": 1e-10,
+  "certificate_rejections": 0,
+  "complete_candidate_operation_profiles_imported_from_historical_results": 80,
+  "complete_candidate_operation_profiles_reused_from_frozen_cache": 752,
+  "correctness_scope": "All evaluated model certificates and classical rank/query references. Coherent logical/native execution tests use small circuits.",
+  "distinct_same_topology_controls": 8,
+  "evidence_generation_commit": "6756228",
+  "exact_large_circuit_depth": "NOT_COMPUTED",
+  "experimental_builder_commit": "6fbe29bc0e306d0ca6795f42574cf0bd3b4536ce",
+  "experimental_subtests": 8,
+  "experimental_unit_tests": 299,
+  "final_repository_subtests": 8,
+  "final_repository_unit_tests": 300,
+  "fitting_work_rejections": 118,
+  "hardware_execution": false,
+  "hardware_throughput": "NOT_MEASURED",
+  "large_circuit_quantum_simulation": false,
+  "original_eight_candidate_configurations_reproduced": 6,
+  "primary_builder_selections": 36,
+  "primary_evaluated_candidate_layouts": 667,
+  "primary_recorded_proposals": 1334,
+  "primary_selected_operation_comparisons": 72,
+  "reporting_change_parity": {
+    "checks": [
+      {
+        "key_width": 1,
+        "records": 0,
+        "snapshot_and_all_candidate_costs_identical": true,
+        "status": "PASS"
+      },
+      {
+        "key_width": 2,
+        "records": 4,
+        "snapshot_and_all_candidate_costs_identical": true,
+        "status": "PASS"
+      },
+      {
+        "key_width": 6,
+        "records": 8,
+        "snapshot_and_all_candidate_costs_identical": true,
+        "status": "PASS"
+      },
+      {
+        "key_width": 64,
+        "records": 4,
+        "snapshot_and_all_candidate_costs_identical": true,
+        "status": "PASS"
+      }
+    ],
+    "current_source_revision_id": "a1ab752fe1cf6d15bff0eb0e02bf92eba8efb7e841653d9f95ac1db8ee701b89",
+    "experimental_commit": "6fbe29b",
+    "scope": "Metadata reporting and CLI help only; no selection or circuit changes",
+    "status": "PASS"
+  },
+  "same_topology_operation_comparisons": 32,
+  "selected_range_state_error_bound_maximum": 4.7295889517236973e-11
+}
