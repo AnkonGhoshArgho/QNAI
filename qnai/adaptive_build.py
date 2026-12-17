@@ -188,7 +188,8 @@ def select_snapshot(records, *, fanout, leaf_capacity, precision, epsilon,
         generation_stop = generated.report["stop_reason"]
         refinement_stop = refined.report["stop_reason"]
     else:
-        diverse_policy = replace(policy, max_proposals=max(8 * candidate_limit, 16))
+        diverse_policy = replace(policy, max_layouts=candidate_limit,
+                                 max_proposals=max(8 * candidate_limit, 16))
         baseline = replace(baseline, layout=baseline_layout)
         def save_search(value):
             if checkpoint_dir is not None:
@@ -212,6 +213,7 @@ def select_snapshot(records, *, fanout, leaf_capacity, precision, epsilon,
                   refinement_evaluation_reserve=candidate_limit - (seed_limit if search_policy == "legacy" else min(candidate_limit, 7)),
                   circuit_cache_hits=0 if cost_cache is None else cost_cache.hits,
                   circuit_cache_misses=0 if cost_cache is None else cost_cache.misses,
-                  policy=policy.to_dict(), selected_profiles=best_profiles)
+                  policy=(policy if search_policy == "legacy" else diverse_policy).to_dict(),
+                  selected_profiles=best_profiles)
     notify("selection_complete", layout=best_key[-1], tree_height=best.height)
     return best, report

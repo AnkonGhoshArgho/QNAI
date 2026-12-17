@@ -340,7 +340,7 @@ class DiverseSearch:
         return self.report()
 
     def report(self):
-        return dict(format="qnai.diverse_search.v1", proposals=self.proposals,
+        return dict(format="qnai.diverse_search.v1", policy=self.policy.to_dict(), proposals=self.proposals,
             proposal_count=len(self.proposals), model_fit_evaluations=self.model_fits,
             certified_layout_count=sum(row["certification_status"] == "PASS" for row in self.proposals),
             evaluation_count=len(self.costed), stop_reason=self.stop_reason,

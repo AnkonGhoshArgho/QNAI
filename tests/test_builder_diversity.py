@@ -112,6 +112,18 @@ def test_frozen_resource_cache_reuses_across_search_work_budgets(tmp_path, monke
     assert second["circuit_cache_hits"] == 2
 
 
+def test_selection_reports_effective_work_limits_consistently():
+    records = Records((0, 2, 3, 7), key_width=3)
+    _, report = adaptive_build.select_snapshot(records, fanout=2, leaf_capacity=2,
+        precision=0, epsilon=1e-6, candidate_limit=8, model_fit_limit=1000,
+        refinement_steps=1, max_qubits=10000, max_native_gates=0,
+        workload=make_workload(records, 8, 43))
+    assert report["policy"] == report["search"]["policy"]
+    assert report["policy"]["max_layouts"] == report["policy"]["max_evaluations"] == 8
+    assert report["policy"]["max_proposals"] == 64
+    assert report["search"]["proposal_count"] <= report["policy"]["max_proposals"]
+
+
 def test_circuit_cache_rejects_corruption_and_separates_model_coefficients(tmp_path):
     records = Records((1, 2, 7), key_width=3)
     snapshot = build_snapshot(records, learned=False)

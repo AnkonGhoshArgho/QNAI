@@ -1,10 +1,12 @@
 {
   "artifact_sha256": {
+    "README.md": "5ab84b4c409309d808539311a28b164a1ff42b51f7b82ca36369d3d654b23b7a",
     "builder_budget_ratios.png": "1049ec0e7bef9d084450687186ff64789f44d288a94ecfe8af167049e2d8e655",
     "candidate_audit.jsonl.gz": "0c7b05aa65f81e58984b51605ccdc59a0ef245abbee76f7f445130f9a801e7f3",
     "complete_budget_ratios.csv": "55d1ddbf16449a77eaf3500fc8a11ab713527c3d4205b66a91dc345afbcbfcc7",
     "matched_topology_controls.json": "f85cd6d67b53cae1527910e699400f9edacc42bf37813cdb135d3c7d9ab5dfc1",
-    "ratios.csv": "362067dfdf7866f6512b1915a6fdb386ea7da0dfb122dffde85371da797dd330"
+    "ratios.csv": "362067dfdf7866f6512b1915a6fdb386ea7da0dfb122dffde85371da797dd330",
+    "verification_summary.json": "9d60e4fbd5e426121977358cc8a2e61332be74bbc7680f11f36a2f2076ce93b8"
   },
   "dataset_provenance": {
     "books": {

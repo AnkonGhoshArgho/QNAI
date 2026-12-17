@@ -60,4 +60,4 @@ The 100K resource counts use exact symbolic emission of the existing circuit tem
 
 The [compressed candidate audit](candidate_audit.jsonl.gz) contains search summaries and every recorded generated, rejected, duplicate, certified, and evaluated proposal. Records include model counts, heights, correction bounds, operation costs, and rejection reasons. The [provenance file](provenance.json) binds the source hashes, library versions, dataset checksums, record/workload fingerprints, and evidence files. Dataset copies and expanded circuits are excluded.
 
-The experiments use builder commit `6fbe29b`. See the [method and run commands](../../adaptive_builder_study.md) to reproduce the comparison.
+The experiments use builder commit `6fbe29b`. The complete experiment and evidence workflow is preserved at commit `6756228`, which has identical builder sources. Check out that revision to resume the saved study under its strict source guard. Later reporting changes expose the effective work limits without changing candidate selection or circuit costs. See the [method and run commands](../../adaptive_builder_study.md) to reproduce the comparison.

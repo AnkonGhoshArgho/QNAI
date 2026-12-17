@@ -4,6 +4,7 @@ from dataclasses import replace
 import gzip
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 
@@ -134,6 +135,7 @@ def complete_budget_comparison(study, checks):
 
 
 def plot_summary(study):
+    os.environ.setdefault("MPLCONFIGDIR", str(study / ".matplotlib"))
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt

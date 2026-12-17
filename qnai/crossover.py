@@ -737,7 +737,7 @@ def _parser():
     parser.add_argument("--layout-policy", choices=("adaptive", "fixed"), default="adaptive", help="Adaptive construction permits certified learned leaves larger than leaf-capacity; fixed reproduces the old matched-tree experiment")
     parser.add_argument("--adaptive-candidates", type=int, default=8, help="Maximum complete layouts costed, including separator fallback")
     parser.add_argument("--adaptive-search", choices=("diverse", "legacy"), default="diverse")
-    parser.add_argument("--adaptive-model-fits", type=int, default=1000000, help="Maximum model fits in each of candidate generation and refinement")
+    parser.add_argument("--adaptive-model-fits", type=int, default=1000000, help="Maximum fits across diverse search, or in each phase of legacy search")
     parser.add_argument("--adaptive-refinement-steps", type=int, default=1)
     parser.add_argument("--precision", type=int, default=0, help="Minimum fractional precision; automatic non-underflow policy always applies")
     parser.add_argument("--epsilon", type=float, default=1e-10)
