@@ -1,0 +1,46 @@
+{
+  "by_scope": {
+    "cold_timing_replica": {
+      "analyzed": 44,
+      "checked": 32,
+      "false_bounds": 0,
+      "not_fully_evaluated": 12,
+      "positive_checked": 10,
+      "positive_parent_certificates": 14,
+      "qubit_intervals_checked": 32,
+      "unknown_predictions": 0
+    },
+    "packaged_real_preflight": {
+      "analyzed": 50,
+      "checked": 36,
+      "false_bounds": 0,
+      "not_fully_evaluated": 14,
+      "positive_checked": 7,
+      "positive_parent_certificates": 11,
+      "qubit_intervals_checked": 36,
+      "unknown_predictions": 0
+    },
+    "real_nested_pilot": {
+      "analyzed": 614,
+      "checked": 448,
+      "false_bounds": 0,
+      "not_fully_evaluated": 166,
+      "positive_checked": 133,
+      "positive_parent_certificates": 166,
+      "qubit_intervals_checked": 448,
+      "unknown_predictions": 0
+    }
+  },
+  "checksum": "ff7f00327245135982326b7a66bf3028ebfd020403a99bd527e1850c0fc7db4b",
+  "interpretation": "Only checked predictions have empirical full-count validation. Unsupported/unevaluated bounds are not relabeled.",
+  "totals": {
+    "analyzed": 708,
+    "checked": 516,
+    "false_bounds": 0,
+    "not_fully_evaluated": 192,
+    "positive_checked": 150,
+    "positive_parent_certificates": 191,
+    "qubit_intervals_checked": 516,
+    "unknown_predictions": 0
+  }
+}

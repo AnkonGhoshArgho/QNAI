@@ -213,3 +213,23 @@ the runner. The full crossover experiment has not been run.
 
 Interruption tests verify that confirmation stops after Ctrl+C and that a retried
 worker discards the previous process's memory-usage sample.
+
+## Certified learned-refinement branch
+
+The final `./run_qnai.sh verify` passed 438 tests and eight subtests. The focused
+certificate/search/evidence suite passed 138 tests. The final smoke study completed
+all fifteen workers. Logs, exact commands, the three sequential self-reviews and
+source identities are in the [certified refinement record](docs/certified_learned_refinement/README.md).
+
+The irregular-prefix cache collision fails on the old implementation and passes
+in both insertion orders after repair, including independent expanded and full
+symbolic counts. The fresh study checks 516 finite predictions with zero false
+gate/qubit intervals. Another 192 analyzed predictions are not empirically checked.
+The historical P0 recheck separately validates 206 previously evaluated predictions.
+
+Four small SOSD primary groups complete. Learned 4K layouts save gates and consume
+more circuit qubits than tuned exact controls. Fresh strict-cap 1K searches do not
+show a learned advantage. The 10K/100K groups are not run under the declared guards.
+These are logical resource and host-construction checks, not large statevector
+execution or hardware throughput. Query kernels, proof pins and the lock file are
+unchanged. Normalized-coordinate execution remains unavailable.

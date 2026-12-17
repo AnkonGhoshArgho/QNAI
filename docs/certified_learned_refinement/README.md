@@ -2,9 +2,11 @@
 
 This research branch starts at e8d63efbfc437c887c4954a7470a14cd4ab2aa8a. The predecessor's v1 fragment identity is unsound for some valid irregular trees. Its finite pilot checks do not establish universal cache correctness. Historical evidence remains unchanged; the v2 repair and subsequent experiments are recorded separately here.
 
+The [proof and algorithm record](proofs.md) separates supported guarantees, finite-search heuristics and the disabled normalized-coordinate backend. The completed evidence is interpreted in [results.md](results.md), [decision.md](decision.md) and the three successive [self-reviews](review.md).
+
 ## P0: compiled identity repair
 
-The provided eight-record trees have width vectors (2,1,1) and (1,2,1). At depth two they share semantic frontier nodes and total prefix width three, while their encoded addresses are (0,4) and (0,2). The old identity collides. Independent emitted stage costs are 2,779 and 2,631 native gates. Reusing the wrong stage changes the combined objective by 888 gates. The preserved [before](evidence/collision_before.json) and [after](evidence/collision_after.json) records include independent complete point/range counts, native histograms, cache statistics and mismatch diagnostics. These constructed records are correctness evidence, not performance datasets.
+The provided eight-record trees have width vectors (2,1,1) and (1,2,1). At depth two they share semantic frontier nodes and total prefix width three, while their encoded addresses are (0,4) and (0,2). The old identity collides. Independent emitted stage costs are 2,779 and 2,631 native gates. Reusing the wrong stage changes the combined objective by 888 gates. The preserved [before](evidence/collision_old_both_orders.json) and [after](evidence/collision_audit.json) records include both insertion orders, independent complete point/range counts, expanded native histograms, cache statistics and mismatch diagnostics. These constructed records are correctness evidence, not performance datasets.
 
 The v2 compiled identity separates semantic node identity, physical catalog identity and immutable compiler/query context. It contains the ordered prefix-width vector, actual terminal behavior, result/key/copy-control widths, shared precision, arithmetic and descriptor widths, correction bound, exact descriptor/key catalog digests and their declared address/word widths, and the supported kernel parameters. Encoding calls the emitter's own _prefix_value helper. PreparedQROM supplies the same canonical physical table identity as the memory kernel. Fragment emission checks every actual memory event against the predicted physical catalog identity and width.
 
@@ -42,9 +44,9 @@ Frozen bucket candidates retain the old absolute arithmetic meaning. Their expli
 
 ### Local-coordinate feasibility
 
-For a node owned interval [b,b+s], an active local numerator can be bounded by A*s+abs(B_local), instead of A*(2^w-1)+abs(B_absolute). However coherent selection must load b and its interval guard, compute a full-width subtraction, define wrapped/inactive inputs, and uncompute both guard and subtraction. A stage still follows the largest selected local width, and mixing with an unnormalized branch can remove the width saving. The existing emitter evaluates absolute thresholds on every physical catalog branch. Simply substituting a narrow local bound would be unsound.
+For a node owned interval [b,b+s], an active local numerator can be bounded by A*s+abs(B_local), instead of A*(2^w-1)+abs(B_absolute). If s<2^ell and the active ownership invariant is proved, the ell-bit modular difference of the low bits of t and b equals t-b exactly. A new kernel therefore need not always perform a full native-width subtraction. It must coherently select the base, prove the active-domain invariant and define wrapped/inactive inputs and cleanup. A stage still follows the largest selected local width, and one broad interval or unnormalized branch can remove the width saving. The existing emitter evaluates absolute thresholds on every physical catalog branch. Simply substituting a narrow local bound in that kernel would be unsound.
 
-Consequently this branch does not enable a normalized-coordinate kernel or claim savings from it. Its implementation would require a separate proven guarded reversible interface, explicit base/guard QROM, signed or modular subtraction analysis, independent phase/cleanup tests and new reviewed source pins. Algebraic recentering used offline to reason about coefficients does not imply a free online subtraction. Absolute and normalized execution are therefore not presented as an experimental ablation.
+Consequently this branch does not enable a normalized-coordinate kernel or claim savings from it. Its implementation would require a separate proven reversible interface, explicit base selection and any required guards, signed or modular subtraction analysis, independent phase/cleanup tests and new reviewed source pins. The full threshold remains live for routing and exact key comparisons. Algebraic recentering used offline to reason about coefficients does not imply a free online subtraction or a peak-qubit reduction. Absolute and normalized execution are therefore not presented as an experimental ablation.
 
 ## P3: exact allocator composition
 
@@ -76,7 +78,7 @@ Arms are balanced separator, reviewed diverse, corrected one-step provable, inde
 
 At 1K, extra arms compare one versus three steps at identical total budget and regression versus bucket fitting. Fresh cap-constrained adaptive-exact, insertion, post-parent exact and certified-learned constructions use the balanced separator's actual peak logical width. A gate-only scheduling ablation retains the same final cap. A second isolated cold timing repetition covers adaptive-exact and certified-learned on the first dataset's 1K case. These timings include construction and remain host measurements, not hardware query throughput.
 
-The initial new campaign permits 1,800 seconds, 120 seconds per worker and 4 GiB RSS, separate from development/tests and the frozen P0 historical recheck. Optional larger groups need at least three worker allowances remaining and earlier mandatory primary workers completed. This is a scheduling guard, not a mathematical runtime estimate. Any incomplete group is excluded from favorable comparisons and retained with its explicit outcome. No large statevector simulation or dataset download is used.
+The initial new campaign permits 1,800 seconds, 120 seconds per worker and a 4 GiB sampled RSS guard, separate from development/tests and the frozen P0 historical recheck. A bounded resume increased the cumulative allowance to 1,980 seconds to finish a corrected-control timeout from its checkpoints. Actual cumulative study wall time was 1,913.14 seconds, plus 717.05 seconds for the P0 historical recheck. Optional larger groups need at least three worker allowances remaining and earlier mandatory primary workers completed. This is a scheduling guard, not a mathematical runtime estimate. Any incomplete group is excluded from favorable comparisons and retained with its explicit outcome. No large statevector simulation or dataset download is used.
 
 ~~~sh
 ./run_qnai.sh verify
@@ -100,3 +102,24 @@ PYTHONPATH=. .venv/bin/python -m scripts.audit_stage_identity \
 ~~~
 
 Resume by repeating the exact scientific settings and replacing --output with --resume. Only the cumulative wall allowance can increase without changing identity. A separate worktree can use the locked environment from the original checkout by setting QNAI_PYTHON. Full datasets, sample arrays, operation caches and bulky local checkpoints are not committed.
+
+The completed study used the frozen application sources at d22ac1731ddc4b98e8eb36cecba2359fce7a7a33. Later changes in this branch concern evidence tools, tests and documentation. Application/compiler hashes still match the study, so the final branch can resume it without relaxing source guards.
+
+~~~sh
+PYTHONPATH=. .venv/bin/python -m scripts.analyze_certified_study \
+  runs/certified_learned_pilot --output docs/certified_learned_refinement/evidence/pilot
+
+PYTHONPATH=. .venv/bin/python -m scripts.audit_model_removal \
+  runs/certified_learned_pilot --output docs/certified_learned_refinement/evidence/model_removal.json
+
+./run_qnai.sh certified-study \
+  --cases 1000:16 4000:128 10000:128 100000:128 \
+  --ablation-cases 1000:16 --cap-cases 1000:16 \
+  --candidate-budget 16 --post-parent-budget 8 \
+  --proposal-limit 128 --bound-analysis-limit 128 \
+  --model-fit-limit 1000000 --steps 3 --timing-repetitions 2 \
+  --time-budget 3600 --case-timeout 120 --max-rss-gb 4 \
+  --resume runs/certified_learned_pilot
+~~~
+
+The exporter preserves all completed proposals and separate incomplete/interruption audits, validates every available finite prediction against its full checkpoint, and refuses mixed source/runtime evidence. Its compact JSONL archives use lossless identifier references. `restore_rows` in scripts/analyze_provable_study.py reconstructs them with identifiers.jsonl.gz. Coverage explicitly lists never-completed groups. The final smoke command completed all fifteen workers. The final focused suite passed 138 tests, and the full verify command passed 438 tests and eight subtests. Logs are in [evidence](evidence).

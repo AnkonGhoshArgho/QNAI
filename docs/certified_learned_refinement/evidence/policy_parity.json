@@ -1,0 +1,150 @@
+{
+  "base": "e8d63efbfc437c887c4954a7470a14cd4ab2aa8a",
+  "helper_sha256": "ef46bcb545df13c9fdca810ec9c311448b6ae3529d83223b7596190666a744ec",
+  "identical": true,
+  "policy_output": {
+    "diverse": {
+      "candidates": [
+        {
+          "canonical_layout_identifier": "f89abb592ba76ff90391fe54e1dd50e6a822730f70e0c836fa1c409a6416e970",
+          "learned_nodes": 0,
+          "objective_native_gates": 255125,
+          "peak_qubits": 98,
+          "status": "FEASIBLE",
+          "tree_height": 2
+        },
+        {
+          "canonical_layout_identifier": "40d517a13b95beab1d4311c807b412f3caf1d8064eec15b97dbb354f02b1a0d6",
+          "learned_nodes": 9,
+          "objective_native_gates": 366017,
+          "peak_qubits": 138,
+          "status": "FEASIBLE",
+          "tree_height": 2
+        },
+        {
+          "canonical_layout_identifier": "5f3bf3a876954198cb494668e7f766b5bcac20a257e528fa04e9920e52dd6a23",
+          "learned_nodes": 1,
+          "objective_native_gates": 345797,
+          "peak_qubits": 113,
+          "status": "FEASIBLE",
+          "tree_height": 2
+        },
+        {
+          "canonical_layout_identifier": "2511ed872d8b6af753d172486ccdf96973609e59e31ebcf9c03a4495c6730e6c",
+          "learned_nodes": 3,
+          "objective_native_gates": 471893,
+          "peak_qubits": 123,
+          "status": "FEASIBLE",
+          "tree_height": 2
+        },
+        {
+          "canonical_layout_identifier": "e0e4df9e29139d8459109095d4dc85ebd3698de20359416c6fe41c25de43e36c",
+          "learned_nodes": 3,
+          "objective_native_gates": 477161,
+          "peak_qubits": 142,
+          "status": "FEASIBLE",
+          "tree_height": 1
+        },
+        {
+          "canonical_layout_identifier": "eda5cdc0979619b3debde21782cf24242810d09e7bf7e1a9ebf34504977cf473",
+          "learned_nodes": 4,
+          "objective_native_gates": 567833,
+          "peak_qubits": 142,
+          "status": "FEASIBLE",
+          "tree_height": 1
+        },
+        {
+          "canonical_layout_identifier": "5e257f6a3ce0f3d0b1cad17c6590c5670c046013c126a1ad5d1b7b66763cf586",
+          "learned_nodes": 0,
+          "objective_native_gates": 237437,
+          "peak_qubits": 92,
+          "status": "FEASIBLE",
+          "tree_height": 1
+        },
+        {
+          "canonical_layout_identifier": "bd431e6809c38eb0341ff0b2f503d6cefeae7fa8d72ae74b9873a845d4be401b",
+          "learned_nodes": 8,
+          "objective_native_gates": 303959,
+          "peak_qubits": 134,
+          "status": "FEASIBLE",
+          "tree_height": 3
+        }
+      ],
+      "height": 1,
+      "selected": "5e257f6a3ce0f3d0b1cad17c6590c5670c046013c126a1ad5d1b7b66763cf586",
+      "workload_fingerprint": "01d759a037d34841c970404c85bf532f7899ab0ce41af2dc57221eb1253bb32a"
+    },
+    "legacy": {
+      "candidates": [
+        {
+          "canonical_layout_identifier": "f89abb592ba76ff90391fe54e1dd50e6a822730f70e0c836fa1c409a6416e970",
+          "learned_nodes": 0,
+          "objective_native_gates": 255125,
+          "peak_qubits": 98,
+          "status": "FEASIBLE",
+          "tree_height": 2
+        },
+        {
+          "canonical_layout_identifier": "eda5cdc0979619b3debde21782cf24242810d09e7bf7e1a9ebf34504977cf473",
+          "learned_nodes": 4,
+          "objective_native_gates": 567833,
+          "peak_qubits": 142,
+          "status": "FEASIBLE",
+          "tree_height": 1
+        },
+        {
+          "canonical_layout_identifier": "8c33fb058e50fea2f2d3e14af73d57c0e886f33eaddb17fc44ac02881fdd76e9",
+          "learned_nodes": 4,
+          "objective_native_gates": 545405,
+          "peak_qubits": 139,
+          "status": "FEASIBLE",
+          "tree_height": 1
+        },
+        {
+          "canonical_layout_identifier": "49566def07b4306cfae53b6340d3c10810a68ab7555013c3d63516c9e0eea237",
+          "learned_nodes": 13,
+          "objective_native_gates": 673457,
+          "peak_qubits": 138,
+          "status": "FEASIBLE",
+          "tree_height": 2
+        },
+        {
+          "canonical_layout_identifier": "5f3bf3a876954198cb494668e7f766b5bcac20a257e528fa04e9920e52dd6a23",
+          "learned_nodes": 1,
+          "objective_native_gates": 345797,
+          "peak_qubits": 113,
+          "status": "FEASIBLE",
+          "tree_height": 2
+        },
+        {
+          "canonical_layout_identifier": "e5daeed8c4353c72173539c6969dce2f67182c962f66eb7771cb04750c787527",
+          "learned_nodes": 0,
+          "objective_native_gates": 315017,
+          "peak_qubits": 98,
+          "status": "FEASIBLE",
+          "tree_height": 2
+        },
+        {
+          "canonical_layout_identifier": "5d75c2d21977b12a1335810210dc9d1382b0fdd10654d44fb40d479478a2c9e6",
+          "learned_nodes": 0,
+          "objective_native_gates": 255797,
+          "peak_qubits": 98,
+          "status": "FEASIBLE",
+          "tree_height": 2
+        },
+        {
+          "canonical_layout_identifier": "5e257f6a3ce0f3d0b1cad17c6590c5670c046013c126a1ad5d1b7b66763cf586",
+          "learned_nodes": 0,
+          "objective_native_gates": 237437,
+          "peak_qubits": 92,
+          "status": "FEASIBLE",
+          "tree_height": 1
+        }
+      ],
+      "height": 1,
+      "selected": "5e257f6a3ce0f3d0b1cad17c6590c5670c046013c126a1ad5d1b7b66763cf586",
+      "workload_fingerprint": "01d759a037d34841c970404c85bf532f7899ab0ce41af2dc57221eb1253bb32a"
+    }
+  },
+  "scope": "Fresh constructed correctness regression, not a performance dataset"
+}

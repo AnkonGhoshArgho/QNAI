@@ -1,0 +1,138 @@
+{
+  "all_exported_hashes_verified": true,
+  "base": "e8d63efbfc437c887c4954a7470a14cd4ab2aa8a",
+  "branch": "research/certified-learned-refinement",
+  "checksum": "38680c1ab8e4a2a9b56f446eb686305820422c41a7e146b8494ba9a34816cc06",
+  "cold_determinism": [
+    {
+      "arm": "adaptive-exact",
+      "identical_resources": true,
+      "independent_cold_caches": true,
+      "selected_layout": "dbc2577f2cf17bee781bbc6fa01f91ce3c2f382f51c2bec81da075030cce6748"
+    },
+    {
+      "arm": "certified-learned",
+      "identical_resources": true,
+      "independent_cold_caches": true,
+      "selected_layout": "2e25e7afa762aff6c03ca07b016665b5215ccf98a5f5408bd63317e2696a4084"
+    }
+  ],
+  "experiment_head": "d22ac1731ddc4b98e8eb36cecba2359fce7a7a33",
+  "final_collision_audit": {
+    "command": "PYTHONPATH=. .venv/bin/python -m scripts.audit_stage_identity --output runs/stage_identity_check.json",
+    "exit_code": 0,
+    "sha256": "96a49204f626b2970887d6860496c53ba384405c63969fe3717a46757771d059"
+  },
+  "final_evidence_tool_sources": {
+    "scripts/analyze_certified_study.py": "3adc35ef61718c5f3baae6ba097548a0bbecec13dddb1e83861d3f514490b57d",
+    "scripts/analyze_provable_study.py": "7e727fd5498bc0db4f50da7b51c0abaf1d94e9eb5107fb493034faa1d682394a",
+    "scripts/audit_model_removal.py": "fc056c61e8a2d646c06393dba8be436b13a8a382cc0a802149525d5bc181bd25"
+  },
+  "focused": {
+    "command": "PYTHONPATH=. .venv/bin/python -m pytest -q tests/test_compiled_identity.py tests/test_resource_refinement.py tests/test_resource_bounds.py tests/test_provable_search.py tests/test_provable_study.py tests/test_provable_export.py tests/test_bucket_fit.py tests/test_certified_search.py tests/test_allocation_bounds.py tests/test_refinement_scalability.py tests/test_certified_study.py tests/test_certified_export.py tests/test_model_removal.py",
+    "exit_code": 0,
+    "passed": 138,
+    "seconds": 60.29
+  },
+  "full": {
+    "command": "./run_qnai.sh verify",
+    "exit_code": 0,
+    "passed": 438,
+    "seconds": 132.52,
+    "subtests": 8
+  },
+  "historical_recheck": 206,
+  "interrupted_control": {
+    "arm": "provable",
+    "dataset": "facebook",
+    "fanout": 128,
+    "final_completed_candidates": 16,
+    "noncold_retry": true,
+    "prior_completed_candidates_preserved": 15,
+    "proposals_preserved": 92,
+    "records": 4000
+  },
+  "machine": "arm64",
+  "model_removal": 6,
+  "new_python_comment_tokens": 0,
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "policy_parity": true,
+  "protected_refs_preserved": {
+    "fix/adaptive-index-builder": "bfadd9772b3b33bcfec7fd4a24ad0d05f9ea527e",
+    "main": "5e61b60b50ff95a29f33ed82fa6c0f9d4e831db7",
+    "research/provable-resource-refinement": "e8d63efbfc437c887c4954a7470a14cd4ab2aa8a"
+  },
+  "query_kernels_and_lock_unchanged": true,
+  "rss_scope": "Worker high-water observation before final result serialization; later/process-exit peak and killed-worker peak unknown",
+  "runtime": {
+    "mpmath": "1.3.0",
+    "numpy": "2.5.4",
+    "python": "3.12.16",
+    "qiskit": "2.6.2",
+    "scipy": "1.18.1"
+  },
+  "smoke": {
+    "command": "./run_qnai.sh certified-study --smoke --candidate-budget 4 --post-parent-budget 3 --time-budget 300 --case-timeout 60 --max-rss-gb 4 --output runs/certified_smoke_final",
+    "exit_code": 0,
+    "runtime_sha256": "6047d3d90651cf3d7a586742166182ddd7c2f53402d297de1389cb061962bcbc",
+    "seconds": 115.06638754182495,
+    "status": "COMPLETE",
+    "workers": 15
+  },
+  "source_freeze_intact": true,
+  "study": {
+    "elapsed_seconds": 1913.1435689160135,
+    "initial_allowance": 1800,
+    "larger_cases": "NOT_RUN; explicit parity/time guard",
+    "resume_allowance": 1980,
+    "settings": {
+      "ablation_cases": [
+        "1000:16"
+      ],
+      "books": "/Users/classroomservices/Quantun_Research/qnli_v2/data/sosd/books_200M_uint32",
+      "bound_analysis_limit": 128,
+      "candidate_budget": 16,
+      "cap_cases": [
+        "1000:16"
+      ],
+      "case_timeout": 120.0,
+      "cases": [
+        "1000:16",
+        "4000:128",
+        "10000:128",
+        "100000:128"
+      ],
+      "datasets": [
+        "books",
+        "facebook"
+      ],
+      "epsilon": 1e-10,
+      "facebook": "/Users/classroomservices/Quantun_Research/qnli_v2/data/sosd/fb_200M_uint64",
+      "leaf_capacity": 16,
+      "max_native_gates": 0,
+      "max_qubits": 100000,
+      "max_rss_gb": 4.0,
+      "model_fit_limit": 1000000,
+      "post_parent_budget": 8,
+      "proposal_limit": 128,
+      "query_count": 64,
+      "query_seed": 43,
+      "sample_seed": 42,
+      "smoke": false,
+      "steps": 3,
+      "timing_repetitions": 2
+    },
+    "statistics": {
+      "analyzed": 708,
+      "checked": 516,
+      "false_bounds": 0,
+      "not_fully_evaluated": 192,
+      "positive_checked": 150,
+      "positive_parent_certificates": 191,
+      "qubit_intervals_checked": 516,
+      "unknown_predictions": 0
+    },
+    "status": "COMPLETE_WITH_INCOMPLETE_CASES"
+  },
+  "tested_evidence_code_head": "291b83ff859f01af67ddb56668417923283b2b08"
+}

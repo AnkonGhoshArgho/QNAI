@@ -1,0 +1,139 @@
+{
+  "checksum": "d19992483d8e22269e5443cbe66aea743effba990564df1d3b6e8d9f4eee667b",
+  "incomplete_workers": [],
+  "interpretation": "Incomplete worker checks are separate from completed-arm totals and never select a reported winner",
+  "primary_groups": [
+    {
+      "completed_arms": [
+        "adaptive-exact",
+        "certified-learned",
+        "diverse",
+        "exact-post-parent",
+        "insertion",
+        "one-step",
+        "provable",
+        "regression",
+        "separator"
+      ],
+      "dataset": "books",
+      "fanout": 16,
+      "missing_arms": [],
+      "records": 1000,
+      "status": "COMPLETE"
+    },
+    {
+      "completed_arms": [
+        "adaptive-exact",
+        "certified-learned",
+        "diverse",
+        "exact-post-parent",
+        "insertion",
+        "one-step",
+        "provable",
+        "regression",
+        "separator"
+      ],
+      "dataset": "facebook",
+      "fanout": 16,
+      "missing_arms": [],
+      "records": 1000,
+      "status": "COMPLETE"
+    },
+    {
+      "completed_arms": [
+        "adaptive-exact",
+        "certified-learned",
+        "diverse",
+        "exact-post-parent",
+        "insertion",
+        "provable",
+        "separator"
+      ],
+      "dataset": "books",
+      "fanout": 128,
+      "missing_arms": [],
+      "records": 4000,
+      "status": "COMPLETE"
+    },
+    {
+      "completed_arms": [
+        "adaptive-exact",
+        "certified-learned",
+        "diverse",
+        "exact-post-parent",
+        "insertion",
+        "provable",
+        "separator"
+      ],
+      "dataset": "facebook",
+      "fanout": 128,
+      "missing_arms": [],
+      "records": 4000,
+      "status": "COMPLETE"
+    },
+    {
+      "completed_arms": [],
+      "dataset": "books",
+      "fanout": 128,
+      "missing_arms": [
+        "separator",
+        "diverse",
+        "provable",
+        "adaptive-exact",
+        "insertion",
+        "exact-post-parent",
+        "certified-learned"
+      ],
+      "records": 10000,
+      "status": "NOT_COMPLETED"
+    },
+    {
+      "completed_arms": [],
+      "dataset": "facebook",
+      "fanout": 128,
+      "missing_arms": [
+        "separator",
+        "diverse",
+        "provable",
+        "adaptive-exact",
+        "insertion",
+        "exact-post-parent",
+        "certified-learned"
+      ],
+      "records": 10000,
+      "status": "NOT_COMPLETED"
+    },
+    {
+      "completed_arms": [],
+      "dataset": "books",
+      "fanout": 128,
+      "missing_arms": [
+        "separator",
+        "diverse",
+        "provable",
+        "adaptive-exact",
+        "insertion",
+        "exact-post-parent",
+        "certified-learned"
+      ],
+      "records": 100000,
+      "status": "NOT_COMPLETED"
+    },
+    {
+      "completed_arms": [],
+      "dataset": "facebook",
+      "fanout": 128,
+      "missing_arms": [
+        "separator",
+        "diverse",
+        "provable",
+        "adaptive-exact",
+        "insertion",
+        "exact-post-parent",
+        "certified-learned"
+      ],
+      "records": 100000,
+      "status": "NOT_COMPLETED"
+    }
+  ]
+}

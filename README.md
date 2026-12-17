@@ -5,6 +5,11 @@ documents the v2 compiled-stage identity repair. The earlier v1 resource identit
 can collide for valid irregular trees and must not be treated as a general sound
 certificate. Historical pilot evidence is preserved with its original scope.
 
+The opt-in `certified-learned` policy adds separator-first search, exact bucket
+constraints and logical-qubit allocator replay. Its [fresh results and decision](docs/certified_learned_refinement/decision.md)
+show learned gate savings at 4K with higher qubit use, alongside negative 1K and
+strict-cap results. The normalized-coordinate backend remains disabled.
+
 QNAI builds a static adaptive index and compiles its queries into fully coherent
 Qiskit circuits. It supports exact point lookup and inclusive range queries that
 prepare a uniform superposition over matching record positions, keys and payloads.

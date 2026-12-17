@@ -1,0 +1,2933 @@
+{
+  "checksum": "3ec08174811cfd211d0817d021fe1d539926b1acf0cd3735be613212369c5043",
+  "groups": [
+    {
+      "cap_mode": "wide",
+      "complete": true,
+      "dataset": "books",
+      "equal_actual_primary_evaluation_counts": true,
+      "evidence_scope": "packaged_real_preflight",
+      "fanout": 16,
+      "insertion_control": {
+        "gate_ratio_same_exact_topology": 1.0,
+        "learned_nodes": 0,
+        "parent_evaluations": 4,
+        "post_parent_evaluations": 3,
+        "qubit_ratio_same_exact_topology": 1.0,
+        "topology_preserved": true,
+        "total_constructed_path_seconds": 10.795154666993767
+      },
+      "missing": [],
+      "pareto_selected_arms": [
+        "adaptive-exact",
+        "certified-learned",
+        "exact-post-parent",
+        "insertion",
+        "provable",
+        "separator"
+      ],
+      "per_operation_ratios": {
+        "adaptive-exact": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.9066892632838202,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 0.9455503141328031,
+              "qubit_ratio": 1.0
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 0.9324119034082966,
+              "qubit_ratio": 1.0116279069767442
+            },
+            "range": {
+              "gate_ratio": 0.9610208118335053,
+              "qubit_ratio": 1.014388489208633
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.876703325592604,
+              "qubit_ratio": 1.0175438596491229
+            },
+            "range": {
+              "gate_ratio": 0.9270477948420147,
+              "qubit_ratio": 1.0217391304347827
+            }
+          }
+        },
+        "certified-learned": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0432405417562096,
+              "qubit_ratio": 0.9942528735632183
+            },
+            "range": {
+              "gate_ratio": 1.0241951721515024,
+              "qubit_ratio": 0.9929078014184397
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.9458949982327512,
+              "qubit_ratio": 0.9942528735632183
+            },
+            "range": {
+              "gate_ratio": 0.9684280667611533,
+              "qubit_ratio": 0.9929078014184397
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 0.97272989925161,
+              "qubit_ratio": 1.005813953488372
+            },
+            "range": {
+              "gate_ratio": 0.9842728758169934,
+              "qubit_ratio": 1.0071942446043165
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.9146124523506989,
+              "qubit_ratio": 1.0116959064327486
+            },
+            "range": {
+              "gate_ratio": 0.9494778758308877,
+              "qubit_ratio": 1.0144927536231885
+            }
+          }
+        },
+        "diverse": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.102913688840022,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0575851808765298,
+              "qubit_ratio": 1.0
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 1.0283698519063906,
+              "qubit_ratio": 1.0116279069767442
+            },
+            "range": {
+              "gate_ratio": 1.0163613691090472,
+              "qubit_ratio": 1.014388489208633
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.9669280988476536,
+              "qubit_ratio": 1.0175438596491229
+            },
+            "range": {
+              "gate_ratio": 0.9804320097891801,
+              "qubit_ratio": 1.0217391304347827
+            }
+          }
+        },
+        "exact-post-parent": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.9066892632838202,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 0.9455503141328031,
+              "qubit_ratio": 1.0
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 0.9324119034082966,
+              "qubit_ratio": 1.0116279069767442
+            },
+            "range": {
+              "gate_ratio": 0.9610208118335053,
+              "qubit_ratio": 1.014388489208633
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.876703325592604,
+              "qubit_ratio": 1.0175438596491229
+            },
+            "range": {
+              "gate_ratio": 0.9270477948420147,
+              "qubit_ratio": 1.0217391304347827
+            }
+          }
+        },
+        "insertion": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.9066892632838202,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 0.9455503141328031,
+              "qubit_ratio": 1.0
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 0.9324119034082966,
+              "qubit_ratio": 1.0116279069767442
+            },
+            "range": {
+              "gate_ratio": 0.9610208118335053,
+              "qubit_ratio": 1.014388489208633
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.876703325592604,
+              "qubit_ratio": 1.0175438596491229
+            },
+            "range": {
+              "gate_ratio": 0.9270477948420147,
+              "qubit_ratio": 1.0217391304347827
+            }
+          }
+        },
+        "provable": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0724873806786945,
+              "qubit_ratio": 0.9885057471264368
+            },
+            "range": {
+              "gate_ratio": 1.0405601915031657,
+              "qubit_ratio": 0.9858156028368794
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.9724127930687596,
+              "qubit_ratio": 0.9885057471264368
+            },
+            "range": {
+              "gate_ratio": 0.983902015949908,
+              "qubit_ratio": 0.9858156028368794
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.9402532532971125,
+              "qubit_ratio": 1.0058479532163742
+            },
+            "range": {
+              "gate_ratio": 0.9646490309333942,
+              "qubit_ratio": 1.0072463768115942
+            }
+          }
+        },
+        "separator": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.1406367134789346,
+              "qubit_ratio": 0.9827586206896551
+            },
+            "range": {
+              "gate_ratio": 1.0786930356383813,
+              "qubit_ratio": 0.9787234042553191
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 1.034203061418693,
+              "qubit_ratio": 0.9827586206896551
+            },
+            "range": {
+              "gate_ratio": 1.0199585387007382,
+              "qubit_ratio": 0.9787234042553191
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 1.0635432491122772,
+              "qubit_ratio": 0.9941860465116279
+            },
+            "range": {
+              "gate_ratio": 1.0366464568283453,
+              "qubit_ratio": 0.9928057553956835
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          }
+        }
+      },
+      "records": 8,
+      "repetition": 0,
+      "selected": {
+        "adaptive-exact": {
+          "cold": true,
+          "evaluations": 4,
+          "gates": 457637,
+          "learned_nodes": 0,
+          "peak_qubits": 282,
+          "qubit_cap": 100000,
+          "rss_bytes": 111820800,
+          "selection_seconds": 5.626301791984588
+        },
+        "certified-learned": {
+          "cold": true,
+          "evaluations": 4,
+          "gates": 470615,
+          "learned_nodes": 0,
+          "peak_qubits": 280,
+          "qubit_cap": 100000,
+          "rss_bytes": 113836032,
+          "selection_seconds": 5.707029958022758
+        },
+        "diverse": {
+          "cold": true,
+          "evaluations": 4,
+          "gates": 488525,
+          "learned_nodes": 0,
+          "peak_qubits": 282,
+          "qubit_cap": 100000,
+          "rss_bytes": 112754688,
+          "selection_seconds": 4.9601144581101835
+        },
+        "exact-post-parent": {
+          "cold": true,
+          "evaluations": 3,
+          "gates": 457637,
+          "learned_nodes": 0,
+          "peak_qubits": 282,
+          "qubit_cap": 100000,
+          "rss_bytes": 111198208,
+          "selection_seconds": 5.2520775001030415
+        },
+        "insertion": {
+          "cold": true,
+          "evaluations": 3,
+          "gates": 457637,
+          "learned_nodes": 0,
+          "peak_qubits": 282,
+          "qubit_cap": 100000,
+          "rss_bytes": 113901568,
+          "selection_seconds": 5.168852875009179
+        },
+        "provable": {
+          "cold": true,
+          "evaluations": 4,
+          "gates": 479393,
+          "learned_nodes": 0,
+          "peak_qubits": 278,
+          "qubit_cap": 100000,
+          "rss_bytes": 113524736,
+          "selection_seconds": 5.735007208073512
+        },
+        "separator": {
+          "cold": true,
+          "evaluations": 1,
+          "gates": 499847,
+          "learned_nodes": 0,
+          "peak_qubits": 276,
+          "qubit_cap": 100000,
+          "rss_bytes": 104808448,
+          "selection_seconds": 4.24372912500985
+        }
+      }
+    },
+    {
+      "cap_mode": "strict",
+      "complete": true,
+      "dataset": "books",
+      "equal_actual_primary_evaluation_counts": false,
+      "evidence_scope": "real_nested_pilot",
+      "fanout": 16,
+      "insertion_control": {
+        "gate_ratio_same_exact_topology": 1.0,
+        "learned_nodes": 0,
+        "parent_evaluations": 16,
+        "post_parent_evaluations": 8,
+        "qubit_ratio_same_exact_topology": 1.0,
+        "topology_preserved": true,
+        "total_constructed_path_seconds": 41.13062341604382
+      },
+      "missing": [],
+      "pareto_selected_arms": [
+        "adaptive-exact",
+        "exact-post-parent",
+        "insertion"
+      ],
+      "per_operation_ratios": {
+        "adaptive-exact": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          }
+        },
+        "certified-learned": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.1428237446971246,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.1416628398056883,
+              "qubit_ratio": 1.0
+            }
+          }
+        },
+        "exact-post-parent": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          }
+        },
+        "gate-only": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.1428237446971246,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.1416628398056883,
+              "qubit_ratio": 1.0
+            }
+          }
+        },
+        "insertion": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          }
+        }
+      },
+      "records": 1000,
+      "repetition": 0,
+      "selected": {
+        "adaptive-exact": {
+          "cold": true,
+          "evaluations": 16,
+          "gates": 8218760,
+          "learned_nodes": 0,
+          "peak_qubits": 352,
+          "qubit_cap": 352,
+          "rss_bytes": 194920448,
+          "selection_seconds": 21.990241083083674
+        },
+        "certified-learned": {
+          "cold": true,
+          "evaluations": 16,
+          "gates": 9386216,
+          "learned_nodes": 0,
+          "peak_qubits": 352,
+          "qubit_cap": 352,
+          "rss_bytes": 254640128,
+          "selection_seconds": 32.371338916011155
+        },
+        "exact-post-parent": {
+          "cold": true,
+          "evaluations": 8,
+          "gates": 8218760,
+          "learned_nodes": 0,
+          "peak_qubits": 352,
+          "qubit_cap": 352,
+          "rss_bytes": 161726464,
+          "selection_seconds": 12.718080291058868
+        },
+        "gate-only": {
+          "cold": true,
+          "evaluations": 16,
+          "gates": 9386216,
+          "learned_nodes": 0,
+          "peak_qubits": 352,
+          "qubit_cap": 352,
+          "rss_bytes": 252510208,
+          "selection_seconds": 31.138759416993707
+        },
+        "insertion": {
+          "cold": true,
+          "evaluations": 8,
+          "gates": 8218760,
+          "learned_nodes": 0,
+          "peak_qubits": 352,
+          "qubit_cap": 352,
+          "rss_bytes": 230686720,
+          "selection_seconds": 19.140382332960144
+        }
+      }
+    },
+    {
+      "cap_mode": "wide",
+      "complete": true,
+      "dataset": "books",
+      "equal_actual_primary_evaluation_counts": true,
+      "evidence_scope": "real_nested_pilot",
+      "fanout": 16,
+      "insertion_control": {
+        "gate_ratio_same_exact_topology": 1.0,
+        "learned_nodes": 0,
+        "parent_evaluations": 16,
+        "post_parent_evaluations": 8,
+        "qubit_ratio_same_exact_topology": 1.0,
+        "topology_preserved": true,
+        "total_constructed_path_seconds": 42.95807891711593
+      },
+      "missing": [],
+      "pareto_selected_arms": [
+        "adaptive-exact",
+        "diverse",
+        "exact-post-parent",
+        "insertion",
+        "one-step",
+        "provable",
+        "regression",
+        "separator"
+      ],
+      "per_operation_ratios": {
+        "adaptive-exact": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.767109108875724,
+              "qubit_ratio": 1.008888888888889
+            },
+            "range": {
+              "gate_ratio": 0.7687672094233067,
+              "qubit_ratio": 1.0113636363636365
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 0.8677588374687533,
+              "qubit_ratio": 1.0044247787610618
+            },
+            "range": {
+              "gate_ratio": 0.8688228859592113,
+              "qubit_ratio": 1.0056497175141244
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.767109108875724,
+              "qubit_ratio": 1.008888888888889
+            },
+            "range": {
+              "gate_ratio": 0.7687672094233067,
+              "qubit_ratio": 1.0113636363636365
+            }
+          }
+        },
+        "certified-learned": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.135653178658372,
+              "qubit_ratio": 1.5947136563876652
+            },
+            "range": {
+              "gate_ratio": 1.13439687829934,
+              "qubit_ratio": 1.3764044943820224
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.8711698978725071,
+              "qubit_ratio": 1.6088888888888888
+            },
+            "range": {
+              "gate_ratio": 0.8720871225086941,
+              "qubit_ratio": 1.3920454545454546
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 0.9854730820802832,
+              "qubit_ratio": 1.6017699115044248
+            },
+            "range": {
+              "gate_ratio": 0.985589969627153,
+              "qubit_ratio": 1.384180790960452
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.8711698978725071,
+              "qubit_ratio": 1.6088888888888888
+            },
+            "range": {
+              "gate_ratio": 0.8720871225086941,
+              "qubit_ratio": 1.3920454545454546
+            }
+          }
+        },
+        "diverse": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.303595523022274,
+              "qubit_ratio": 0.9911894273127754
+            },
+            "range": {
+              "gate_ratio": 1.3007838884675549,
+              "qubit_ratio": 0.9887640449438202
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 1.1312065355872798,
+              "qubit_ratio": 0.995575221238938
+            },
+            "range": {
+              "gate_ratio": 1.130150811987626,
+              "qubit_ratio": 0.9943502824858758
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          }
+        },
+        "exact-post-parent": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.767109108875724,
+              "qubit_ratio": 1.008888888888889
+            },
+            "range": {
+              "gate_ratio": 0.7687672094233067,
+              "qubit_ratio": 1.0113636363636365
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 0.8677588374687533,
+              "qubit_ratio": 1.0044247787610618
+            },
+            "range": {
+              "gate_ratio": 0.8688228859592113,
+              "qubit_ratio": 1.0056497175141244
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.767109108875724,
+              "qubit_ratio": 1.008888888888889
+            },
+            "range": {
+              "gate_ratio": 0.7687672094233067,
+              "qubit_ratio": 1.0113636363636365
+            }
+          }
+        },
+        "insertion": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.767109108875724,
+              "qubit_ratio": 1.008888888888889
+            },
+            "range": {
+              "gate_ratio": 0.7687672094233067,
+              "qubit_ratio": 1.0113636363636365
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 0.8677588374687533,
+              "qubit_ratio": 1.0044247787610618
+            },
+            "range": {
+              "gate_ratio": 0.8688228859592113,
+              "qubit_ratio": 1.0056497175141244
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.767109108875724,
+              "qubit_ratio": 1.008888888888889
+            },
+            "range": {
+              "gate_ratio": 0.7687672094233067,
+              "qubit_ratio": 1.0113636363636365
+            }
+          }
+        },
+        "one-step": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.1523939104060217,
+              "qubit_ratio": 0.9955947136563876
+            },
+            "range": {
+              "gate_ratio": 1.1509825721222393,
+              "qubit_ratio": 0.9943820224719101
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.8840118656853744,
+              "qubit_ratio": 1.0044444444444445
+            },
+            "range": {
+              "gate_ratio": 0.8848376600652736,
+              "qubit_ratio": 1.0056818181818181
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.8840118656853744,
+              "qubit_ratio": 1.0044444444444445
+            },
+            "range": {
+              "gate_ratio": 0.8848376600652736,
+              "qubit_ratio": 1.0056818181818181
+            }
+          }
+        },
+        "provable": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.1523939104060217,
+              "qubit_ratio": 0.9955947136563876
+            },
+            "range": {
+              "gate_ratio": 1.1509825721222393,
+              "qubit_ratio": 0.9943820224719101
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.8840118656853744,
+              "qubit_ratio": 1.0044444444444445
+            },
+            "range": {
+              "gate_ratio": 0.8848376600652736,
+              "qubit_ratio": 1.0056818181818181
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.8840118656853744,
+              "qubit_ratio": 1.0044444444444445
+            },
+            "range": {
+              "gate_ratio": 0.8848376600652736,
+              "qubit_ratio": 1.0056818181818181
+            }
+          }
+        },
+        "regression": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.1523939104060217,
+              "qubit_ratio": 0.9955947136563876
+            },
+            "range": {
+              "gate_ratio": 1.1509825721222393,
+              "qubit_ratio": 0.9943820224719101
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.8840118656853744,
+              "qubit_ratio": 1.0044444444444445
+            },
+            "range": {
+              "gate_ratio": 0.8848376600652736,
+              "qubit_ratio": 1.0056818181818181
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.8840118656853744,
+              "qubit_ratio": 1.0044444444444445
+            },
+            "range": {
+              "gate_ratio": 0.8848376600652736,
+              "qubit_ratio": 1.0056818181818181
+            }
+          }
+        },
+        "separator": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.303595523022274,
+              "qubit_ratio": 0.9911894273127754
+            },
+            "range": {
+              "gate_ratio": 1.3007838884675549,
+              "qubit_ratio": 0.9887640449438202
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 1.1312065355872798,
+              "qubit_ratio": 0.995575221238938
+            },
+            "range": {
+              "gate_ratio": 1.130150811987626,
+              "qubit_ratio": 0.9943502824858758
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          }
+        }
+      },
+      "records": 1000,
+      "repetition": 0,
+      "selected": {
+        "adaptive-exact": {
+          "cold": true,
+          "evaluations": 16,
+          "gates": 7210652,
+          "learned_nodes": 0,
+          "peak_qubits": 356,
+          "qubit_cap": 100000,
+          "rss_bytes": 216891392,
+          "selection_seconds": 22.932578125037253
+        },
+        "certified-learned": {
+          "cold": true,
+          "evaluations": 16,
+          "gates": 8182742,
+          "learned_nodes": 488,
+          "peak_qubits": 490,
+          "qubit_cap": 100000,
+          "rss_bytes": 250724352,
+          "selection_seconds": 31.44705675006844
+        },
+        "diverse": {
+          "cold": true,
+          "evaluations": 16,
+          "gates": 9386216,
+          "learned_nodes": 0,
+          "peak_qubits": 352,
+          "qubit_cap": 100000,
+          "rss_bytes": 180011008,
+          "selection_seconds": 23.48689829208888
+        },
+        "exact-post-parent": {
+          "cold": true,
+          "evaluations": 8,
+          "gates": 7210652,
+          "learned_nodes": 0,
+          "peak_qubits": 356,
+          "qubit_cap": 100000,
+          "rss_bytes": 189726720,
+          "selection_seconds": 13.737719750031829
+        },
+        "insertion": {
+          "cold": true,
+          "evaluations": 8,
+          "gates": 7210652,
+          "learned_nodes": 0,
+          "peak_qubits": 356,
+          "qubit_cap": 100000,
+          "rss_bytes": 268517376,
+          "selection_seconds": 20.025500792078674
+        },
+        "one-step": {
+          "cold": true,
+          "evaluations": 16,
+          "gates": 8302706,
+          "learned_nodes": 0,
+          "peak_qubits": 354,
+          "qubit_cap": 100000,
+          "rss_bytes": 264585216,
+          "selection_seconds": 33.07747458294034
+        },
+        "provable": {
+          "cold": true,
+          "evaluations": 16,
+          "gates": 8302706,
+          "learned_nodes": 0,
+          "peak_qubits": 354,
+          "qubit_cap": 100000,
+          "rss_bytes": 323895296,
+          "selection_seconds": 35.7306612089742
+        },
+        "regression": {
+          "cold": true,
+          "evaluations": 16,
+          "gates": 8302706,
+          "learned_nodes": 0,
+          "peak_qubits": 354,
+          "qubit_cap": 100000,
+          "rss_bytes": 218546176,
+          "selection_seconds": 25.395914250053465
+        },
+        "separator": {
+          "cold": true,
+          "evaluations": 1,
+          "gates": 9386216,
+          "learned_nodes": 0,
+          "peak_qubits": 352,
+          "qubit_cap": 100000,
+          "rss_bytes": 144523264,
+          "selection_seconds": 4.727637500036508
+        }
+      }
+    },
+    {
+      "cap_mode": "wide",
+      "complete": true,
+      "dataset": "books",
+      "equal_actual_primary_evaluation_counts": false,
+      "evidence_scope": "cold_timing_replica",
+      "fanout": 16,
+      "insertion_control": null,
+      "missing": [],
+      "pareto_selected_arms": [
+        "adaptive-exact"
+      ],
+      "per_operation_ratios": {
+        "adaptive-exact": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          }
+        },
+        "certified-learned": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.135653178658372,
+              "qubit_ratio": 1.5947136563876652
+            },
+            "range": {
+              "gate_ratio": 1.13439687829934,
+              "qubit_ratio": 1.3764044943820224
+            }
+          }
+        }
+      },
+      "records": 1000,
+      "repetition": 1,
+      "selected": {
+        "adaptive-exact": {
+          "cold": true,
+          "evaluations": 16,
+          "gates": 7210652,
+          "learned_nodes": 0,
+          "peak_qubits": 356,
+          "qubit_cap": 100000,
+          "rss_bytes": 214794240,
+          "selection_seconds": 22.964570624986663
+        },
+        "certified-learned": {
+          "cold": true,
+          "evaluations": 16,
+          "gates": 8182742,
+          "learned_nodes": 488,
+          "peak_qubits": 490,
+          "qubit_cap": 100000,
+          "rss_bytes": 250544128,
+          "selection_seconds": 31.58699620817788
+        }
+      }
+    },
+    {
+      "cap_mode": "wide",
+      "complete": true,
+      "dataset": "books",
+      "equal_actual_primary_evaluation_counts": true,
+      "evidence_scope": "real_nested_pilot",
+      "fanout": 128,
+      "insertion_control": {
+        "gate_ratio_same_exact_topology": 1.0,
+        "learned_nodes": 0,
+        "parent_evaluations": 16,
+        "post_parent_evaluations": 8,
+        "qubit_ratio_same_exact_topology": 1.0,
+        "topology_preserved": true,
+        "total_constructed_path_seconds": 71.93758241669275
+      },
+      "missing": [],
+      "pareto_selected_arms": [
+        "adaptive-exact",
+        "certified-learned",
+        "exact-post-parent",
+        "insertion",
+        "provable"
+      ],
+      "per_operation_ratios": {
+        "adaptive-exact": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.660302663243011,
+              "qubit_ratio": 0.6186868686868687
+            },
+            "range": {
+              "gate_ratio": 0.6531573427810903,
+              "qubit_ratio": 0.7156308851224106
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 0.7147960320659679,
+              "qubit_ratio": 1.012396694214876
+            },
+            "range": {
+              "gate_ratio": 0.7082905606468014,
+              "qubit_ratio": 1.0160427807486632
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.5081648608363383,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 0.5002414713919315,
+              "qubit_ratio": 1.0
+            }
+          }
+        },
+        "certified-learned": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 0.8231430925424202,
+              "qubit_ratio": 1.6693877551020408
+            },
+            "range": {
+              "gate_ratio": 0.8174475672813311,
+              "qubit_ratio": 1.4263157894736842
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.5435235762358483,
+              "qubit_ratio": 1.0328282828282829
+            },
+            "range": {
+              "gate_ratio": 0.5339218809083407,
+              "qubit_ratio": 1.0207156308851224
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 0.5883794163718318,
+              "qubit_ratio": 1.6900826446280992
+            },
+            "range": {
+              "gate_ratio": 0.5789903957290579,
+              "qubit_ratio": 1.4491978609625669
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.4182923950702121,
+              "qubit_ratio": 1.6693877551020408
+            },
+            "range": {
+              "gate_ratio": 0.40892117384256793,
+              "qubit_ratio": 1.4263157894736842
+            }
+          }
+        },
+        "diverse": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.5144570144372873,
+              "qubit_ratio": 1.616326530612245
+            },
+            "range": {
+              "gate_ratio": 1.531024662054754,
+              "qubit_ratio": 1.3973684210526316
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 1.082527864654245,
+              "qubit_ratio": 1.6363636363636365
+            },
+            "range": {
+              "gate_ratio": 1.0844103162508414,
+              "qubit_ratio": 1.4197860962566844
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.7695938379841404,
+              "qubit_ratio": 1.616326530612245
+            },
+            "range": {
+              "gate_ratio": 0.7658820296836049,
+              "qubit_ratio": 1.3973684210526316
+            }
+          }
+        },
+        "exact-post-parent": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.660302663243011,
+              "qubit_ratio": 0.6186868686868687
+            },
+            "range": {
+              "gate_ratio": 0.6531573427810903,
+              "qubit_ratio": 0.7156308851224106
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 0.7147960320659679,
+              "qubit_ratio": 1.012396694214876
+            },
+            "range": {
+              "gate_ratio": 0.7082905606468014,
+              "qubit_ratio": 1.0160427807486632
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.5081648608363383,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 0.5002414713919315,
+              "qubit_ratio": 1.0
+            }
+          }
+        },
+        "insertion": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.660302663243011,
+              "qubit_ratio": 0.6186868686868687
+            },
+            "range": {
+              "gate_ratio": 0.6531573427810903,
+              "qubit_ratio": 0.7156308851224106
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 0.7147960320659679,
+              "qubit_ratio": 1.012396694214876
+            },
+            "range": {
+              "gate_ratio": 0.7082905606468014,
+              "qubit_ratio": 1.0160427807486632
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.5081648608363383,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 0.5002414713919315,
+              "qubit_ratio": 1.0
+            }
+          }
+        },
+        "provable": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.3990004912446283,
+              "qubit_ratio": 0.9877551020408163
+            },
+            "range": {
+              "gate_ratio": 1.411849960398757,
+              "qubit_ratio": 0.9842105263157894
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.9237637502471088,
+              "qubit_ratio": 0.6111111111111112
+            },
+            "range": {
+              "gate_ratio": 0.9221601685396398,
+              "qubit_ratio": 0.704331450094162
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.7109228899432953,
+              "qubit_ratio": 0.9877551020408163
+            },
+            "range": {
+              "gate_ratio": 0.7062659015745144,
+              "qubit_ratio": 0.9842105263157894
+            }
+          }
+        },
+        "separator": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.9678653072433994,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.9990345806745706,
+              "qubit_ratio": 1.0
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 1.2993867032763426,
+              "qubit_ratio": 0.6186868686868687
+            },
+            "range": {
+              "gate_ratio": 1.3056841148409137,
+              "qubit_ratio": 0.7156308851224106
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 1.4066223132578584,
+              "qubit_ratio": 1.012396694214876
+            },
+            "range": {
+              "gate_ratio": 1.4158973238983352,
+              "qubit_ratio": 1.0160427807486632
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          }
+        }
+      },
+      "records": 4000,
+      "repetition": 0,
+      "selected": {
+        "adaptive-exact": {
+          "cold": true,
+          "evaluations": 16,
+          "gates": 26580723,
+          "learned_nodes": 0,
+          "peak_qubits": 380,
+          "qubit_cap": 100000,
+          "rss_bytes": 361906176,
+          "selection_seconds": 33.681523457868025
+        },
+        "certified-learned": {
+          "cold": true,
+          "evaluations": 16,
+          "gates": 21779883,
+          "learned_nodes": 1024,
+          "peak_qubits": 542,
+          "qubit_cap": 100000,
+          "rss_bytes": 321978368,
+          "selection_seconds": 44.402209291933104
+        },
+        "diverse": {
+          "cold": true,
+          "evaluations": 16,
+          "gates": 40545831,
+          "learned_nodes": 127,
+          "peak_qubits": 531,
+          "qubit_cap": 100000,
+          "rss_bytes": 227557376,
+          "selection_seconds": 30.6327372090891
+        },
+        "exact-post-parent": {
+          "cold": true,
+          "evaluations": 8,
+          "gates": 26580723,
+          "learned_nodes": 0,
+          "peak_qubits": 380,
+          "qubit_cap": 100000,
+          "rss_bytes": 311197696,
+          "selection_seconds": 22.338933459017426
+        },
+        "insertion": {
+          "cold": true,
+          "evaluations": 8,
+          "gates": 26580723,
+          "learned_nodes": 0,
+          "peak_qubits": 380,
+          "qubit_cap": 100000,
+          "rss_bytes": 545341440,
+          "selection_seconds": 38.256058958824724
+        },
+        "provable": {
+          "cold": true,
+          "evaluations": 16,
+          "gates": 37411725,
+          "learned_nodes": 0,
+          "peak_qubits": 374,
+          "qubit_cap": 100000,
+          "rss_bytes": 733986816,
+          "selection_seconds": 52.34913349989802
+        },
+        "separator": {
+          "cold": true,
+          "evaluations": 1,
+          "gates": 52853751,
+          "learned_nodes": 0,
+          "peak_qubits": 380,
+          "qubit_cap": 100000,
+          "rss_bytes": 165511168,
+          "selection_seconds": 5.083305916050449
+        }
+      }
+    },
+    {
+      "cap_mode": "wide",
+      "complete": true,
+      "dataset": "facebook",
+      "equal_actual_primary_evaluation_counts": true,
+      "evidence_scope": "packaged_real_preflight",
+      "fanout": 16,
+      "insertion_control": {
+        "gate_ratio_same_exact_topology": 1.0,
+        "learned_nodes": 0,
+        "parent_evaluations": 4,
+        "post_parent_evaluations": 3,
+        "qubit_ratio_same_exact_topology": 1.0,
+        "topology_preserved": true,
+        "total_constructed_path_seconds": 12.579469416057691
+      },
+      "missing": [],
+      "pareto_selected_arms": [
+        "adaptive-exact",
+        "certified-learned",
+        "exact-post-parent",
+        "insertion",
+        "provable",
+        "separator"
+      ],
+      "per_operation_ratios": {
+        "adaptive-exact": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.9430661221003177,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 0.9659659212403418,
+              "qubit_ratio": 1.0
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 0.9594370726037293,
+              "qubit_ratio": 1.007462686567164
+            },
+            "range": {
+              "gate_ratio": 0.9759203190847916,
+              "qubit_ratio": 1.0085106382978724
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.9239754151955015,
+              "qubit_ratio": 1.0112359550561798
+            },
+            "range": {
+              "gate_ratio": 0.9541807612160036,
+              "qubit_ratio": 1.0128205128205128
+            }
+          }
+        },
+        "certified-learned": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0253055632610775,
+              "qubit_ratio": 0.9962962962962963
+            },
+            "range": {
+              "gate_ratio": 1.0147686086120482,
+              "qubit_ratio": 0.9957805907172996
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.9669309415125064,
+              "qubit_ratio": 0.9962962962962963
+            },
+            "range": {
+              "gate_ratio": 0.9802318938637169,
+              "qubit_ratio": 0.9957805907172996
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 0.983716168139526,
+              "qubit_ratio": 1.0037313432835822
+            },
+            "range": {
+              "gate_ratio": 0.9903333043139,
+              "qubit_ratio": 1.004255319148936
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.9473571335164117,
+              "qubit_ratio": 1.0074906367041199
+            },
+            "range": {
+              "gate_ratio": 0.968272683423549,
+              "qubit_ratio": 1.0085470085470085
+            }
+          }
+        },
+        "diverse": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0603710350371658,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0352332085545597,
+              "qubit_ratio": 1.0
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 1.017359281729845,
+              "qubit_ratio": 1.007462686567164
+            },
+            "range": {
+              "gate_ratio": 1.0103051232197384,
+              "qubit_ratio": 1.0085106382978724
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.9797567673597489,
+              "qubit_ratio": 1.0112359550561798
+            },
+            "range": {
+              "gate_ratio": 0.9877996109746755,
+              "qubit_ratio": 1.0128205128205128
+            }
+          }
+        },
+        "exact-post-parent": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.9430661221003177,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 0.9659659212403418,
+              "qubit_ratio": 1.0
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 0.9594370726037293,
+              "qubit_ratio": 1.007462686567164
+            },
+            "range": {
+              "gate_ratio": 0.9759203190847916,
+              "qubit_ratio": 1.0085106382978724
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.9239754151955015,
+              "qubit_ratio": 1.0112359550561798
+            },
+            "range": {
+              "gate_ratio": 0.9541807612160036,
+              "qubit_ratio": 1.0128205128205128
+            }
+          }
+        },
+        "insertion": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.9430661221003177,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 0.9659659212403418,
+              "qubit_ratio": 1.0
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 0.9594370726037293,
+              "qubit_ratio": 1.007462686567164
+            },
+            "range": {
+              "gate_ratio": 0.9759203190847916,
+              "qubit_ratio": 1.0085106382978724
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.9239754151955015,
+              "qubit_ratio": 1.0112359550561798
+            },
+            "range": {
+              "gate_ratio": 0.9541807612160036,
+              "qubit_ratio": 1.0128205128205128
+            }
+          }
+        },
+        "provable": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.042277840365487,
+              "qubit_ratio": 0.9925925925925926
+            },
+            "range": {
+              "gate_ratio": 1.0246738185939095,
+              "qubit_ratio": 0.9915611814345991
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.9829369210645739,
+              "qubit_ratio": 0.9925925925925926
+            },
+            "range": {
+              "gate_ratio": 0.9897999891489246,
+              "qubit_ratio": 0.9915611814345991
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.9630391003007716,
+              "qubit_ratio": 1.00374531835206
+            },
+            "range": {
+              "gate_ratio": 0.9777240442240458,
+              "qubit_ratio": 1.0042735042735043
+            }
+          }
+        },
+        "separator": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0822798783974275,
+              "qubit_ratio": 0.9888888888888889
+            },
+            "range": {
+              "gate_ratio": 1.0480194535945206,
+              "qubit_ratio": 0.9873417721518988
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 1.0206614879474654,
+              "qubit_ratio": 0.9888888888888889
+            },
+            "range": {
+              "gate_ratio": 1.0123510769692308,
+              "qubit_ratio": 0.9873417721518988
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 1.038379438267548,
+              "qubit_ratio": 0.996268656716418
+            },
+            "range": {
+              "gate_ratio": 1.0227834795590336,
+              "qubit_ratio": 0.9957446808510638
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          }
+        }
+      },
+      "records": 8,
+      "repetition": 0,
+      "selected": {
+        "adaptive-exact": {
+          "cold": true,
+          "evaluations": 4,
+          "gates": 781979,
+          "learned_nodes": 0,
+          "peak_qubits": 474,
+          "qubit_cap": 100000,
+          "rss_bytes": 123158528,
+          "selection_seconds": 6.4871380410622805
+        },
+        "certified-learned": {
+          "cold": true,
+          "evaluations": 4,
+          "gates": 795389,
+          "learned_nodes": 0,
+          "peak_qubits": 472,
+          "qubit_cap": 100000,
+          "rss_bytes": 190005248,
+          "selection_seconds": 8.53028391697444
+        },
+        "diverse": {
+          "cold": true,
+          "evaluations": 4,
+          "gates": 813971,
+          "learned_nodes": 0,
+          "peak_qubits": 474,
+          "qubit_cap": 100000,
+          "rss_bytes": 128843776,
+          "selection_seconds": 5.634829791029915
+        },
+        "exact-post-parent": {
+          "cold": true,
+          "evaluations": 3,
+          "gates": 781979,
+          "learned_nodes": 0,
+          "peak_qubits": 474,
+          "qubit_cap": 100000,
+          "rss_bytes": 123027456,
+          "selection_seconds": 5.8890982498414814
+        },
+        "insertion": {
+          "cold": true,
+          "evaluations": 3,
+          "gates": 781979,
+          "learned_nodes": 0,
+          "peak_qubits": 474,
+          "qubit_cap": 100000,
+          "rss_bytes": 132038656,
+          "selection_seconds": 6.09233137499541
+        },
+        "provable": {
+          "cold": true,
+          "evaluations": 4,
+          "gates": 804383,
+          "learned_nodes": 0,
+          "peak_qubits": 470,
+          "qubit_cap": 100000,
+          "rss_bytes": 129531904,
+          "selection_seconds": 6.847044792026281
+        },
+        "separator": {
+          "cold": true,
+          "evaluations": 1,
+          "gates": 825581,
+          "learned_nodes": 0,
+          "peak_qubits": 468,
+          "qubit_cap": 100000,
+          "rss_bytes": 121159680,
+          "selection_seconds": 4.419068791903555
+        }
+      }
+    },
+    {
+      "cap_mode": "strict",
+      "complete": true,
+      "dataset": "facebook",
+      "equal_actual_primary_evaluation_counts": false,
+      "evidence_scope": "real_nested_pilot",
+      "fanout": 16,
+      "insertion_control": {
+        "gate_ratio_same_exact_topology": 1.0,
+        "learned_nodes": 0,
+        "parent_evaluations": 16,
+        "post_parent_evaluations": 8,
+        "qubit_ratio_same_exact_topology": 1.0,
+        "topology_preserved": true,
+        "total_constructed_path_seconds": 56.896548124961555
+      },
+      "missing": [],
+      "pareto_selected_arms": [
+        "adaptive-exact",
+        "exact-post-parent",
+        "insertion"
+      ],
+      "per_operation_ratios": {
+        "adaptive-exact": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          }
+        },
+        "certified-learned": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.1351469066479793,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.1323289026819645,
+              "qubit_ratio": 1.0
+            }
+          }
+        },
+        "exact-post-parent": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          }
+        },
+        "gate-only": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.1351469066479793,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.1323289026819645,
+              "qubit_ratio": 1.0
+            }
+          }
+        },
+        "insertion": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          }
+        }
+      },
+      "records": 1000,
+      "repetition": 0,
+      "selected": {
+        "adaptive-exact": {
+          "cold": true,
+          "evaluations": 16,
+          "gates": 9200159,
+          "learned_nodes": 0,
+          "peak_qubits": 544,
+          "qubit_cap": 544,
+          "rss_bytes": 218464256,
+          "selection_seconds": 30.254675917094573
+        },
+        "certified-learned": {
+          "cold": true,
+          "evaluations": 16,
+          "gates": 10426127,
+          "learned_nodes": 0,
+          "peak_qubits": 544,
+          "qubit_cap": 544,
+          "rss_bytes": 335462400,
+          "selection_seconds": 47.144052958115935
+        },
+        "exact-post-parent": {
+          "cold": true,
+          "evaluations": 8,
+          "gates": 9200159,
+          "learned_nodes": 0,
+          "peak_qubits": 544,
+          "qubit_cap": 544,
+          "rss_bytes": 184860672,
+          "selection_seconds": 16.709613332990557
+        },
+        "gate-only": {
+          "cold": true,
+          "evaluations": 16,
+          "gates": 10426127,
+          "learned_nodes": 0,
+          "peak_qubits": 544,
+          "qubit_cap": 544,
+          "rss_bytes": 335888384,
+          "selection_seconds": 44.20055087516084
+        },
+        "insertion": {
+          "cold": true,
+          "evaluations": 8,
+          "gates": 9200159,
+          "learned_nodes": 0,
+          "peak_qubits": 544,
+          "qubit_cap": 544,
+          "rss_bytes": 299597824,
+          "selection_seconds": 26.64187220786698
+        }
+      }
+    },
+    {
+      "cap_mode": "wide",
+      "complete": true,
+      "dataset": "facebook",
+      "equal_actual_primary_evaluation_counts": true,
+      "evidence_scope": "real_nested_pilot",
+      "fanout": 16,
+      "insertion_control": {
+        "gate_ratio_same_exact_topology": 1.0,
+        "learned_nodes": 0,
+        "parent_evaluations": 16,
+        "post_parent_evaluations": 8,
+        "qubit_ratio_same_exact_topology": 1.0,
+        "topology_preserved": true,
+        "total_constructed_path_seconds": 60.001303459052
+      },
+      "missing": [],
+      "pareto_selected_arms": [
+        "adaptive-exact",
+        "certified-learned",
+        "diverse",
+        "exact-post-parent",
+        "insertion",
+        "one-step",
+        "provable",
+        "regression",
+        "separator"
+      ],
+      "per_operation_ratios": {
+        "adaptive-exact": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.7739606758676827,
+              "qubit_ratio": 1.0062305295950156
+            },
+            "range": {
+              "gate_ratio": 0.7781231054323332,
+              "qubit_ratio": 1.0073529411764706
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 0.870921273877499,
+              "qubit_ratio": 1.0031055900621118
+            },
+            "range": {
+              "gate_ratio": 0.8735898329920487,
+              "qubit_ratio": 1.0036630036630036
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.7739606758676827,
+              "qubit_ratio": 1.0062305295950156
+            },
+            "range": {
+              "gate_ratio": 0.7781231054323332,
+              "qubit_ratio": 1.0073529411764706
+            }
+          }
+        },
+        "certified-learned": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.1482094076630132,
+              "qubit_ratio": 0.9969040247678018
+            },
+            "range": {
+              "gate_ratio": 1.1447019667971592,
+              "qubit_ratio": 0.9963503649635036
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.8886689291924974,
+              "qubit_ratio": 1.0031152647975077
+            },
+            "range": {
+              "gate_ratio": 0.8907190491987051,
+              "qubit_ratio": 1.0036764705882353
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.8886689291924974,
+              "qubit_ratio": 1.0031152647975077
+            },
+            "range": {
+              "gate_ratio": 0.8907190491987051,
+              "qubit_ratio": 1.0036764705882353
+            }
+          }
+        },
+        "diverse": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.292055308725997,
+              "qubit_ratio": 0.9938080495356038
+            },
+            "range": {
+              "gate_ratio": 1.2851436912985508,
+              "qubit_ratio": 0.9927007299270073
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 1.1252784553958304,
+              "qubit_ratio": 0.9968944099378882
+            },
+            "range": {
+              "gate_ratio": 1.122688462652286,
+              "qubit_ratio": 0.9963369963369964
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          }
+        },
+        "exact-post-parent": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.7739606758676827,
+              "qubit_ratio": 1.0062305295950156
+            },
+            "range": {
+              "gate_ratio": 0.7781231054323332,
+              "qubit_ratio": 1.0073529411764706
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 0.870921273877499,
+              "qubit_ratio": 1.0031055900621118
+            },
+            "range": {
+              "gate_ratio": 0.8735898329920487,
+              "qubit_ratio": 1.0036630036630036
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.7739606758676827,
+              "qubit_ratio": 1.0062305295950156
+            },
+            "range": {
+              "gate_ratio": 0.7781231054323332,
+              "qubit_ratio": 1.0073529411764706
+            }
+          }
+        },
+        "insertion": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.7739606758676827,
+              "qubit_ratio": 1.0062305295950156
+            },
+            "range": {
+              "gate_ratio": 0.7781231054323332,
+              "qubit_ratio": 1.0073529411764706
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 0.870921273877499,
+              "qubit_ratio": 1.0031055900621118
+            },
+            "range": {
+              "gate_ratio": 0.8735898329920487,
+              "qubit_ratio": 1.0036630036630036
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.7739606758676827,
+              "qubit_ratio": 1.0062305295950156
+            },
+            "range": {
+              "gate_ratio": 0.7781231054323332,
+              "qubit_ratio": 1.0073529411764706
+            }
+          }
+        },
+        "one-step": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.1482094076630132,
+              "qubit_ratio": 0.9969040247678018
+            },
+            "range": {
+              "gate_ratio": 1.1447019667971592,
+              "qubit_ratio": 0.9963503649635036
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.8886689291924974,
+              "qubit_ratio": 1.0031152647975077
+            },
+            "range": {
+              "gate_ratio": 0.8907190491987051,
+              "qubit_ratio": 1.0036764705882353
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.8886689291924974,
+              "qubit_ratio": 1.0031152647975077
+            },
+            "range": {
+              "gate_ratio": 0.8907190491987051,
+              "qubit_ratio": 1.0036764705882353
+            }
+          }
+        },
+        "provable": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.1482094076630132,
+              "qubit_ratio": 0.9969040247678018
+            },
+            "range": {
+              "gate_ratio": 1.1447019667971592,
+              "qubit_ratio": 0.9963503649635036
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.8886689291924974,
+              "qubit_ratio": 1.0031152647975077
+            },
+            "range": {
+              "gate_ratio": 0.8907190491987051,
+              "qubit_ratio": 1.0036764705882353
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.8886689291924974,
+              "qubit_ratio": 1.0031152647975077
+            },
+            "range": {
+              "gate_ratio": 0.8907190491987051,
+              "qubit_ratio": 1.0036764705882353
+            }
+          }
+        },
+        "regression": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.1482094076630132,
+              "qubit_ratio": 0.9969040247678018
+            },
+            "range": {
+              "gate_ratio": 1.1447019667971592,
+              "qubit_ratio": 0.9963503649635036
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.8886689291924974,
+              "qubit_ratio": 1.0031152647975077
+            },
+            "range": {
+              "gate_ratio": 0.8907190491987051,
+              "qubit_ratio": 1.0036764705882353
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.8886689291924974,
+              "qubit_ratio": 1.0031152647975077
+            },
+            "range": {
+              "gate_ratio": 0.8907190491987051,
+              "qubit_ratio": 1.0036764705882353
+            }
+          }
+        },
+        "separator": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.292055308725997,
+              "qubit_ratio": 0.9938080495356038
+            },
+            "range": {
+              "gate_ratio": 1.2851436912985508,
+              "qubit_ratio": 0.9927007299270073
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 1.1252784553958304,
+              "qubit_ratio": 0.9968944099378882
+            },
+            "range": {
+              "gate_ratio": 1.122688462652286,
+              "qubit_ratio": 0.9963369963369964
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          }
+        }
+      },
+      "records": 1000,
+      "repetition": 0,
+      "selected": {
+        "adaptive-exact": {
+          "cold": true,
+          "evaluations": 16,
+          "gates": 8098523,
+          "learned_nodes": 0,
+          "peak_qubits": 548,
+          "qubit_cap": 100000,
+          "rss_bytes": 234897408,
+          "selection_seconds": 31.602078292053193
+        },
+        "certified-learned": {
+          "cold": true,
+          "evaluations": 16,
+          "gates": 9279713,
+          "learned_nodes": 0,
+          "peak_qubits": 546,
+          "qubit_cap": 100000,
+          "rss_bytes": 339247104,
+          "selection_seconds": 44.74912929115817
+        },
+        "diverse": {
+          "cold": true,
+          "evaluations": 16,
+          "gates": 10426127,
+          "learned_nodes": 0,
+          "peak_qubits": 544,
+          "qubit_cap": 100000,
+          "rss_bytes": 286031872,
+          "selection_seconds": 43.96604595822282
+        },
+        "exact-post-parent": {
+          "cold": true,
+          "evaluations": 8,
+          "gates": 8098523,
+          "learned_nodes": 0,
+          "peak_qubits": 548,
+          "qubit_cap": 100000,
+          "rss_bytes": 215171072,
+          "selection_seconds": 17.862892833072692
+        },
+        "insertion": {
+          "cold": true,
+          "evaluations": 8,
+          "gates": 8098523,
+          "learned_nodes": 0,
+          "peak_qubits": 548,
+          "qubit_cap": 100000,
+          "rss_bytes": 328613888,
+          "selection_seconds": 28.399225166998804
+        },
+        "one-step": {
+          "cold": true,
+          "evaluations": 16,
+          "gates": 9279713,
+          "learned_nodes": 0,
+          "peak_qubits": 546,
+          "qubit_cap": 100000,
+          "rss_bytes": 344932352,
+          "selection_seconds": 42.94922441593371
+        },
+        "provable": {
+          "cold": true,
+          "evaluations": 16,
+          "gates": 9279713,
+          "learned_nodes": 0,
+          "peak_qubits": 546,
+          "qubit_cap": 100000,
+          "rss_bytes": 442925056,
+          "selection_seconds": 76.31574245798402
+        },
+        "regression": {
+          "cold": true,
+          "evaluations": 16,
+          "gates": 9279713,
+          "learned_nodes": 0,
+          "peak_qubits": 546,
+          "qubit_cap": 100000,
+          "rss_bytes": 269631488,
+          "selection_seconds": 36.691941290860996
+        },
+        "separator": {
+          "cold": true,
+          "evaluations": 1,
+          "gates": 10426127,
+          "learned_nodes": 0,
+          "peak_qubits": 544,
+          "qubit_cap": 100000,
+          "rss_bytes": 173244416,
+          "selection_seconds": 5.163182416930795
+        }
+      }
+    },
+    {
+      "cap_mode": "wide",
+      "complete": true,
+      "dataset": "facebook",
+      "equal_actual_primary_evaluation_counts": true,
+      "evidence_scope": "real_nested_pilot",
+      "fanout": 128,
+      "insertion_control": {
+        "gate_ratio_same_exact_topology": 1.0,
+        "learned_nodes": 0,
+        "parent_evaluations": 16,
+        "post_parent_evaluations": 8,
+        "qubit_ratio_same_exact_topology": 1.0,
+        "topology_preserved": true,
+        "total_constructed_path_seconds": 94.03873179107904
+      },
+      "missing": [],
+      "pareto_selected_arms": [
+        "adaptive-exact",
+        "certified-learned",
+        "exact-post-parent",
+        "insertion",
+        "provable"
+      ],
+      "per_operation_ratios": {
+        "adaptive-exact": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.6334571117383103,
+              "qubit_ratio": 0.6133093525179856
+            },
+            "range": {
+              "gate_ratio": 0.627121826609479,
+              "qubit_ratio": 0.7268106734434562
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 0.7887430239569996,
+              "qubit_ratio": 1.0058997050147493
+            },
+            "range": {
+              "gate_ratio": 0.7841772464175394,
+              "qubit_ratio": 1.0070422535211268
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.5101105809088523,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 0.5033149876935754,
+              "qubit_ratio": 1.0
+            }
+          }
+        },
+        "certified-learned": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 0.907375791141801,
+              "qubit_ratio": 1.6598240469208212
+            },
+            "range": {
+              "gate_ratio": 0.9048230077649013,
+              "qubit_ratio": 1.3898601398601398
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.5747836479179496,
+              "qubit_ratio": 1.0179856115107915
+            },
+            "range": {
+              "gate_ratio": 0.5674342573878077,
+              "qubit_ratio": 1.0101651842439645
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 0.715686325370559,
+              "qubit_ratio": 1.6696165191740413
+            },
+            "range": {
+              "gate_ratio": 0.7095416147243161,
+              "qubit_ratio": 1.3996478873239437
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.4628619919219735,
+              "qubit_ratio": 1.6598240469208212
+            },
+            "range": {
+              "gate_ratio": 0.45541098101805516,
+              "qubit_ratio": 1.3898601398601398
+            }
+          }
+        },
+        "diverse": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.5786388398984674,
+              "qubit_ratio": 1.6304985337243403
+            },
+            "range": {
+              "gate_ratio": 1.5945865022853358,
+              "qubit_ratio": 1.3758741258741258
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 1.245140372317487,
+              "qubit_ratio": 1.640117994100295
+            },
+            "range": {
+              "gate_ratio": 1.25043845253669,
+              "qubit_ratio": 1.3855633802816902
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.8052803756658838,
+              "qubit_ratio": 1.6304985337243403
+            },
+            "range": {
+              "gate_ratio": 0.8025792857740852,
+              "qubit_ratio": 1.3758741258741258
+            }
+          }
+        },
+        "exact-post-parent": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.6334571117383103,
+              "qubit_ratio": 0.6133093525179856
+            },
+            "range": {
+              "gate_ratio": 0.627121826609479,
+              "qubit_ratio": 0.7268106734434562
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 0.7887430239569996,
+              "qubit_ratio": 1.0058997050147493
+            },
+            "range": {
+              "gate_ratio": 0.7841772464175394,
+              "qubit_ratio": 1.0070422535211268
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.5101105809088523,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 0.5033149876935754,
+              "qubit_ratio": 1.0
+            }
+          }
+        },
+        "insertion": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.6334571117383103,
+              "qubit_ratio": 0.6133093525179856
+            },
+            "range": {
+              "gate_ratio": 0.627121826609479,
+              "qubit_ratio": 0.7268106734434562
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 0.7887430239569996,
+              "qubit_ratio": 1.0058997050147493
+            },
+            "range": {
+              "gate_ratio": 0.7841772464175394,
+              "qubit_ratio": 1.0070422535211268
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.5101105809088523,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 0.5033149876935754,
+              "qubit_ratio": 1.0
+            }
+          }
+        },
+        "provable": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.267840056426943,
+              "qubit_ratio": 0.9941348973607038
+            },
+            "range": {
+              "gate_ratio": 1.2752219024059066,
+              "qubit_ratio": 0.993006993006993
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 0.8031223002903476,
+              "qubit_ratio": 0.6097122302158273
+            },
+            "range": {
+              "gate_ratio": 0.799719488769207,
+              "qubit_ratio": 0.7217280813214739
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 0.6467386276834599,
+              "qubit_ratio": 0.9941348973607038
+            },
+            "range": {
+              "gate_ratio": 0.6418382961160067,
+              "qubit_ratio": 0.993006993006993
+            }
+          }
+        },
+        "separator": {
+          "adaptive-exact": {
+            "point": {
+              "gate_ratio": 1.960359258218724,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.986827383349873,
+              "qubit_ratio": 1.0
+            }
+          },
+          "diverse": {
+            "point": {
+              "gate_ratio": 1.2418035136806893,
+              "qubit_ratio": 0.6133093525179856
+            },
+            "range": {
+              "gate_ratio": 1.245982817804104,
+              "qubit_ratio": 0.7268106734434562
+            }
+          },
+          "provable": {
+            "point": {
+              "gate_ratio": 1.546219689369537,
+              "qubit_ratio": 1.0058997050147493
+            },
+            "range": {
+              "gate_ratio": 1.5580248265822685,
+              "qubit_ratio": 1.0070422535211268
+            }
+          },
+          "separator": {
+            "point": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            },
+            "range": {
+              "gate_ratio": 1.0,
+              "qubit_ratio": 1.0
+            }
+          }
+        }
+      },
+      "records": 4000,
+      "repetition": 0,
+      "selected": {
+        "adaptive-exact": {
+          "cold": true,
+          "evaluations": 16,
+          "gates": 28221396,
+          "learned_nodes": 0,
+          "peak_qubits": 572,
+          "qubit_cap": 100000,
+          "rss_bytes": 359792640,
+          "selection_seconds": 44.73021512501873
+        },
+        "certified-learned": {
+          "cold": true,
+          "evaluations": 16,
+          "gates": 25559820,
+          "learned_nodes": 1024,
+          "peak_qubits": 795,
+          "qubit_cap": 100000,
+          "rss_bytes": 399949824,
+          "selection_seconds": 64.53076954209246
+        },
+        "diverse": {
+          "cold": true,
+          "evaluations": 16,
+          "gates": 44848704,
+          "learned_nodes": 127,
+          "peak_qubits": 787,
+          "qubit_cap": 100000,
+          "rss_bytes": 339509248,
+          "selection_seconds": 45.49644804187119
+        },
+        "exact-post-parent": {
+          "cold": true,
+          "evaluations": 8,
+          "gates": 28221396,
+          "learned_nodes": 0,
+          "peak_qubits": 572,
+          "qubit_cap": 100000,
+          "rss_bytes": 311721984,
+          "selection_seconds": 27.71883483300917
+        },
+        "insertion": {
+          "cold": true,
+          "evaluations": 8,
+          "gates": 28221396,
+          "learned_nodes": 0,
+          "peak_qubits": 572,
+          "qubit_cap": 100000,
+          "rss_bytes": 548126720,
+          "selection_seconds": 49.308516666060314
+        },
+        "provable": {
+          "cold": false,
+          "evaluations": 16,
+          "gates": 35917836,
+          "learned_nodes": 0,
+          "peak_qubits": 568,
+          "qubit_cap": 100000,
+          "rss_bytes": 728580096,
+          "selection_seconds": 82.28099833312444
+        },
+        "separator": {
+          "cold": true,
+          "evaluations": 1,
+          "gates": 55817520,
+          "learned_nodes": 0,
+          "peak_qubits": 572,
+          "qubit_cap": 100000,
+          "rss_bytes": 197181440,
+          "selection_seconds": 5.596857083030045
+        }
+      }
+    }
+  ]
+}

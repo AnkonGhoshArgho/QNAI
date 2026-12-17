@@ -1,5 +1,12 @@
 # Revision 6 implementation record
 
+The opt-in research additions on `research/certified-learned-refinement` are
+recorded separately in [the certified refinement report](docs/certified_learned_refinement/README.md).
+They add a repaired compiled identity, bucket-constrained fitting, separator-first
+search and exact allocator replay without changing the original query kernels.
+Normalized-coordinate execution remains disabled. The report records the fresh
+controls, trade-offs and remaining experimental limits.
+
 All required implementation components are now present. The canonical design is
 `docs/architecture/architecture_design.tex` and its
 component proofs. The earlier coherent reference is preserved under

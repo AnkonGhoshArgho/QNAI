@@ -1,0 +1,310 @@
+{
+  "checked_previous_candidates": 206,
+  "mismatches": [],
+  "missing": [],
+  "new_runtime": {
+    "checksum": "09b88819453b4238da7b26a10f7a9de971ba0b2dd5a073a009bbd087e2deee4d",
+    "elapsed_seconds": 717.0482684168965,
+    "status": "COMPLETE",
+    "time_budget": 1200.0,
+    "workers": [
+      {
+        "case": "native_coherent_preflight",
+        "elapsed_seconds": 6.87255333410576,
+        "exit_code": 0,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "separator",
+        "dataset": "books",
+        "elapsed_seconds": 5.21806195913814,
+        "exit_code": 0,
+        "fanout": 16,
+        "records": 8,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "diverse",
+        "dataset": "books",
+        "elapsed_seconds": 5.752222375012934,
+        "exit_code": 0,
+        "fanout": 16,
+        "records": 8,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "provable",
+        "dataset": "books",
+        "elapsed_seconds": 5.52138283313252,
+        "exit_code": 0,
+        "fanout": 16,
+        "records": 8,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "adaptive-separator",
+        "dataset": "books",
+        "elapsed_seconds": 5.242338458076119,
+        "exit_code": 0,
+        "fanout": 16,
+        "records": 8,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "separator",
+        "dataset": "facebook",
+        "elapsed_seconds": 5.277852207887918,
+        "exit_code": 0,
+        "fanout": 16,
+        "records": 8,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "diverse",
+        "dataset": "facebook",
+        "elapsed_seconds": 6.044765125028789,
+        "exit_code": 0,
+        "fanout": 16,
+        "records": 8,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "provable",
+        "dataset": "facebook",
+        "elapsed_seconds": 6.04127254197374,
+        "exit_code": 0,
+        "fanout": 16,
+        "records": 8,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "adaptive-separator",
+        "dataset": "facebook",
+        "elapsed_seconds": 5.781138167018071,
+        "exit_code": 0,
+        "fanout": 16,
+        "records": 8,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "separator",
+        "dataset": "books",
+        "elapsed_seconds": 5.510041665984318,
+        "exit_code": 0,
+        "fanout": 16,
+        "records": 1000,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "diverse",
+        "dataset": "books",
+        "elapsed_seconds": 23.757251749979332,
+        "exit_code": 0,
+        "fanout": 16,
+        "records": 1000,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "provable",
+        "dataset": "books",
+        "elapsed_seconds": 16.500494540901855,
+        "exit_code": 0,
+        "fanout": 16,
+        "records": 1000,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "adaptive-separator",
+        "dataset": "books",
+        "elapsed_seconds": 22.256744125159457,
+        "exit_code": 0,
+        "fanout": 16,
+        "records": 1000,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "separator",
+        "dataset": "facebook",
+        "elapsed_seconds": 6.539892124943435,
+        "exit_code": 0,
+        "fanout": 16,
+        "records": 1000,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "diverse",
+        "dataset": "facebook",
+        "elapsed_seconds": 44.27057116595097,
+        "exit_code": 0,
+        "fanout": 16,
+        "records": 1000,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "provable",
+        "dataset": "facebook",
+        "elapsed_seconds": 19.171952625038102,
+        "exit_code": 0,
+        "fanout": 16,
+        "records": 1000,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "adaptive-separator",
+        "dataset": "facebook",
+        "elapsed_seconds": 23.320565125206485,
+        "exit_code": 0,
+        "fanout": 16,
+        "records": 1000,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "separator",
+        "dataset": "books",
+        "elapsed_seconds": 5.779411332914606,
+        "exit_code": 0,
+        "fanout": 16,
+        "records": 4000,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "diverse",
+        "dataset": "books",
+        "elapsed_seconds": 28.903726084157825,
+        "exit_code": 0,
+        "fanout": 16,
+        "records": 4000,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "provable",
+        "dataset": "books",
+        "elapsed_seconds": 18.917497500078753,
+        "exit_code": 0,
+        "fanout": 16,
+        "records": 4000,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "adaptive-separator",
+        "dataset": "books",
+        "elapsed_seconds": 31.410526084015146,
+        "exit_code": 0,
+        "fanout": 16,
+        "records": 4000,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "separator",
+        "dataset": "facebook",
+        "elapsed_seconds": 6.82844249997288,
+        "exit_code": 0,
+        "fanout": 16,
+        "records": 4000,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "diverse",
+        "dataset": "facebook",
+        "elapsed_seconds": 56.39082704205066,
+        "exit_code": 0,
+        "fanout": 16,
+        "records": 4000,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "provable",
+        "dataset": "facebook",
+        "elapsed_seconds": 30.462503207847476,
+        "exit_code": 0,
+        "fanout": 16,
+        "records": 4000,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "adaptive-separator",
+        "dataset": "facebook",
+        "elapsed_seconds": 38.43002837500535,
+        "exit_code": 0,
+        "fanout": 16,
+        "records": 4000,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "separator",
+        "dataset": "books",
+        "elapsed_seconds": 6.561377750011161,
+        "exit_code": 0,
+        "fanout": 128,
+        "records": 4000,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "diverse",
+        "dataset": "books",
+        "elapsed_seconds": 31.21042983303778,
+        "exit_code": 0,
+        "fanout": 128,
+        "records": 4000,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "provable",
+        "dataset": "books",
+        "elapsed_seconds": 28.592164082918316,
+        "exit_code": 0,
+        "fanout": 128,
+        "records": 4000,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "adaptive-separator",
+        "dataset": "books",
+        "elapsed_seconds": 42.370580832939595,
+        "exit_code": 0,
+        "fanout": 128,
+        "records": 4000,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "separator",
+        "dataset": "facebook",
+        "elapsed_seconds": 7.337373665999621,
+        "exit_code": 0,
+        "fanout": 128,
+        "records": 4000,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "diverse",
+        "dataset": "facebook",
+        "elapsed_seconds": 44.3111340419855,
+        "exit_code": 0,
+        "fanout": 128,
+        "records": 4000,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "provable",
+        "dataset": "facebook",
+        "elapsed_seconds": 61.05410720803775,
+        "exit_code": 0,
+        "fanout": 128,
+        "records": 4000,
+        "status": "COMPLETE"
+      },
+      {
+        "arm": "adaptive-separator",
+        "dataset": "facebook",
+        "elapsed_seconds": 45.932338083861396,
+        "exit_code": 0,
+        "fanout": 128,
+        "records": 4000,
+        "status": "COMPLETE"
+      }
+    ]
+  },
+  "old_implementation": "cfcfe9fca99d8b579f3aac135063a67a04720f65",
+  "repair_implementation": "097991e",
+  "scope": "Previously evaluated v1 predictions only; fresh P0 full counts, not validation of unevaluated certificates"
+}
