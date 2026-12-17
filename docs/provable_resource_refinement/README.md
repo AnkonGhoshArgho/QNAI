@@ -79,4 +79,30 @@ The worker's runtime and RSS guards are separate from its finite proposal, fit, 
 
 The study writes checksummed manifests, source/runtime identities, worker outcomes, resumable candidate checkpoints, all proposal/certificate records, per-operation resources and component counts, selected stage ledgers, fixed-topology controls, Pareto comparisons, and post-hoc equal-qubit-cap catalog comparisons. Exact large-circuit depth and hardware throughput are explicitly unmeasured.
 
-The compact committed results and research decision are recorded in results.md and decision.md after the validation campaign. Full local worker/checkpoint files remain under runs and are not committed. Mathematical constructed fixtures are unit tests, not performance evidence.
+The completed [pilot results](results.md), [research decision](decision.md), and [three-perspective self-review](review.md) report both improvements and negative findings. The [worked certificate](evidence/pilot/worked_certificate.json) uses actual decoder statistics and full independent validation. [Provenance](evidence/pilot/provenance.json), [ratios](evidence/pilot/ratios.csv), [operation metrics](evidence/pilot/operation_metrics.json), and [test commands](evidence/verification.json) are committed. Full local worker/checkpoint files remain under runs and are not committed. Mathematical constructed fixtures are unit tests, not performance evidence.
+
+The final pilot used runs/provable_resource_pilot_v2. Its experimental source is frozen at cfcfe9fca99d8b579f3aac135063a67a04720f65. Later commits add evidence, exporter and tests. To regenerate the compact evidence from a completed local run:
+
+~~~sh
+PYTHONPATH=. .venv/bin/python -m scripts.analyze_provable_study \
+  runs/provable_resource_pilot_v2 \
+  --output docs/provable_resource_refinement/evidence/pilot
+~~~
+
+The exporter rejects running studies, mixed sources, corrupted checksums and conflicting output provenance. It independently reconciles every evaluated predicted native/logical/T interval, native operation histogram, public-qubit lower bound, and strict parent saving against complete checkpoints. The three compressed JSONL archives retain complete candidate audits, actual per-operation candidate metrics, stage ledgers and selected-case metadata. Repeated 64-character identities use lossless {"$id": index} references into identifiers.jsonl.gz. Restore ordinary JSON rows with the exported helper:
+
+~~~python
+import gzip
+import json
+from pathlib import Path
+from scripts.analyze_provable_study import restore_rows
+
+folder = Path("docs/provable_resource_refinement/evidence/pilot")
+identifiers = json.loads(gzip.decompress(
+    (folder / "identifiers.jsonl.gz").read_bytes()))["identifiers"]
+encoded = [json.loads(line) for line in gzip.decompress(
+    (folder / "candidate_audit.jsonl.gz").read_bytes()).splitlines()]
+proposals = restore_rows(encoded, identifiers)
+~~~
+
+Selected stage references in case_details resolve through their context and stage identifiers in stage_ledgers. These selected fragments are post-selection audits for comparator arms. Only proposal rows that explicitly precede full evaluation count toward pre-evaluation prediction coverage. The exporter checks lossless round trips before writing the archives, and provenance binds every evidence file's SHA256.

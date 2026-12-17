@@ -181,7 +181,7 @@ The coefficients two, four and six follow actual call/inverse sites. They are no
 
 ### Why this is a pre-full-evaluation certificate
 
-The model constructs no complete candidate point or range circuit. It obtains new stage costs from integer fragments and closed QROM statistics, reuses unchanged fragments under exact stage/context identities, and reuses the two fixed nonexecuting shells. The full evaluator independently emits both complete query circuits afterward.
+The model constructs no complete candidate point or range circuit. It obtains new stage costs from integer fragments and closed QROM statistics, reuses unchanged fragments under exact stage/context identities, and reuses the two fixed nonexecuting shells. The acceptance oracle independently obtains both complete operation costs afterward, through fresh emission or strictly matched frozen profiles. The predictor never reads those profiles. A profile may already exist from another study arm, so "pre-evaluation" refers to the current policy's evaluation call, not necessarily the first emission anywhere in the campaign.
 
 The certificate can rank or reject a local improvement claim before that full evaluation. It does not avoid all classical fitting, catalog construction or stage-template work. Analysis overhead, fragment misses/hits, and full evaluations are reported separately. If this overhead outweighs the saved evaluations, that is a negative experimental result.
 
@@ -239,3 +239,24 @@ The test suites cover exhaustive tiny bucket/frontier domains, mixed/internal/ex
 The small real-data study keeps native keys, payloads, sampling/query seeds, compiler, epsilon and resource caps matched. It compares balanced separator, diverse, provable, and a separator-only adaptive control. Fixed-topology model removal is a separate diagnostic, not a tuned independent baseline.
 
 The final machine-readable worked certificate and study summary are linked from ../provable_resource_refinement/README.md. They identify actual statistics, predicted savings, full-count validation, and limitations. Constructed mathematical examples supply no performance evidence.
+
+### Real-data worked certificate
+
+The committed [certificate](../provable_resource_refinement/evidence/pilot/worked_certificate.json) concerns a Facebook 4K, fanout-128 separator-only refinement. Its parent is a search intermediate, not the balanced separator. All sixteen terminal leaves have correction bound 250. Their eight-round schedule cannot meet a six-round target unless every leaf with bound at least 64 is addressed. All sixteen are blockers.
+
+Repartitioning each into 64 children replaces that terminal stage with an internal separator stage whose bound is 63, plus a new terminal stage whose maximum leaf bound is four. The new schedules have six and three rounds. The original terminal frontier and its prefix width are not reused.
+
+The complete integer-stage costs are:
+
+| Stage | Parent native gates | Candidate native gates |
+| --- | ---: | ---: |
+| Root | 97,494 | 97,494 |
+| Depth one | 10,959,890 | 2,143,042 |
+| New terminal depth two | absent | 4,230,132 |
+| Stage sum | 11,057,384 | 6,470,668 |
+
+The fixed shell sum is 1,846,716. Thus the pre-evaluation objectives are 1,846,716 + 6(11,057,384) = 68,191,020 and 1,846,716 + 6(6,470,668) = 40,670,724. The certified saving is 27,520,296 gates, including the added stage and every inverse. Full independent counts match both intervals exactly.
+
+One actual direct key-QROM access has one_bits = 289, zeros = 16, roots = 1, and edges = 30. Its native cost is 289 + 4(16) + 2(1) + 2(30-1)(15) = 1,225. This is the decoder formula, not a fitted coefficient.
+
+The candidate's peak qubits increase from 556 to 568. That result is checked by the full evaluator and was not certified by the gate bound. The balanced separator objective is 55,817,520, which is a separate comparison. This example is a profitable separator-tree transformation and not evidence of a benefit from learning. It is not the final best candidate in that case.

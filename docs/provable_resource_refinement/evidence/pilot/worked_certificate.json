@@ -1,0 +1,506 @@
+{
+  "action": {
+    "action": "repartition",
+    "blocker_threshold": 64,
+    "blockers": [
+      "a2f8413bccf9ee1170850e7a3b28baa07564d03906a6fa2eee257a5bd9b2b49c",
+      "32d3b5b34ed347554c71b9307df08bb12bd46d3c3f5e184d26efa6d13db14ccb",
+      "d16e393ab42a20d2ed8c71fa9532f8418e16ca8d73cdf0f978053fb900cf28d6",
+      "33a512c930fcb7f64eac9c38a9bc2eba12be52ed65ecc283ee3b5346ecaeb344",
+      "d951b9fbd02bdf997deb36ee92ef8853da6f05a92f83844c1fbc57ee7645229b",
+      "6f886a50240188ce2e12b0be1b2b81bccf29bfabe01245f895f3b91bffaa45b4",
+      "3597ec2415720ddd6c48faf557af432b4d8ef4c760c2663d70fc37789de370f3",
+      "ebb3678834a890c141c943429040e64b1b6495511dead8fb4dfd46fe79858fe9",
+      "c1f17533c113dbf126c47c2d0a975c478f2f17038e4809e9bdf1017fd95a2c8c",
+      "25bd99f95a65aaa668f096fba1e87b629524d6d5e5053777db1c0f3d1045623c",
+      "63dcd52dd392c9aadc162967b044d84d67cbbeba9bf64314c6b138edb587df5b",
+      "b420b95cf3bf61b9d543274f19312f8efbba3ad69a6a20e62c66a4751a14a48b",
+      "8314384e0db7b2ac4aede282fc0020f68a541c8c24435ee63db757b0e9594b01",
+      "eff91afcac3ebbafd18711b27540db196b49dd1838fe1462a571627f8fdee677",
+      "be44e6476f410b2ccf56d515c47a3d3920d6ba6666e0c0ecd60afd761a45459c",
+      "f46032a5a8673e5bdec54ddb70c4969412634c83f377177b7f976f6c31289eae"
+    ],
+    "handled": [
+      "a2f8413bccf9ee1170850e7a3b28baa07564d03906a6fa2eee257a5bd9b2b49c",
+      "32d3b5b34ed347554c71b9307df08bb12bd46d3c3f5e184d26efa6d13db14ccb",
+      "d16e393ab42a20d2ed8c71fa9532f8418e16ca8d73cdf0f978053fb900cf28d6",
+      "33a512c930fcb7f64eac9c38a9bc2eba12be52ed65ecc283ee3b5346ecaeb344",
+      "d951b9fbd02bdf997deb36ee92ef8853da6f05a92f83844c1fbc57ee7645229b",
+      "6f886a50240188ce2e12b0be1b2b81bccf29bfabe01245f895f3b91bffaa45b4",
+      "3597ec2415720ddd6c48faf557af432b4d8ef4c760c2663d70fc37789de370f3",
+      "ebb3678834a890c141c943429040e64b1b6495511dead8fb4dfd46fe79858fe9",
+      "c1f17533c113dbf126c47c2d0a975c478f2f17038e4809e9bdf1017fd95a2c8c",
+      "25bd99f95a65aaa668f096fba1e87b629524d6d5e5053777db1c0f3d1045623c",
+      "63dcd52dd392c9aadc162967b044d84d67cbbeba9bf64314c6b138edb587df5b",
+      "b420b95cf3bf61b9d543274f19312f8efbba3ad69a6a20e62c66a4751a14a48b",
+      "8314384e0db7b2ac4aede282fc0020f68a541c8c24435ee63db757b0e9594b01",
+      "eff91afcac3ebbafd18711b27540db196b49dd1838fe1462a571627f8fdee677",
+      "be44e6476f410b2ccf56d515c47a3d3920d6ba6666e0c0ecd60afd761a45459c",
+      "f46032a5a8673e5bdec54ddb70c4969412634c83f377177b7f976f6c31289eae"
+    ],
+    "mapping_rule": "Rebuild ownership, promoted frontiers and widths after every edit",
+    "old_depth": 1,
+    "old_rounds": 8,
+    "parent_layout": "a33153db83a7fff70438944066b48331bf00286c81147b6db6d686dec6dec897",
+    "parent_stage": "7780ec1e85112ae548cc1b21c831b2f6582b46eaadc89f64108686e0d7285cf7",
+    "refinement_step": 0,
+    "target_is_guaranteed": false,
+    "target_rounds": 6,
+    "unhandled": []
+  },
+  "actual_saving": 27520296,
+  "arm": "adaptive-separator",
+  "candidate_actual_feasibility": "FEASIBLE",
+  "candidate_actual_objective": 40670724,
+  "candidate_actual_peak_qubits": 568,
+  "candidate_layout": "76a01086a99497e9ca642553bce1b95ae48707e948f2751efabe1d17a5f55ca0",
+  "candidate_stage_sum": 6470668,
+  "candidate_stages": [
+    {
+      "accounting_method": "Actual integer stage templates and closed direct-QROM decoder statistics",
+      "adjoint_native_gates_diagnostic": 48657,
+      "components": {
+        "correction_and_rank": 77884,
+        "descriptor_qrom": 10,
+        "key_qrom": 19600
+      },
+      "default_target_blocker_count": 1,
+      "fragment_physical_qubits": 227,
+      "frontier_members": 1,
+      "logical_gates": 20214,
+      "logical_operations": {
+        "ccx": 5520,
+        "cx": 9220,
+        "x": 5474
+      },
+      "native_gates": 97494,
+      "native_operations": {
+        "cx": 42340,
+        "h": 11040,
+        "t": 22080,
+        "tdg": 16560,
+        "x": 5474
+      },
+      "nonprobe_native_gates": 406,
+      "plan": {
+        "binary_probe_rounds": 4,
+        "blocker_threshold": 8,
+        "common_fractional_precision": 0,
+        "depth": 0,
+        "format": "qnai.compiled_stage_plan.v1",
+        "key_width": 64,
+        "maximum_correction_keys": 15,
+        "prefix_width": 0,
+        "result_width": 4,
+        "scope": "Shared descriptor, direct QROM, raw keys, binary correction, path traversal",
+        "separator_only": true,
+        "stage_id": "7b21dc0d8526935f6394fc392123a8262af03769cc617743e62b3239657a1c86",
+        "target_rounds": 3,
+        "terminal": false,
+        "widths": {
+          "coefficient": 0,
+          "descriptor": 9,
+          "error": 0,
+          "numerator": 0
+        }
+      },
+      "probes": [
+        {
+          "complete_stage_native_gates": 24374,
+          "level": 3,
+          "local_native_gates": 12187
+        },
+        {
+          "complete_stage_native_gates": 24450,
+          "level": 2,
+          "local_native_gates": 12225
+        },
+        {
+          "complete_stage_native_gates": 24338,
+          "level": 1,
+          "local_native_gates": 12169
+        },
+        {
+          "complete_stage_native_gates": 23926,
+          "level": 0,
+          "local_native_gates": 11963
+        }
+      ],
+      "qubit_scope": "Isolated fragment allocation, not a full-operation peak certificate",
+      "stage_id": "7b21dc0d8526935f6394fc392123a8262af03769cc617743e62b3239657a1c86",
+      "t_count": 38640
+    },
+    {
+      "accounting_method": "Actual integer stage templates and closed direct-QROM decoder statistics",
+      "adjoint_native_gates_diagnostic": 1071386,
+      "components": {
+        "correction_and_rank": 131298,
+        "descriptor_qrom": 2032,
+        "key_qrom": 2009712
+      },
+      "default_target_blocker_count": 16,
+      "fragment_physical_qubits": 245,
+      "frontier_members": 16,
+      "logical_gates": 677998,
+      "logical_operations": {
+        "ccx": 104646,
+        "cx": 469492,
+        "x": 103860
+      },
+      "native_gates": 2143042,
+      "native_operations": {
+        "cx": 1097368,
+        "h": 209292,
+        "t": 418584,
+        "tdg": 313938,
+        "x": 103860
+      },
+      "nonprobe_native_gates": 2658,
+      "plan": {
+        "binary_probe_rounds": 6,
+        "blocker_threshold": 32,
+        "common_fractional_precision": 0,
+        "depth": 1,
+        "format": "qnai.compiled_stage_plan.v1",
+        "key_width": 64,
+        "maximum_correction_keys": 63,
+        "prefix_width": 4,
+        "result_width": 6,
+        "scope": "Shared descriptor, direct QROM, raw keys, binary correction, path traversal",
+        "separator_only": true,
+        "stage_id": "b0fe9256c05d4f2bf742944fa96c4ef18efd26e3eebf7927b7f9bf4778d84ec9",
+        "target_rounds": 5,
+        "terminal": false,
+        "widths": {
+          "coefficient": 0,
+          "descriptor": 13,
+          "error": 0,
+          "numerator": 0
+        }
+      },
+      "probes": [
+        {
+          "complete_stage_native_gates": 357454,
+          "level": 5,
+          "local_native_gates": 178727
+        },
+        {
+          "complete_stage_native_gates": 357530,
+          "level": 4,
+          "local_native_gates": 178765
+        },
+        {
+          "complete_stage_native_gates": 357418,
+          "level": 3,
+          "local_native_gates": 178709
+        },
+        {
+          "complete_stage_native_gates": 357006,
+          "level": 2,
+          "local_native_gates": 178503
+        },
+        {
+          "complete_stage_native_gates": 356174,
+          "level": 1,
+          "local_native_gates": 178087
+        },
+        {
+          "complete_stage_native_gates": 354802,
+          "level": 0,
+          "local_native_gates": 177401
+        }
+      ],
+      "qubit_scope": "Isolated fragment allocation, not a full-operation peak certificate",
+      "stage_id": "b0fe9256c05d4f2bf742944fa96c4ef18efd26e3eebf7927b7f9bf4778d84ec9",
+      "t_count": 732522
+    },
+    {
+      "accounting_method": "Actual integer stage templates and closed direct-QROM decoder statistics",
+      "adjoint_native_gates_diagnostic": 2114796,
+      "components": {
+        "correction_and_rank": 89170,
+        "descriptor_qrom": 147266,
+        "key_qrom": 3993696
+      },
+      "default_target_blocker_count": 928,
+      "fragment_physical_qubits": 293,
+      "frontier_members": 1024,
+      "logical_gates": 1347392,
+      "logical_operations": {
+        "ccx": 205910,
+        "cx": 937014,
+        "x": 204468
+      },
+      "native_gates": 4230132,
+      "native_operations": {
+        "cx": 2172474,
+        "h": 411820,
+        "t": 823640,
+        "tdg": 617730,
+        "x": 204468
+      },
+      "nonprobe_native_gates": 149334,
+      "plan": {
+        "binary_probe_rounds": 3,
+        "blocker_threshold": 4,
+        "common_fractional_precision": 0,
+        "depth": 2,
+        "format": "qnai.compiled_stage_plan.v1",
+        "key_width": 64,
+        "maximum_correction_keys": 4,
+        "prefix_width": 10,
+        "result_width": 12,
+        "scope": "Shared descriptor, direct QROM, raw keys, binary correction, path traversal",
+        "separator_only": true,
+        "stage_id": "d1df25912cffef7cb595b24b74ff5ba4cd51c4b66309772e1d819787c74fafb7",
+        "target_rounds": 2,
+        "terminal": true,
+        "widths": {
+          "coefficient": 0,
+          "descriptor": 25,
+          "error": 0,
+          "numerator": 0
+        }
+      },
+      "probes": [
+        {
+          "complete_stage_native_gates": 1366558,
+          "level": 2,
+          "local_native_gates": 683279
+        },
+        {
+          "complete_stage_native_gates": 1360686,
+          "level": 1,
+          "local_native_gates": 680343
+        },
+        {
+          "complete_stage_native_gates": 1353554,
+          "level": 0,
+          "local_native_gates": 676777
+        }
+      ],
+      "qubit_scope": "Isolated fragment allocation, not a full-operation peak certificate",
+      "stage_id": "d1df25912cffef7cb595b24b74ff5ba4cd51c4b66309772e1d819787c74fafb7",
+      "t_count": 1441370
+    }
+  ],
+  "certificate": {
+    "bounds_certificate": "e8a2cc71132d4bbd165380896815cf786e0377fdb1263c112969a62d09867e3a",
+    "candidate_objective": {
+      "lower": 40670724,
+      "upper": 40670724
+    },
+    "feasibility": "UNKNOWN_PEAK_QUBITS",
+    "format": "qnai.resource_savings_certificate.v1",
+    "infeasibility_reasons": [],
+    "pre_full_evaluation": true,
+    "reason": "Candidate upper bound is below reference lower bound",
+    "reference_id": "a33153db83a7fff70438944066b48331bf00286c81147b6db6d686dec6dec897",
+    "reference_objective": {
+      "lower": 68191020,
+      "upper": 68191020
+    },
+    "savings": {
+      "lower": 27520296,
+      "upper": 27520296
+    },
+    "scope": "Gate objective only. No Pareto, latency, global pruning or feasibility claim.",
+    "status": "PROVEN_GATE_IMPROVEMENT"
+  },
+  "checksum": "6830ead7687d65e24e950088b22b922dbd37b956a1ca5091cc346c2778fdd27c",
+  "dataset": "facebook",
+  "fanout": 128,
+  "fixed_shell_sum": 1846716,
+  "interpretation": "Parent-relative certificate; separator comparison remains separate",
+  "parent_actual_objective": 68191020,
+  "parent_actual_peak_qubits": 556,
+  "parent_layout": "a33153db83a7fff70438944066b48331bf00286c81147b6db6d686dec6dec897",
+  "parent_stage_sum": 11057384,
+  "parent_stages": [
+    {
+      "accounting_method": "Actual integer stage templates and closed direct-QROM decoder statistics",
+      "adjoint_native_gates_diagnostic": 48657,
+      "components": {
+        "correction_and_rank": 77884,
+        "descriptor_qrom": 10,
+        "key_qrom": 19600
+      },
+      "default_target_blocker_count": 1,
+      "fragment_physical_qubits": 227,
+      "frontier_members": 1,
+      "logical_gates": 20214,
+      "logical_operations": {
+        "ccx": 5520,
+        "cx": 9220,
+        "x": 5474
+      },
+      "native_gates": 97494,
+      "native_operations": {
+        "cx": 42340,
+        "h": 11040,
+        "t": 22080,
+        "tdg": 16560,
+        "x": 5474
+      },
+      "nonprobe_native_gates": 406,
+      "plan": {
+        "binary_probe_rounds": 4,
+        "blocker_threshold": 8,
+        "common_fractional_precision": 0,
+        "depth": 0,
+        "format": "qnai.compiled_stage_plan.v1",
+        "key_width": 64,
+        "maximum_correction_keys": 15,
+        "prefix_width": 0,
+        "result_width": 4,
+        "scope": "Shared descriptor, direct QROM, raw keys, binary correction, path traversal",
+        "separator_only": true,
+        "stage_id": "7b21dc0d8526935f6394fc392123a8262af03769cc617743e62b3239657a1c86",
+        "target_rounds": 3,
+        "terminal": false,
+        "widths": {
+          "coefficient": 0,
+          "descriptor": 9,
+          "error": 0,
+          "numerator": 0
+        }
+      },
+      "probes": [
+        {
+          "complete_stage_native_gates": 24374,
+          "level": 3,
+          "local_native_gates": 12187
+        },
+        {
+          "complete_stage_native_gates": 24450,
+          "level": 2,
+          "local_native_gates": 12225
+        },
+        {
+          "complete_stage_native_gates": 24338,
+          "level": 1,
+          "local_native_gates": 12169
+        },
+        {
+          "complete_stage_native_gates": 23926,
+          "level": 0,
+          "local_native_gates": 11963
+        }
+      ],
+      "qubit_scope": "Isolated fragment allocation, not a full-operation peak certificate",
+      "stage_id": "7b21dc0d8526935f6394fc392123a8262af03769cc617743e62b3239657a1c86",
+      "t_count": 38640
+    },
+    {
+      "accounting_method": "Actual integer stage templates and closed direct-QROM decoder statistics",
+      "adjoint_native_gates_diagnostic": 5479675,
+      "components": {
+        "correction_and_rank": 318180,
+        "descriptor_qrom": 2222,
+        "key_qrom": 10639488
+      },
+      "default_target_blocker_count": 16,
+      "fragment_physical_qubits": 287,
+      "frontier_members": 16,
+      "logical_gates": 3509706,
+      "logical_operations": {
+        "ccx": 532156,
+        "cx": 2454694,
+        "x": 522856
+      },
+      "native_gates": 10959890,
+      "native_operations": {
+        "cx": 5647630,
+        "h": 1064312,
+        "t": 2128624,
+        "tdg": 1596468,
+        "x": 522856
+      },
+      "nonprobe_native_gates": 4290,
+      "plan": {
+        "binary_probe_rounds": 8,
+        "blocker_threshold": 128,
+        "common_fractional_precision": 0,
+        "depth": 1,
+        "format": "qnai.compiled_stage_plan.v1",
+        "key_width": 64,
+        "maximum_correction_keys": 250,
+        "prefix_width": 4,
+        "result_width": 12,
+        "scope": "Shared descriptor, direct QROM, raw keys, binary correction, path traversal",
+        "separator_only": true,
+        "stage_id": "7780ec1e85112ae548cc1b21c831b2f6582b46eaadc89f64108686e0d7285cf7",
+        "target_rounds": 7,
+        "terminal": true,
+        "widths": {
+          "coefficient": 0,
+          "descriptor": 25,
+          "error": 0,
+          "numerator": 0
+        }
+      },
+      "probes": [
+        {
+          "complete_stage_native_gates": 1379922,
+          "level": 7,
+          "local_native_gates": 689961
+        },
+        {
+          "complete_stage_native_gates": 1378550,
+          "level": 6,
+          "local_native_gates": 689275
+        },
+        {
+          "complete_stage_native_gates": 1376518,
+          "level": 5,
+          "local_native_gates": 688259
+        },
+        {
+          "complete_stage_native_gates": 1373706,
+          "level": 4,
+          "local_native_gates": 686853
+        },
+        {
+          "complete_stage_native_gates": 1369994,
+          "level": 3,
+          "local_native_gates": 684997
+        },
+        {
+          "complete_stage_native_gates": 1365262,
+          "level": 2,
+          "local_native_gates": 682631
+        },
+        {
+          "complete_stage_native_gates": 1359390,
+          "level": 1,
+          "local_native_gates": 679695
+        },
+        {
+          "complete_stage_native_gates": 1352258,
+          "level": 0,
+          "local_native_gates": 676129
+        }
+      ],
+      "qubit_scope": "Isolated fragment allocation, not a full-operation peak certificate",
+      "stage_id": "7780ec1e85112ae548cc1b21c831b2f6582b46eaadc89f64108686e0d7285cf7",
+      "t_count": 3725092
+    }
+  ],
+  "peak_feasibility": "Checked only by full evaluator",
+  "qrom_example": {
+    "direct_logical_operations": {
+      "ccx": 58,
+      "cx": 291,
+      "x": 64
+    },
+    "edges": 30,
+    "native_gates": 1225,
+    "one_bits": 289,
+    "roots": 1,
+    "tau_ccx": 15,
+    "zeros": 16
+  },
+  "records": 4000,
+  "separator_actual_objective": 55817520,
+  "source": "refine_provable_repartition"
+}

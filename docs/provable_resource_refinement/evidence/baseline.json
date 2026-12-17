@@ -25,6 +25,7 @@
     "subtests": 8,
     "seconds": 90.3,
     "exit_code": 0,
-    "log": "full_tests.log"
-  }
+    "capture": "Earlier runner check; superseded by verification.json and final full_tests.log"
+  },
+  "final_verification": "verification.json"
 }

@@ -1,0 +1,17 @@
+{
+  "analyzed_candidates": 264,
+  "bounded_candidates": 264,
+  "certified_parent_improvements": 120,
+  "certified_parent_improvements_checked": 96,
+  "checked_bound_interval_width": 0,
+  "checked_predictions": 206,
+  "checksum": "405790926dda03163b346cb77fb07599e32508d6404dc213dabd8f32b382c51d",
+  "false_certifications": 0,
+  "fully_evaluated_candidates": 318,
+  "incomplete_groups": 0,
+  "interpretation": "Soundness checks cover evaluated predictions. Unevaluated certificates rely on the proof, not empirical validation.",
+  "not_fully_evaluated_predictions": 58,
+  "undecided": 16,
+  "unequal_primary_evaluation_groups": 0,
+  "unsupported": 0
+}

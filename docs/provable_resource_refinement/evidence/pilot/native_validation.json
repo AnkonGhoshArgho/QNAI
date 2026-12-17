@@ -1,0 +1,215 @@
+{
+  "cases": [
+    {
+      "exact_count_and_depth_match": true,
+      "learned": false,
+      "logical_complex_state_error": 0.0,
+      "metrics": {
+        "circuit_depth": 5969,
+        "logical_gates": 2211,
+        "logical_operations": {
+          "ccx": 666,
+          "cx": 673,
+          "x": 872
+        },
+        "native_gates": 11535,
+        "native_operations": {
+          "cx": 4669,
+          "h": 1332,
+          "t": 2664,
+          "tdg": 1998,
+          "x": 872
+        },
+        "peak_qubits": 36,
+        "t_count": 4662,
+        "t_depth": 2171
+      },
+      "native_complex_state_error": 3.6869101842934917e-13,
+      "native_range_full_state_simulated": false,
+      "operation": "point",
+      "range_end_to_end_error_bound": 0.0,
+      "status": "PASS"
+    },
+    {
+      "exact_count_and_depth_match": true,
+      "learned": false,
+      "logical_complex_state_error": 7.691971630919606e-12,
+      "metrics": {
+        "circuit_depth": 91226,
+        "logical_gates": 12384,
+        "logical_operations": {
+          "ccx": 2365,
+          "cx": 2901,
+          "h": 1694,
+          "paired_rz": 141,
+          "paired_rz_dg": 141,
+          "s": 564,
+          "sdg": 564,
+          "t": 282,
+          "tdg": 282,
+          "x": 3450
+        },
+        "native_gates": 116530,
+        "native_operations": {
+          "cx": 17091,
+          "h": 34740,
+          "s": 7919,
+          "sdg": 7919,
+          "t": 23842,
+          "tdg": 21477,
+          "x": 3542
+        },
+        "peak_qubits": 48,
+        "t_count": 45319,
+        "t_depth": 34898
+      },
+      "native_complex_state_error": null,
+      "native_range_full_state_simulated": false,
+      "operation": "range",
+      "range_end_to_end_error_bound": 4.729588951723698e-11,
+      "status": "PASS"
+    },
+    {
+      "exact_count_and_depth_match": true,
+      "learned": true,
+      "logical_complex_state_error": 0.0,
+      "metrics": {
+        "circuit_depth": 18313,
+        "logical_gates": 4523,
+        "logical_operations": {
+          "ccx": 2110,
+          "cx": 1545,
+          "x": 868
+        },
+        "native_gates": 34063,
+        "native_operations": {
+          "cx": 14205,
+          "h": 4220,
+          "t": 8440,
+          "tdg": 6330,
+          "x": 868
+        },
+        "peak_qubits": 63,
+        "t_count": 14770,
+        "t_depth": 6966
+      },
+      "native_complex_state_error": 1.1763183008605286e-12,
+      "native_range_full_state_simulated": false,
+      "operation": "point",
+      "range_end_to_end_error_bound": 0.0,
+      "status": "PASS"
+    },
+    {
+      "exact_count_and_depth_match": true,
+      "learned": true,
+      "logical_complex_state_error": 7.691971630919606e-12,
+      "metrics": {
+        "circuit_depth": 115856,
+        "logical_gates": 17008,
+        "logical_operations": {
+          "ccx": 5253,
+          "cx": 4645,
+          "h": 1694,
+          "paired_rz": 141,
+          "paired_rz_dg": 141,
+          "s": 564,
+          "sdg": 564,
+          "t": 282,
+          "tdg": 282,
+          "x": 3442
+        },
+        "native_gates": 161586,
+        "native_operations": {
+          "cx": 36163,
+          "h": 40516,
+          "s": 7919,
+          "sdg": 7919,
+          "t": 35394,
+          "tdg": 30141,
+          "x": 3534
+        },
+        "peak_qubits": 75,
+        "t_count": 65535,
+        "t_depth": 44471
+      },
+      "native_complex_state_error": null,
+      "native_range_full_state_simulated": false,
+      "operation": "range",
+      "range_end_to_end_error_bound": 4.729588951723698e-11,
+      "status": "PASS"
+    }
+  ],
+  "checksum": "6334d160229d2dd75e381f00a1c5c8908cd3da3a055ff1cd9b77fadeaaa573e4",
+  "precision_fix": {
+    "model_count": 3,
+    "nodes": [
+      {
+        "A": 1,
+        "B": 10942983772539564517,
+        "certified_rank_window": 2,
+        "constant_exact_fit": false,
+        "exact_slope": "4611686018427387904/117636677626965054734693102265707790337",
+        "fractional_bits": 65,
+        "full_rank_choices": 2,
+        "leaf": false,
+        "linear_quantization_error_bound": "242134295456810439683216457175992728167698036420941353863/1085006842933049311558202335728228997262833823309203767296",
+        "positive_exact_slope": true,
+        "prediction_span": 0,
+        "prefix": [],
+        "slope_underflow": false,
+        "span": [
+          0,
+          3
+        ]
+      },
+      {
+        "A": 0,
+        "B": 0,
+        "certified_rank_window": 1,
+        "constant_exact_fit": true,
+        "exact_slope": "0",
+        "fractional_bits": 62,
+        "full_rank_choices": 2,
+        "leaf": true,
+        "linear_quantization_error_bound": "0",
+        "positive_exact_slope": false,
+        "prediction_span": 0,
+        "prefix": [
+          0
+        ],
+        "slope_underflow": false,
+        "span": [
+          0,
+          1
+        ]
+      },
+      {
+        "A": 3,
+        "B": 26563311466141752323,
+        "certified_rank_window": 3,
+        "constant_exact_fit": false,
+        "exact_slope": "17293822569102705539/249230249209671713441210412942975207030",
+        "fractional_bits": 65,
+        "full_rank_choices": 3,
+        "leaf": true,
+        "linear_quantization_error_bound": "329247088857905595169757754745890956187558541899146751/1496577676626844511809963511068818410405701760151715840",
+        "positive_exact_slope": true,
+        "prediction_span": 2,
+        "prefix": [
+          1
+        ],
+        "slope_underflow": false,
+        "span": [
+          1,
+          3
+        ]
+      }
+    ],
+    "nonzero_quantized_slopes": 2,
+    "positive_exact_slopes": 2,
+    "precision_policy": "auto",
+    "slope_underflows": 0
+  },
+  "scope": "Small actual Qiskit circuits and full complex logical states. Large benchmark rows use symbolic emission and classical references.",
+  "status": "PASS"
+}
