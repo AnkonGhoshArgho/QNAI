@@ -6,7 +6,8 @@ import pytest
 
 from qnai.crossover import canonical, fingerprint, make_workload, source_hashes
 from qnai.profile_cache import circuit_runtime
-from qnai.provable_study import _launch, _read_checked, _save_checked, fixed_topology_control, main
+from qnai.provable_study import (_launch, _read_checked, _save_checked, check_source_identity,
+                                 fixed_topology_control, main)
 from qnai.resource_bounds import ResourceModel
 from qnli_v3.model import BuilderConfig, Records, build_snapshot, layout_from_snapshot
 from dataclasses import replace
@@ -104,3 +105,29 @@ def test_crossover_search_policy_alias_preserves_the_existing_default():
     from qnai.crossover import _parser
     assert _parser().parse_args([]).adaptive_search == "diverse"
     assert _parser().parse_args(["--search-policy", "provable"]).adaptive_search == "provable"
+
+
+def test_verified_source_identity_interoperates_with_both_types_and_rejects_mutation(tmp_path):
+    from qnli_v3.datasets import _identity
+    path = tmp_path / "source"
+    path.write_bytes(b"unchanged")
+    identity = _identity(path)
+    assert isinstance(identity, tuple)
+    check_source_identity(path, identity)
+    check_source_identity(path, list(identity))
+    path.write_bytes(b"changed source bytes")
+    with pytest.raises(ValueError, match="source changed"):
+        check_source_identity(path, identity)
+
+
+def test_parent_failure_records_terminal_status_instead_of_stale_running(tmp_path, monkeypatch):
+    import qnai.provable_study as study
+    observed = []
+    def fail(argv, session):
+        session.update(output=tmp_path, checkpoint=lambda status: observed.append(status))
+        raise ValueError("deliberate source guard failure")
+    monkeypatch.setattr(study, "_main", fail)
+    with pytest.raises(ValueError, match="source guard"):
+        study.main([])
+    assert observed == ["FAILED"]
+    assert study._read_checked(tmp_path / "study_failure.json")["status"] == "FAILED"

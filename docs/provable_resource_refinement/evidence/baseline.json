@@ -18,6 +18,13 @@
     "tests": 375,
     "subtests": 8,
     "seconds": 91.46,
+    "capture": "Initial feature check; superseded by subsequent full_tests.log"
+  },
+  "guarded_runner_verification": {
+    "tests": 377,
+    "subtests": 8,
+    "seconds": 90.3,
+    "exit_code": 0,
     "log": "full_tests.log"
   }
 }

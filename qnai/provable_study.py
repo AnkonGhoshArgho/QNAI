@@ -52,6 +52,11 @@ def _rss():
     return int(value if sys.platform == "darwin" else 1024 * value)
 
 
+def check_source_identity(path, verified_identity):
+    if tuple(_file_identity(path)) != tuple(verified_identity):
+        raise ValueError("Verified source changed while sampling")
+
+
 def fixed_topology_control(snapshot, workload, cache_path):
     root = _map(snapshot.layout.root, lambda node, depth: replace(node, learned=False, precision=None))
     control = build_snapshot(snapshot.records, config=snapshot.config,
@@ -178,6 +183,7 @@ def worker(job_path):
     else:
         row["fixed_topology_model_removal"] = None
     snapshot.save(output / "selected_snapshot.json")
+    row["worker_seconds"] = time.perf_counter() - started
     _save_checked(output / "result.json", row)
     print(json.dumps(dict(dataset=row["dataset"], records=records.n, fanout=row["fanout"],
         arm=arm, gates=row["objective_native_gates"], qubits=row["peak_qubits"],
@@ -291,6 +297,8 @@ def _launch(job, deadline, timeout, rss_gb):
                         reason = "RSS_LIMIT_EXCEEDED"
                         break
                 time.sleep(0.25)
+        except KeyboardInterrupt:
+            reason = "INTERRUPTED"
         finally:
             if process.poll() is None:
                 process.terminate()
@@ -323,7 +331,7 @@ def _sample(records, path, source, name, output, sample_seed, count):
     return records, destination, hashlib.sha256(content).hexdigest()
 
 
-def main(argv=None):
+def _main(argv=None, session=None):
     parser = argparse.ArgumentParser(prog="qnai provable-study")
     parser.add_argument("--datasets", nargs="+", choices=("books", "facebook"), default=["books", "facebook"])
     parser.add_argument("--cases", nargs="+", default=["1000:16", "4000:16", "4000:128"], metavar="RECORDS:FANOUT")
@@ -415,6 +423,8 @@ def main(argv=None):
         _save_checked(output / "runtime.json", dict(status=status, elapsed_seconds=elapsed + time.monotonic()-started,
             time_budget=args.time_budget, workers=events))
         summarize(output)
+    if session is not None:
+        session.update(checkpoint=checkpoint, output=output)
     checkpoint("RUNNING")
     if time.monotonic() >= deadline:
         checkpoint("TIME_BUDGET_EXHAUSTED")
@@ -471,12 +481,12 @@ def main(argv=None):
                 _save_checked(output / f"{dataset}_{count}_{fanout}_unavailable.json",
                     dict(status="NOT_RUN_SOURCE_UNAVAILABLE", dataset=dataset, records=count, fanout=fanout))
                 continue
-            if sources[dataset] is not None and _file_identity(path) != source_identities[dataset]:
-                raise ValueError("Verified source changed before sampling")
+            if sources[dataset] is not None:
+                check_source_identity(path, source_identities[dataset])
             sample, records_path, sample_hash = _sample(packaged if scope == "packaged_real_preflight" else None,
                 path, sources[dataset], dataset + "_" + scope, output, args.sample_seed, count)
-            if sources[dataset] is not None and _file_identity(path) != source_identities[dataset]:
-                raise ValueError("Verified source changed during sampling")
+            if sources[dataset] is not None:
+                check_source_identity(path, source_identities[dataset])
             workload = make_workload(sample, args.query_count, args.query_seed)
             source = sources[dataset] or dict(released, packaged_records_sha256=hashlib.sha256(packaged_path.read_bytes()).hexdigest())
             for arm in ARMS:
@@ -489,6 +499,8 @@ def main(argv=None):
                 if time.monotonic() >= deadline:
                     checkpoint("TIME_BUDGET_EXHAUSTED")
                     return 0
+                if source_hashes() != identity["source_hashes"]:
+                    raise ValueError("Sources changed during the frozen study")
                 print(f"START {dataset} N={count} fanout={fanout} arm={arm}", flush=True)
                 job = dict(common, output=str(folder), dataset=dataset, source=source,
                     fanout=fanout, arm=arm, evidence_scope=scope, records_file=str(records_path),
@@ -499,12 +511,31 @@ def main(argv=None):
                 event = _launch(job, deadline, args.case_timeout, args.max_rss_gb)
                 events.append(dict(dataset=dataset, records=count, fanout=fanout, arm=arm, **event))
                 checkpoint("RUNNING")
+                if event["status"] == "INTERRUPTED":
+                    checkpoint("INTERRUPTED")
+                    return 130
                 if event["status"] != "COMPLETE" and scope == "packaged_real_preflight":
                     checkpoint("PACKAGED_PREFLIGHT_INCOMPLETE")
                     return 1
     checkpoint("COMPLETE" if all(event["status"] == "COMPLETE" for event in events)
                else "COMPLETE_WITH_INCOMPLETE_CASES")
     return 0
+
+
+def main(argv=None):
+    session = {}
+    try:
+        return _main(argv, session)
+    except BaseException as error:
+        if session:
+            status = "INTERRUPTED" if isinstance(error, KeyboardInterrupt) else "FAILED"
+            _save_checked(session["output"] / "study_failure.json", dict(status=status,
+                error_type=type(error).__name__, reason=str(error)))
+            try:
+                session["checkpoint"](status)
+            except Exception as checkpoint_error:
+                print("Failure checkpoint could not summarize: " + str(checkpoint_error), file=sys.stderr)
+        raise
 
 
 if __name__ == "__main__":

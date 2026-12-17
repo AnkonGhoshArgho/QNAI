@@ -1,0 +1,10 @@
+{
+  "implementation_commit": "f2cdc3a",
+  "status": "FAILED_BEFORE_PERFORMANCE_ROWS",
+  "reason": "List-versus-tuple metadata comparison in the new source-sampling guard; source values were unchanged",
+  "native_coherent_preflight": "PASS",
+  "native_worker_seconds": 6.27640587487258,
+  "performance_rows": 0,
+  "preserved_local_directory": "runs/provable_resource_pilot",
+  "followup": "Normalize source identities, add file-mutation regression, terminal failure checkpoints, and rerun in a new output directory"
+}

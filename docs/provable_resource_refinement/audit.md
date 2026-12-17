@@ -34,6 +34,8 @@ These heuristic gaps do not invalidate existing answer correctness. Subsequent c
 
 The new policy's first integration test also caught a snapshot-binding mismatch in its baseline prediction: replacing layout-report metadata before analysis produced a different snapshot hash from the exact evaluator's baseline. The new policy now analyzes the unchanged supplied baseline snapshot. This was introduced during development and fixed before the pilot.
 
+The first real-source pilot attempt passed native/coherent preflight, then stopped before any performance row because the new sampler compared the crossover helper's metadata list with the dataset verifier's metadata tuple. The values matched. The shared sampling guard now normalizes both representations and has a real file-mutation regression. That stopped attempt is retained separately and is not a performance result.
+
 ## Minimal modification
 
 Add a complete stage/bucket API, exact direct-QROM statistics, a compiler-derived fragment ledger, pre-evaluation certificates, and an opt-in search using those certificates. The ledger will count independent shared-stage fragments and reuse a topology-independent operation shell. Full candidate point/range counting remains the independent acceptance oracle. Unsupported kernels remain unknown. Qubit feasibility remains a separate obligation. Preserve diverse and legacy candidate behavior and every existing circuit kernel.
