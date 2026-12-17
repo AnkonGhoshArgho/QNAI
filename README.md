@@ -25,6 +25,18 @@ tables and plots without constructing the full large circuits:
 ./run_qnai.sh crossover --output runs/crossover_books_facebook
 ```
 
+## Provable resource refinement
+
+The opt-in [provable refinement policy](docs/provable_resource_refinement/README.md)
+adds complete shared-stage blocker analysis and compiler-derived gate certificates
+before full candidate evaluation. The existing diverse and legacy policies remain
+available. Run its guarded real-data comparison with
+~~~sh
+./run_qnai.sh provable-study --output runs/provable_resource_pilot
+~~~
+The [proof](docs/architecture/provable_resource_refinement.md) states its backend
+assumptions and separates gate certificates from peak-qubit feasibility.
+
 ## Install
 
 Python 3.12 or newer is required. From the repository root:

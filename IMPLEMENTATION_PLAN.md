@@ -10,6 +10,8 @@ the original research workspace.
 | Frozen records and arbitrary contiguous trees | model.py, TreeSpec, LayoutSpec, v1/v2 snapshots | Serialization, hash checks, actual topology/coefficients, malformed ownership and certificate rejection |
 | Exact fitting and all-threshold coverage | Rational least squares, ties-to-even quantization, plateau endpoints | Gaps, duplicates, unreachable intervals, signed intercepts, 64-bit boundaries |
 | Adaptive construction | adaptive.py, construction.py | Data-dependent splits, sibling growth, merges, local fallback, per-node precisions, finite work limits |
+| Opt-in provable refinement | qnai/resource_refinement.py, resource_bounds.py, provable_search.py | Complete stage blockers, rescaled widths, direct-QROM formula, disjoint fragment ledger, pre-evaluation certificates, exact acceptance |
+| Guarded theory validation | qnai/provable_study.py | Matched real-data arms, source/runtime binding, time/RSS limits, native/coherent preflight, fixed-topology controls and explicit incomplete outcomes |
 | Joint resource selection | planner.py | Full emitted costs, caps, recorded omissions, actual-cost refinement, deterministic gate/qubit/depth/storage ties |
 | Coherent catalogs and shared arithmetic | primitives.py, shared.py, memory.py | Catalog selection, mixed precisions, invalid prefixes, true inverse and private cleanup |
 | Direct and blocked memory | Guarded raw/prefix/delta tiles, binary/count correction, direct and unitary SelectSwap | Padding, duplicate guards, residual comparisons, entangled arbitrary targets and native phases |

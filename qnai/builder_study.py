@@ -126,6 +126,8 @@ def main(argv=None):
     parser.add_argument("--records", type=int, default=100000)
     parser.add_argument("--fanouts", nargs="+", type=int, default=[16, 128, 512])
     parser.add_argument("--candidate-budgets", nargs="+", type=int, default=[8, 16, 32])
+    parser.add_argument("--builders", nargs="+", choices=("legacy", "diverse", "provable"),
+                        default=["legacy", "diverse"])
     parser.add_argument("--leaf-capacity", type=int, default=16)
     parser.add_argument("--sample-seed", type=int, default=42)
     parser.add_argument("--query-seed", type=int, default=43)
@@ -184,7 +186,7 @@ def main(argv=None):
             historical = None if args.reference_run is None else HistoricalProfiles(args.reference_run,
                 dataset, fanout, records, workload, config)
             for budget in args.candidate_budgets:
-                for builder in ("legacy", "diverse"):
+                for builder in args.builders:
                     if source_hashes() != identity["source_hashes"]:
                         raise ValueError("Source files changed during this builder study")
                     case = output / "cases" / dataset / str(fanout) / str(budget) / builder

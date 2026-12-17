@@ -139,13 +139,16 @@ def make_workload(records, count, seed):
     limit = (1 << records.key_width) - 1
     points = [0, limit]
     while len(points) < count:
-        key = records.keys[rng.randrange(records.n)]
+        key = records.keys[rng.randrange(records.n)] if records.n else rng.randrange(limit + 1)
         points.append(max(0, min(limit, key + rng.choice((-1, 0, 1)))))
-    ranges = [(0, limit), (limit, 0), (records.keys[0], records.keys[0]),
-              (records.keys[-1], records.keys[-1])]
+    first, last = (records.keys[0], records.keys[-1]) if records.n else (0, limit)
+    ranges = [(0, limit), (limit, 0), (first, first), (last, last)]
     while len(ranges) < count:
-        a, b = sorted((rng.randrange(records.n), rng.randrange(records.n)))
-        ranges.append((records.keys[a], records.keys[b]))
+        if records.n:
+            a, b = sorted((rng.randrange(records.n), rng.randrange(records.n)))
+            ranges.append((records.keys[a], records.keys[b]))
+        else:
+            ranges.append(tuple(sorted((rng.randrange(limit + 1), rng.randrange(limit + 1)))))
     result = dict(points=points, ranges=ranges, seed=seed,
                   scope="Boundaries, duplicates, present/absent keys, full/singleton/reversed and random-selectivity ranges")
     result["fingerprint"] = fingerprint(result)
@@ -736,7 +739,7 @@ def _parser():
     parser.add_argument("--leaf-capacity", type=int, default=16)
     parser.add_argument("--layout-policy", choices=("adaptive", "fixed"), default="adaptive", help="Adaptive construction permits certified learned leaves larger than leaf-capacity; fixed reproduces the old matched-tree experiment")
     parser.add_argument("--adaptive-candidates", type=int, default=8, help="Maximum complete layouts costed, including separator fallback")
-    parser.add_argument("--adaptive-search", choices=("diverse", "legacy"), default="diverse")
+    parser.add_argument("--adaptive-search", "--search-policy", choices=("diverse", "legacy", "provable"), default="diverse")
     parser.add_argument("--adaptive-model-fits", type=int, default=1000000, help="Maximum fits across diverse search, or in each phase of legacy search")
     parser.add_argument("--adaptive-refinement-steps", type=int, default=1)
     parser.add_argument("--precision", type=int, default=0, help="Minimum fractional precision; automatic non-underflow policy always applies")

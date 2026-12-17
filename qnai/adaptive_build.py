@@ -9,7 +9,7 @@ from qnli_v3.model import BuilderConfig, build_snapshot, layout_from_snapshot
 from qnli_v3.planner import _write_json
 
 from .counting import count_resources, counting_backend
-from .layout_search import DiverseSearch, correction_summary
+from .layout_search import DiverseSearch, correction_summary, search_type
 from .profile_cache import ProfileCache
 
 
@@ -17,13 +17,19 @@ def select_snapshot(records, *, fanout, leaf_capacity, precision, epsilon,
                     candidate_limit, model_fit_limit, refinement_steps,
                     max_qubits, max_native_gates, workload, checkpoint_dir=None,
                     progress=None, baseline_rows=None, search_policy="diverse",
-                    cost_cache_dir=None, reuse_profile=None):
+                    cost_cache_dir=None, reuse_profile=None, proposal_limit=None,
+                    bound_analysis_limit=None, lookahead=None, exploration_interval=4,
+                    learned_allowed=True):
     from .crossover import MEMORY, fingerprint, source_hashes, validate_classical, validate_widths
 
     if candidate_limit < 1 or model_fit_limit < 1 or refinement_steps < 0:
         raise ValueError("Adaptive work budgets must be positive, with nonnegative refinement steps")
-    if search_policy not in ("diverse", "legacy"):
-        raise ValueError("search_policy must be diverse or legacy")
+    if search_policy not in ("diverse", "legacy", "provable"):
+        raise ValueError("search_policy must be diverse, legacy or provable")
+    if proposal_limit is not None and proposal_limit < 1:
+        raise ValueError("proposal_limit must be positive")
+    if not learned_allowed and search_policy != "provable":
+        raise ValueError("learned_allowed=False requires the opt-in provable policy")
     config = BuilderConfig(fanouts=(fanout,), leaf_capacity=leaf_capacity,
                           precisions=(precision,), epsilon=epsilon, precision_policy="auto")
     revision = fingerprint(source_hashes())
@@ -31,7 +37,9 @@ def select_snapshot(records, *, fanout, leaf_capacity, precision, epsilon,
     context = fingerprint(dict(revision=revision, records=records_id, workload=workload,
         config=config.to_dict(), candidate_limit=candidate_limit, model_fit_limit=model_fit_limit,
         refinement_steps=refinement_steps, max_qubits=max_qubits, max_native_gates=max_native_gates,
-        memory=MEMORY, search_policy=search_policy))
+        memory=MEMORY, search_policy=search_policy, proposal_limit=proposal_limit,
+        bound_analysis_limit=bound_analysis_limit, lookahead=lookahead,
+        exploration_interval=exploration_interval, learned_allowed=learned_allowed))
     checkpoint_dir = Path(checkpoint_dir) if checkpoint_dir is not None else None
     evaluated, cache = [], {}
     best, best_key, best_profiles = None, None, None
@@ -147,7 +155,8 @@ def select_snapshot(records, *, fanout, leaf_capacity, precision, epsilon,
                 maximum_window=max((node.max_window for node in snapshot.nodes if node.model is not None), default=0))
         evaluate(layout, snapshot)
 
-    evaluate(baseline_layout)
+    if search_policy != "provable":
+        evaluate(baseline_layout)
     seed_limit = max(1, candidate_limit // (refinement_steps + 1))
     policy = AdaptivePolicy(fanout_choices=(fanout,), precision_choices=(precision,),
                             leaf_capacity=leaf_capacity, fallback_fanout=fanout,
@@ -189,13 +198,20 @@ def select_snapshot(records, *, fanout, leaf_capacity, precision, epsilon,
         refinement_stop = refined.report["stop_reason"]
     else:
         diverse_policy = replace(policy, max_layouts=candidate_limit,
-                                 max_proposals=max(8 * candidate_limit, 16))
+                                 max_proposals=max(8 * candidate_limit, 16)
+                                 if proposal_limit is None else proposal_limit)
         baseline = replace(baseline, layout=baseline_layout)
         def save_search(value):
             if checkpoint_dir is not None:
                 checkpoint_dir.mkdir(parents=True, exist_ok=True)
                 _write_json(checkpoint_dir / "candidate_audit.json", value)
-        search = DiverseSearch(records, config, diverse_policy, baseline, evaluate, save=save_search)
+        if search_policy == "provable":
+            search = search_type(search_policy)(records, config, diverse_policy, baseline, evaluate,
+                save=save_search, max_qubits=max_qubits, max_native_gates=max_native_gates,
+                bound_analysis_limit=bound_analysis_limit, lookahead=lookahead,
+                exploration_interval=exploration_interval, learned_allowed=learned_allowed)
+        else:
+            search = DiverseSearch(records, config, diverse_policy, baseline, evaluate, save=save_search)
         search_report = search.run()
         generation_stop = refinement_stop = search_report["stop_reason"]
     if best is None:

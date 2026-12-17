@@ -49,6 +49,15 @@ def _round_robin(iterators):
                 yield proposal
 
 
+def search_type(policy):
+    if policy == "diverse":
+        return DiverseSearch
+    if policy == "provable":
+        from .provable_search import ProvableSearch
+        return ProvableSearch
+    raise ValueError("Unknown layout-search policy")
+
+
 class DiverseSearch:
     def __init__(self, records, config, policy, baseline, evaluate, *, save=None):
         self.records, self.config, self.policy = records, config, policy

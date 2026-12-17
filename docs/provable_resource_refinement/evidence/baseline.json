@@ -1,0 +1,23 @@
+{
+  "base_sha": "bfadd9772b3b33bcfec7fd4a24ad0d05f9ea527e",
+  "remote_head_verified": true,
+  "branch": "research/provable-resource-refinement",
+  "initial_worktree_status": "CLEAN",
+  "original_checkout_preserved": "fix/adaptive-index-builder with untracked docs/analytical_report",
+  "baseline_verification": {
+    "command": "QNAI_PYTHON=/Users/classroomservices/Quantun_Research/QNAI/.venv/bin/python ./run_qnai.sh verify",
+    "exit_code": 0,
+    "tests": 300,
+    "subtests": 8,
+    "seconds": 73.83,
+    "capture": "Recorded from the initial tool result; raw baseline stdout was not saved"
+  },
+  "implementation_verification": {
+    "command": "QNAI_PYTHON=/Users/classroomservices/Quantun_Research/QNAI/.venv/bin/python ./run_qnai.sh verify",
+    "exit_code": 0,
+    "tests": 375,
+    "subtests": 8,
+    "seconds": 91.46,
+    "log": "full_tests.log"
+  }
+}
