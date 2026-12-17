@@ -3,10 +3,10 @@ import time
 
 import pytest
 
-from qnai.certified_study import arm_settings, main, parse_cases
+from qnai.certified_study import arm_settings, completed_case, main, parse_cases, terminal_status
 from qnai.crossover import canonical, make_workload, source_hashes
 from qnai.profile_cache import circuit_runtime
-from qnai.provable_study import _launch, _read_checked
+from qnai.provable_study import _launch, _read_checked, _save_checked
 from qnli_v3.model import Records
 
 
@@ -24,6 +24,23 @@ def test_study_arms_disclose_identical_primary_and_additional_attribution_budget
     assert control["learned_allowed"] is False
     assert arm_settings("one-step", 16, 8, 3)["effective_budget"] == 16
     assert arm_settings("regression", 16, 8, 3)["fitter"] == "regression"
+
+
+def test_terminal_outcome_retains_attempts_without_calling_expired_groups_complete():
+    attempts = [dict(dataset="books", arm="certified-learned", status="CASE_TIMEOUT"),
+                dict(dataset="books", arm="certified-learned", status="COMPLETE")]
+    assert terminal_status(attempts, False) == "COMPLETE"
+    assert terminal_status(attempts, True) == "TIME_BUDGET_EXHAUSTED"
+    assert terminal_status(attempts[:1], False) == "COMPLETE_WITH_INCOMPLETE_CASES"
+
+
+def test_result_written_before_worker_cap_failure_is_not_a_complete_comparison(tmp_path):
+    result = tmp_path / "result.json"
+    _save_checked(result, dict(status="COMPLETE", objective_native_gates=123))
+    _save_checked(tmp_path / "worker_status.json", dict(status="RSS_LIMIT_EXCEEDED"))
+    assert completed_case(result) is None
+    _save_checked(tmp_path / "worker_status.json", dict(status="COMPLETE"))
+    assert completed_case(result)["objective_native_gates"] == 123
 
 
 @pytest.mark.parametrize("extra", [["--cases", "1000:1"], ["--cases", "1000:16", "1000:16"],

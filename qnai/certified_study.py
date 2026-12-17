@@ -20,6 +20,14 @@ from .profile_cache import circuit_runtime
 PRIMARY = ("separator", "diverse", "provable", "adaptive-exact", "insertion", "exact-post-parent", "certified-learned")
 
 
+def completed_case(path):
+    path = Path(path)
+    status = path.with_name("worker_status.json")
+    if not path.exists() or not status.exists() or base._read_checked(status)["status"] != "COMPLETE":
+        return None
+    return base._read_checked(path)
+
+
 def arm_settings(arm, budget, post_budget, steps):
     settings = dict(effective_budget=budget, steps=steps, learned_allowed=True,
                     search_policy="certified-learned", fitter="bucket", cap_aware=True)
@@ -47,7 +55,8 @@ def arm_settings(arm, budget, post_budget, steps):
 
 def summarize(output):
     output = Path(output)
-    reports = [base._read_checked(p) for p in sorted((output / "cases").glob("*/*/*/*/*/result.json"))]
+    reports = [report for p in sorted((output / "cases").glob("*/*/*/*/*/result.json"))
+               if (report := completed_case(p)) is not None]
     groups = {}
     for report in reports:
         key = report["dataset"], report["records"], report["fanout"], report["cap_mode"], report["repetition"], report["evidence_scope"]
@@ -124,6 +133,16 @@ def parse_cases(values):
     if len(set(pairs)) != len(pairs) or any(len(p) != 2 or p[0] < 1 or p[1] < 2 for p in pairs):
         raise ValueError("Cases must be unique positive RECORDS:FANOUT pairs")
     return pairs
+
+
+def terminal_status(events, expired):
+    if expired:
+        return "TIME_BUDGET_EXHAUSTED"
+    latest = {}
+    for event in events:
+        key = tuple(event.get(name) for name in ("role", "dataset", "records", "fanout", "cap_mode", "arm", "repetition"))
+        latest[key] = event["status"]
+    return "COMPLETE" if all(status == "COMPLETE" for status in latest.values()) else "COMPLETE_WITH_INCOMPLETE_CASES"
 
 
 def main(argv=None):
@@ -222,11 +241,12 @@ def main(argv=None):
         def run_arm(dataset, records, record_path, sample_sha, fanout, cap_mode, arm, cap, scope, repetition=0):
             folder = output / "cases" / (dataset + "_" + scope) / f"{records.n}_{fanout}" / cap_mode / str(repetition) / arm
             result_path = folder / "result.json"
-            if result_path.exists():
-                report = base._read_checked(result_path)
+            if (report := completed_case(result_path)) is not None:
                 if report["source_hashes"] != identity["source_hashes"] or report["records_fingerprint"] != records.fingerprint:
                     raise ValueError("Completed arm provenance changed")
                 return report
+            if result_path.exists():
+                result_path.rename(folder / ("incomplete_result_attempt_" + str(len(events)) + ".json"))
             if time.monotonic() >= deadline:
                 return None
             workload = make_workload(records, args.query_count, args.query_seed)
@@ -244,10 +264,10 @@ def main(argv=None):
                 folder.mkdir(parents=True, exist_ok=True)
                 parent_folder = folder.parent / "adaptive-exact"
                 parent_result = parent_folder / "result.json"
-                if not parent_result.exists():
+                parent = completed_case(parent_result)
+                if parent is None:
                     base._save_checked(folder / "not_run.json", dict(status="NOT_RUN_PARENT_UNAVAILABLE"))
                     return None
-                parent = base._read_checked(parent_result)
                 parent_path = parent_folder / "selected_snapshot.json"
                 job.update(initial_parent=str(parent_path), initial_parent_sha256=hashlib.sha256(parent_path.read_bytes()).hexdigest(),
                     parent_construction=dict(arm="adaptive-exact", evaluations=parent["effective_evaluations"],
@@ -265,7 +285,7 @@ def main(argv=None):
                 raise KeyboardInterrupt()
             if event["status"] == "FAILED":
                 raise RuntimeError("Worker failed; stop for correctness review: " + str(folder))
-            return base._read_checked(result_path) if result_path.exists() else None
+            return completed_case(result_path)
         schedule = [(8, cases[0][1], "packaged_real_preflight"), *([] if args.smoke else
                     [(n, f, "real_nested_pilot") for n, f in cases])]
         for count, fanout, scope in schedule:
@@ -279,8 +299,8 @@ def main(argv=None):
                     checkpoint("TIME_BUDGET_EXHAUSTED")
                     return 0
                 if scope != "packaged_real_preflight" and count >= 10000 and (
-                        deadline - time.monotonic() < 3 * args.case_timeout or any(
-                            e["status"] != "COMPLETE" for e in events if e.get("arm") in PRIMARY)):
+                        deadline - time.monotonic() < 3 * args.case_timeout or
+                        terminal_status([e for e in events if e.get("arm") in PRIMARY], False) != "COMPLETE"):
                     events.append(dict(dataset=dataset, records=count, fanout=fanout,
                         status="NOT_RUN_MATCHED_GROUP_TIME_OR_SMALL_PARITY_LIMIT"))
                     checkpoint("RUNNING")
@@ -294,7 +314,7 @@ def main(argv=None):
                 for arm in PRIMARY:
                     run_arm(dataset, records, record_path, sample_sha, fanout, "wide", arm, args.max_qubits, scope)
                 group = output / "cases" / (dataset + "_" + scope) / f"{count}_{fanout}" / "wide/0"
-                if scope == "packaged_real_preflight" and not all((group / arm / "result.json").exists() for arm in PRIMARY):
+                if scope == "packaged_real_preflight" and not all(completed_case(group / arm / "result.json") for arm in PRIMARY):
                     checkpoint("PACKAGED_PREFLIGHT_INCOMPLETE")
                     return 1
                 if scope == "real_nested_pilot" and (count, fanout) in ablations:
@@ -302,8 +322,8 @@ def main(argv=None):
                         run_arm(dataset, records, record_path, sample_sha, fanout, "wide", arm, args.max_qubits, scope)
                 if scope == "real_nested_pilot" and (count, fanout) in capped:
                     balanced = group / "separator/result.json"
-                    if balanced.exists():
-                        cap = base._read_checked(balanced)["peak_qubits"]
+                    if (balanced_report := completed_case(balanced)) is not None:
+                        cap = balanced_report["peak_qubits"]
                         for arm in ("adaptive-exact", "insertion", "exact-post-parent", "certified-learned"):
                             run_arm(dataset, records, record_path, sample_sha, fanout, "strict", arm, cap, scope)
                         if (count, fanout) in ablations:
@@ -313,7 +333,7 @@ def main(argv=None):
                         for arm in ("adaptive-exact", "certified-learned"):
                             run_arm(dataset, records, record_path, sample_sha, fanout, "wide", arm,
                                     args.max_qubits, "cold_timing_replica", repetition)
-        checkpoint("COMPLETE" if all(e["status"] == "COMPLETE" for e in events) else "COMPLETE_WITH_INCOMPLETE_CASES")
+        checkpoint(terminal_status(events, time.monotonic() >= deadline))
         return 0
     except BaseException as error:
         base._save_checked(output / "failure.json", dict(error_type=type(error).__name__, reason=str(error)))
