@@ -171,8 +171,12 @@ def test_unsound_interval_fails_loudly():
     records = Records((0, 1), key_width=1)
     snapshot = build_snapshot(records, learned=False)
     bounds = ResourceModel(records, epsilon=snapshot.config.epsilon).analyze(snapshot)
-    actual = {"operations": {name: dict(native_gates=value["native_gates"]["lower"], peak_qubits=100)
-                              for name, value in bounds["operations"].items()}}
+    actual = {"operations": {}}
+    for name, build in (("point", build_point), ("range", build_range)):
+        with counting_backend():
+            query = build(snapshot)
+        actual["operations"][name] = count_resources(query, epsilon=query.metadata.get(
+            "preparation", {}).get("native_synthesis_error_allowance", snapshot.config.epsilon), depth_work_limit=0)
     validate_actual(bounds, actual)
     corrupted = deepcopy(bounds)
     corrupted["operations"]["point"]["native_gates"]["upper"] -= 1

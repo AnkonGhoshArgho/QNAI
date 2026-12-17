@@ -198,6 +198,10 @@ class CertifiedLearnedSearch(DiverseSearch):
             s["peak_qubits"] <= r["peak_qubits"] and (s["objective_native_gates"] < r["objective_native_gates"] or
             s["peak_qubits"] < r["peak_qubits"]) for s in rows)]
         priority = rows[:1]
+        if rows:
+            lowest_qubits = min(rows, key=lambda r: (r["peak_qubits"], r["objective_native_gates"], r["canonical_layout_identifier"]))
+            if lowest_qubits not in priority:
+                priority.append(lowest_qubits)
         for learned in (False, True):
             match = next((r for r in rows if bool(r["learned_nodes"]) == learned), None)
             if match is not None and match not in priority:
@@ -205,7 +209,7 @@ class CertifiedLearnedSearch(DiverseSearch):
         for row in pareto + rows:
             if row not in priority:
                 priority.append(row)
-        return [self.snapshots[r["canonical_layout_identifier"]] for r in priority[:max(2, self.lookahead)]]
+        return [self.snapshots[r["canonical_layout_identifier"]] for r in priority[:max(4, self.lookahead)]]
 
     def _learned_variants(self, snapshot, step):
         parent = candidate_identity(snapshot)

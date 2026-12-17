@@ -14,6 +14,7 @@ from qnli_v3.resources import NATIVE_BASIS, _ccx_template
 from .counting import counting_backend, count_resources
 from .profile_cache import circuit_runtime, circuit_sources
 from .resource_refinement import digest, stage_plan, stage_plans
+from .allocation_bounds import allocation_events, interface_trace, replay_allocations
 
 
 PROVED_KERNEL_SOURCES = {'qnai/counting.py': 'b2d7852c982021cb7548bf459d7a7759319b6499acf513ce776e0f66adf3fb69',
@@ -108,7 +109,8 @@ def stage_fragment(snapshot, depth):
         prefix = emitter.alloc(plan["prefix_width"])
         result = emitter.alloc(plan["result_width"])
         control = emitter.alloc(1)
-        with _probe_trace(probes):
+        allocations = []
+        with _probe_trace(probes), allocation_events(allocations, emitter):
             metadata = shared.shared_frontier_rank(emitter, snapshot, depth, threshold, prefix,
                                                   result, controls=control)
     logical = emitter.qc.count_ops()
@@ -161,6 +163,7 @@ def stage_fragment(snapshot, depth):
         nonprobe_native_gates=nonprobe, probes=probe_rows,
         adjoint_native_gates_diagnostic=inverse,
         fragment_physical_qubits=emitter.qc.num_qubits,
+        allocation_events=allocations,
         qubit_scope="Isolated fragment allocation, not a full-operation peak certificate",
         accounting_method="Actual integer stage templates and closed direct-QROM decoder statistics")
 
@@ -172,11 +175,11 @@ class ResourceModel:
         self.memory = dict(MEMORY if memory is None else memory)
         self.preparation = preparation
         hashes = source_hashes()
-        self.context = dict(format="qnai.resource_fragment_model.v2",
+        self.context = dict(format="qnai.resource_fragment_model.v3",
             records=records.fingerprint, epsilon=epsilon, memory=self.memory, preparation=preparation,
             circuit_sources=circuit_sources(hashes), runtime=circuit_runtime(),
             bound_sources={name: hashes[name] for name in ("qnai/resource_bounds.py",
-                "qnai/resource_refinement.py") if name in hashes})
+                "qnai/resource_refinement.py", "qnai/allocation_bounds.py") if name in hashes})
         self.context["toffoli_native_operations"] = dict(_ccx_template().count_ops())
         self.context["proved_kernel_sources"] = dict(PROVED_KERNEL_SOURCES)
         self.context_id = digest(self.context)
@@ -184,6 +187,8 @@ class ResourceModel:
         self.fragments = {}
         self.hits = self.misses = self.analyses = 0
         self.shell_seconds = self.fragment_seconds = self.analysis_seconds = 0.0
+        self.allocation_traces = {}
+        self.allocation_seconds = 0.0
 
     def _shells(self, snapshot):
         if self.shells is not None:
@@ -248,6 +253,13 @@ class ResourceModel:
             ledgers.append(self.fragments[identity])
         operations = {}
         for name, multiplicity in (("point", 2), ("range", 4)):
+            allocation_start = time.perf_counter()
+            shape = name, snapshot.height, tuple(snapshot.path_widths)
+            if shape not in self.allocation_traces:
+                self.allocation_traces[shape] = interface_trace(snapshot, name, self.memory, self.epsilon)
+            allocation = replay_allocations(self.allocation_traces[shape],
+                                           {row["plan"]["depth"]: row for row in ledgers})
+            self.allocation_seconds += time.perf_counter() - allocation_start
             shell = shells[name]
             native = Counter(shell["metrics"]["native_operations"])
             logical = Counter(shell["metrics"]["logical_operations"])
@@ -259,7 +271,9 @@ class ResourceModel:
             operations[name] = dict(native_gates=interval(native.total(), native.total()),
                 logical_gates=interval(logical.total(), logical.total()),
                 t_count=interval(native["t"] + native["tdg"], native["t"] + native["tdg"]),
-                peak_qubits=interval(shell["public_qubits"]), native_operations=dict(native),
+                peak_qubits=interval(allocation["circuit_logical_width"], allocation["circuit_logical_width"]),
+                peak_live_qubits=interval(allocation["peak_live_qubits"], allocation["peak_live_qubits"]),
+                allocation=allocation, native_operations=dict(native),
                 components=dict(components), circuit_depth=None, t_depth=None,
                 stage_multiplicity=multiplicity, nonstage_native_gates=shell["metrics"]["native_gates"],
                 range_synthesis_bound=shell["metrics"]["synthesis_operator_error_bound"],
@@ -272,7 +286,7 @@ class ResourceModel:
             objective=interval(objective, objective), operations=operations, stages=ledgers,
             pre_full_evaluation=True, analysis_seconds=elapsed,
             fragment_cache_hits=self.hits, fragment_cache_misses=self.misses,
-            peak_qubit_scope="Only public-wire lower bounds; full evaluator required for peak feasibility",
+            peak_qubit_scope="Exact circuit logical width by allocator replay; distinct from simultaneous live/physical qubits",
             proof="G_point=I_point+2*sum(stage); G_range=I_range+4*sum(stage)",
             shell_scope="Dataset/width/epsilon invariant; not a candidate query execution")
         report["certificate_id"] = digest({k: v for k, v in report.items()
@@ -283,6 +297,7 @@ class ResourceModel:
         return dict(context_id=self.context_id, analyses=self.analyses, fragment_cache_hits=self.hits,
             fragment_cache_misses=self.misses, fragment_seconds=self.fragment_seconds,
             shell_seconds=self.shell_seconds, analysis_seconds=self.analysis_seconds,
+            allocation_seconds=self.allocation_seconds, allocation_interface_skeletons=len(self.allocation_traces),
             full_candidate_circuits_constructed_for_prediction=0,
             fixed_nonexecuting_operation_shells=0 if self.shells is None else 2)
 
@@ -313,14 +328,19 @@ def resource_certificate(bounds, reference, *, reference_id, max_qubits=None, ma
     else:
         status, reason = "UNDECIDED", "Intervals overlap or a changed contribution is unbounded"
     infeasible = []
+    proved_feasible = bool(bounds["operations"])
     for name, row in bounds["operations"].items():
         if max_native_gates and row["native_gates"]["lower"] > max_native_gates:
             infeasible.append(name + ": native-gate cap")
         if max_qubits is not None and row["peak_qubits"]["lower"] > max_qubits:
             infeasible.append(name + ": public qubits exceed cap")
+        if max_qubits is not None and (row["peak_qubits"]["upper"] is None or row["peak_qubits"]["upper"] > max_qubits):
+            proved_feasible = False
+        if max_native_gates and (row["native_gates"]["upper"] is None or row["native_gates"]["upper"] > max_native_gates):
+            proved_feasible = False
     return dict(format="qnai.resource_savings_certificate.v2", status=status, reason=reason,
         reference_id=reference_id, reference_objective=parent, candidate_objective=candidate,
-        savings=savings, feasibility="PROVEN_INFEASIBLE" if infeasible else "UNKNOWN_PEAK_QUBITS",
+        savings=savings, feasibility="PROVEN_INFEASIBLE" if infeasible else "PROVEN_FEASIBLE" if proved_feasible else "UNKNOWN_PEAK_QUBITS",
         infeasibility_reasons=infeasible, bounds_certificate=bounds.get("certificate_id"),
         pre_full_evaluation=True,
         scope="Gate objective only. No Pareto, latency, global pruning or feasibility claim.")
@@ -337,8 +357,11 @@ def validate_actual(bounds, actual):
         if value < limit["lower"] or (limit["upper"] is not None and value > limit["upper"]):
             raise AssertionError(f"Unsound resource bound for {name}: {limit} excludes {value}")
         q = actual["operations"][name]["peak_qubits"]
-        if q < predicted["peak_qubits"]["lower"]:
-            raise AssertionError("Unsound public-qubit lower bound")
+        if q < predicted["peak_qubits"]["lower"] or (predicted["peak_qubits"]["upper"] is not None and q > predicted["peak_qubits"]["upper"]):
+            raise AssertionError("Unsound circuit logical-qubit interval")
+        if "peak_live_qubits" in predicted and "peak_live_qubits" in actual["operations"][name]:
+            if actual["operations"][name]["peak_live_qubits"] != predicted["peak_live_qubits"]["lower"]:
+                raise AssertionError("Unsound simultaneous-live-qubit replay")
         for field in ("logical_gates", "t_count"):
             if field in actual["operations"][name]:
                 limit = predicted[field]

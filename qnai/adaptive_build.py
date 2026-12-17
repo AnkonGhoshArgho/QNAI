@@ -138,7 +138,7 @@ def select_snapshot(records, *, fanout, leaf_capacity, precision, epsilon,
             metrics = profile["metrics"]
             operations[name] = {key: metrics[key] for key in ("native_gates", "peak_qubits", "component_native_gates")}
             if search_policy == "certified-learned":
-                operations[name].update({key: metrics[key] for key in ("logical_gates", "t_count", "native_operations")})
+                operations[name].update({key: metrics[key] for key in ("logical_gates", "t_count", "native_operations", "peak_live_qubits")})
             profiles[name] = profile
             notify("saved_" + name, layout=identity, source=layout.name,
                    native_gates=metrics["native_gates"], peak_qubits=metrics["peak_qubits"])
