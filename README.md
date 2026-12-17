@@ -1,4 +1,9 @@
-# QNAI — Quantum Native Adaptive Index
+# QNAI - Quantum Native Adaptive Index
+
+The [certified learned-refinement research record](docs/certified_learned_refinement/README.md)
+documents the v2 compiled-stage identity repair. The earlier v1 resource identity
+can collide for valid irregular trees and must not be treated as a general sound
+certificate. Historical pilot evidence is preserved with its original scope.
 
 QNAI builds a static adaptive index and compiles its queries into fully coherent
 Qiskit circuits. It supports exact point lookup and inclusive range queries that

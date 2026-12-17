@@ -240,7 +240,8 @@ class ProvableSearch(DiverseSearch):
         for row in self.proposals:
             status = row.get("resource_certificate", {}).get("status", "NOT_ANALYZED")
             counts[status] = counts.get(status, 0) + 1
-        return dict(format="qnai.provable_search.v1", policy=self.policy.to_dict(),
+        return dict(format="qnai.provable_search.v2", compiled_identity_format="qnai.compiled_stage_identity.v2",
+            policy=self.policy.to_dict(),
             proposals=self.proposals, proposal_count=len(self.proposals),
             model_fit_evaluations=self.model_fits, evaluation_count=len(self.costed),
             certified_layout_count=sum(row["certification_status"] == "PASS" for row in self.proposals),

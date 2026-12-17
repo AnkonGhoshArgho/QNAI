@@ -105,6 +105,8 @@ def export(study, output):
         search = selection["search"]
         totals["fully_evaluated_candidates"] += len(selection["candidates"])
         for stage_id, ledger in search.get("stage_registry", {}).items():
+            if ledger["plan"].get("format") != "qnai.compiled_stage_plan.v2":
+                raise ValueError("Legacy stage identity requires fresh revalidation, not relabeling")
             identity = search["resource_model"]["context_id"], stage_id
             if identity in registry and registry[identity]["ledger"] != ledger:
                 raise AssertionError("A frozen fragment identity has conflicting costs")
@@ -266,6 +268,7 @@ def export(study, output):
     native = json.loads((study / "preflight/native_validation/validation.json").read_text())
     _save_checked(output / "native_validation.json", native)
     provenance = dict(study_manifest=manifest, runtime=runtime,
+        compiled_identity_format="qnai.compiled_stage_identity.v2",
         original_case_sha256=hashes,
         original_checkpoint_sha256=checkpoint_hashes,
         export_script_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),

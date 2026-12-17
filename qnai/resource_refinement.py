@@ -3,6 +3,8 @@ import json
 from dataclasses import replace
 
 from qnli_v3.model import TreeSpec
+from qnli_v3.memory import prepare_qrom
+from qnli_v3.shared import _prefix_value
 
 
 def digest(value):
@@ -74,8 +76,45 @@ def stage_plan(snapshot, depth, target_rounds=None):
     target = max(0, rounds - 1) if target_rounds is None else _natural(target_rounds, "target_rounds")
     blockers = [rows[i]["node_id"] for i in blocker_indices(
         [row["correction_bound"] for row in rows], target)]
-    plan = dict(format="qnai.compiled_stage_plan.v1", depth=depth, terminal=terminal,
+    field_widths = [coefficient_width, numerator_width, error_width, error_width,
+                    result_width, result_width, 1]
+    descriptors, keys = {}, {}
+    for row, (digits, node) in zip(rows, frontier):
+        address = _prefix_value(digits, snapshot.path_widths)
+        row["encoded_catalog_address"] = address
+        values = [row["coefficient"], row["intercept"], *row["errors"], node.m,
+                  node.start if terminal else 0, 1]
+        word, shift = 0, 0
+        for value, width in zip(values, field_widths):
+            word |= (value % (1 << width)) << shift
+            shift += width
+        if address in descriptors:
+            raise ValueError("Compiled frontier has duplicate encoded addresses")
+        descriptors[address] = word
+        keys.update({address | (index << sum(snapshot.path_widths[:depth])):
+                     int(key) | (1 << snapshot.records.key_width)
+                     for index, key in enumerate(node.table)})
+    def catalog(values, address_width, word_width):
+        table = prepare_qrom(values)
+        table.validate(address_width, word_width)
+        return table.metadata(address_width, word_width, 1, "direct")
+    catalogs = dict(descriptors=catalog(descriptors, sum(snapshot.path_widths[:depth]),
+                                       widths["descriptor"]),
+                    keys=catalog(keys, sum(snapshot.path_widths[:depth]) + result_width + 1,
+                                 snapshot.records.key_width + 1))
+    compiled = dict(format="qnai.compiled_stage_identity.v2", terminal=terminal,
+        prefix_widths=list(snapshot.path_widths[:depth]), result_width=result_width,
+        key_width=snapshot.records.key_width, copy_control_width=1,
+        common_fractional_precision=fractional, separator_only=separator_only, widths=widths,
+        maximum_correction_keys=maximum,
+        catalogs={name: dict(table_id=value["table_id"], address_bits=value["address_bits"],
+                            word_bits=value["word_bits"]) for name, value in catalogs.items()},
+        kernel=dict(access="direct", compression="raw", correction="binary", traversal="path",
+                    lookup="direct", backend="shared"))
+    plan = dict(format="qnai.compiled_stage_plan.v2", depth=depth, terminal=terminal,
         prefix_width=sum(snapshot.path_widths[:depth]), result_width=result_width,
+        prefix_widths=list(snapshot.path_widths[:depth]), catalogs=catalogs,
+        compiled_identity=compiled,
         key_width=snapshot.records.key_width, common_fractional_precision=fractional,
         separator_only=separator_only, widths=widths, frontier=rows,
         maximum_correction_keys=maximum, binary_probe_rounds=rounds,
@@ -86,7 +125,7 @@ def stage_plan(snapshot, depth, target_rounds=None):
                                  else row["transformations"]["split"])))
                           for row in rows if row["node_id"] in blockers],
         scope="Shared descriptor, direct QROM, raw keys, binary correction, path traversal")
-    plan["stage_id"] = digest(plan)
+    plan["stage_id"] = digest(compiled)
     return plan
 
 

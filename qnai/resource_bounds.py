@@ -132,6 +132,9 @@ def stage_fragment(snapshot, depth):
     categories = Counter()
     qrom_intervals = []
     for event in getattr(emitter, "memory_events", []):
+        expected_catalog = plan["catalogs"][event["category"]]
+        if any(event[key] != expected_catalog[key] for key in ("table_id", "address_bits", "word_bits")):
+            raise AssertionError("Compiled catalog identity differs from emitter: " + event["category"])
         costs = native_integer_counts(emitter.qc.data.counts(event["start"], event["end"]))
         categories["descriptor_qrom" if event["category"] == "descriptors" else "key_qrom"] += costs.total()
         qrom_intervals.append((event["start"], event["end"]))
@@ -169,7 +172,7 @@ class ResourceModel:
         self.memory = dict(MEMORY if memory is None else memory)
         self.preparation = preparation
         hashes = source_hashes()
-        self.context = dict(format="qnai.resource_fragment_model.v1",
+        self.context = dict(format="qnai.resource_fragment_model.v2",
             records=records.fingerprint, epsilon=epsilon, memory=self.memory, preparation=preparation,
             circuit_sources=circuit_sources(hashes), runtime=circuit_runtime(),
             bound_sources={name: hashes[name] for name in ("qnai/resource_bounds.py",
@@ -223,7 +226,7 @@ class ResourceModel:
         self.analyses += 1
         if (not supported(self.memory, self.preparation)
                 or any(hashes.get(name) != value for name, value in PROVED_KERNEL_SOURCES.items())):
-            return dict(format="qnai.resource_bounds.v1", status="UNSUPPORTED",
+            return dict(format="qnai.resource_bounds.v2", status="UNSUPPORTED",
                 reason="No proof for this kernel configuration or changed frozen compiler source contract",
                 context=self.context, snapshot_hash=snapshot.snapshot_hash,
                 objective=interval(), operations={}, stages=[], pre_full_evaluation=True)
@@ -232,6 +235,10 @@ class ResourceModel:
         for plan in stage_plans(snapshot):
             identity = plan["stage_id"]
             if identity in self.fragments:
+                cached = self.fragments[identity]
+                if (cached["plan"].get("format") != "qnai.compiled_stage_plan.v2" or
+                        cached["plan"]["compiled_identity"] != plan["compiled_identity"]):
+                    raise ValueError("Stage-cache compiled identity mismatch; refusing fragment reuse")
                 self.hits += 1
             else:
                 self.misses += 1
@@ -260,7 +267,7 @@ class ResourceModel:
         objective = sum(row["native_gates"]["lower"] for row in operations.values())
         elapsed = time.perf_counter() - started
         self.analysis_seconds += elapsed
-        report = dict(format="qnai.resource_bounds.v1", status="CERTIFIED_EXACT_GATE_LEDGER",
+        report = dict(format="qnai.resource_bounds.v2", status="CERTIFIED_EXACT_GATE_LEDGER",
             context=self.context, context_id=self.context_id, snapshot_hash=snapshot.snapshot_hash,
             objective=interval(objective, objective), operations=operations, stages=ledgers,
             pre_full_evaluation=True, analysis_seconds=elapsed,
@@ -281,6 +288,10 @@ class ResourceModel:
 
 
 def resource_certificate(bounds, reference, *, reference_id, max_qubits=None, max_native_gates=0):
+    if bounds.get("format", "qnai.resource_bounds.v2") != "qnai.resource_bounds.v2":
+        raise ValueError("Incompatible resource-bound schema; recompute a v2 compiled identity")
+    if reference is not None and reference.get("format", "qnai.resource_bounds.v2").startswith("qnai.resource_bounds.") and reference.get("format", "qnai.resource_bounds.v2") != "qnai.resource_bounds.v2":
+        raise ValueError("Incompatible reference-bound schema; recompute a v2 compiled identity")
     if reference is None:
         parent = None
     elif "objective" in reference:
@@ -307,7 +318,7 @@ def resource_certificate(bounds, reference, *, reference_id, max_qubits=None, ma
             infeasible.append(name + ": native-gate cap")
         if max_qubits is not None and row["peak_qubits"]["lower"] > max_qubits:
             infeasible.append(name + ": public qubits exceed cap")
-    return dict(format="qnai.resource_savings_certificate.v1", status=status, reason=reason,
+    return dict(format="qnai.resource_savings_certificate.v2", status=status, reason=reason,
         reference_id=reference_id, reference_objective=parent, candidate_objective=candidate,
         savings=savings, feasibility="PROVEN_INFEASIBLE" if infeasible else "UNKNOWN_PEAK_QUBITS",
         infeasibility_reasons=infeasible, bounds_certificate=bounds.get("certificate_id"),
@@ -316,6 +327,8 @@ def resource_certificate(bounds, reference, *, reference_id, max_qubits=None, ma
 
 
 def validate_actual(bounds, actual):
+    if bounds.get("format", "qnai.resource_bounds.v2") != "qnai.resource_bounds.v2":
+        raise ValueError("Incompatible resource-bound schema; fresh bounds are required")
     if bounds["status"] == "UNSUPPORTED":
         return
     for name, predicted in bounds["operations"].items():
