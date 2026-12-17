@@ -9,6 +9,7 @@ from .layout_search import DiverseSearch, _map, _round_robin
 from .provable_search import ProvableSearch
 from .resource_bounds import ResourceModel, interval, resource_certificate, validate_actual
 from .resource_refinement import coordinated_proposals, correction_bound, digest, stage_plans
+from .bucket_fit import fit_bucket
 
 
 def candidate_identity(snapshot):
@@ -42,10 +43,10 @@ def with_models(snapshot, replacements, family="regression"):
 class CertifiedLearnedSearch(DiverseSearch):
     def __init__(self, records, config, policy, baseline, evaluate, *, save=None, max_qubits=None,
                  max_native_gates=0, bound_analysis_limit=None, lookahead=None, learned_allowed=True,
-                 separator_budget=None, fixed_topology=False, fitter_mode="regression", cap_aware=True,
+                 separator_budget=None, fixed_topology=False, fitter_mode="bucket", cap_aware=True,
                  exploration_interval=4):
         super().__init__(records, config, policy, baseline, evaluate, save=save)
-        if fitter_mode != "regression":
+        if fitter_mode not in ("regression", "bucket"):
             raise ValueError("Unknown certified fitter")
         self.fitter_mode, self.fixed_topology, self.cap_aware = fitter_mode, fixed_topology, cap_aware
         self.max_qubits, self.max_native_gates, self.learned_allowed = max_qubits, max_native_gates, learned_allowed
@@ -63,6 +64,8 @@ class CertifiedLearnedSearch(DiverseSearch):
         self.bound_validations = self.false_certifications = 0
         self.phase_counts = {}
         self.parent_generations = []
+        self.bucket_fits = {}
+        self.constraint_trials = self.constraint_pairs = self.constant_rejections = 0
 
     def _record(self, source, details, phase):
         if len(self.proposals) >= self.policy.max_proposals:
@@ -220,13 +223,27 @@ class CertifiedLearnedSearch(DiverseSearch):
                     blockers=[r["node_id"] for r in blockers], fitter=self.fitter_mode,
                     topology="fixed", target_is_guaranteed=False)
                 overrides = {}
+                alternatives = {}
                 started = time.perf_counter()
                 try:
                     for row in blockers:
                         node = nodes[tuple(row["node_prefix"])]
-                        model = self.best_model(node.table, node.owned)
-                        if min(node.m, model.e_high - model.e_low) < 1 << target:
-                            overrides[node.prefix] = model
+                        if self.fitter_mode == "bucket":
+                            key = node.table, node.owned, target
+                            if key not in self.bucket_fits:
+                                fitted = fit_bucket(node.table, node.owned, self.records.key_width, target,
+                                                    reserve=self.reserve_fits)
+                                self.bucket_fits[key] = fitted
+                                self.constraint_trials += fitted["trials"]
+                                self.constraint_pairs += fitted["pairs"]
+                                self.constant_rejections += fitted["constant_rejections"]
+                            models = self.bucket_fits[key]["candidates"]
+                        else:
+                            models = [self.best_model(node.table, node.owned)]
+                        models = [model for model in models if min(node.m, model.e_high - model.e_low) < 1 << target]
+                        if models:
+                            alternatives[node.prefix] = models
+                            overrides[node.prefix] = models[0]
                 except _BudgetExhausted as error:
                     rejected = self._record("learned_bucket_cohort", details, "learned_optimization")
                     if rejected is not None:
@@ -241,9 +258,11 @@ class CertifiedLearnedSearch(DiverseSearch):
                     if rejected is not None:
                         rejected.update(status="REJECTED_TARGET", reason="NO_FITTED_BLOCKER_CROSSES_TARGET_BUCKET")
                     continue
-                changed = with_models(snapshot, overrides)
-                self._submit(changed, "learned_bucket_cohort", details, "learned_optimization")
-                yield None
+                for variant in range(min(3, max(map(len, alternatives.values())))):
+                    overrides = {prefix: models[min(variant, len(models) - 1)] for prefix, models in alternatives.items()}
+                    changed = with_models(snapshot, overrides, family=self.fitter_mode)
+                    self._submit(changed, "learned_bucket_cohort", dict(details, coefficient_alternative=variant), "learned_optimization")
+                    yield None
 
     def run(self):
         self._submit(self.baseline, "separator_fallback", {}, "separator_construction")
@@ -322,4 +341,7 @@ class CertifiedLearnedSearch(DiverseSearch):
             fitting_seconds=self.fit_seconds, complete_evaluation_seconds=self.evaluation_seconds,
             elapsed_seconds=time.perf_counter() - self.started,
             inherited_resource_groups="Not used; complete compiled-stage cohorts replace inherited filtered neighborhoods",
+            coefficient_constraint_trials=self.constraint_trials, coefficient_constraint_pairs=self.constraint_pairs,
+            intentional_constant_policy="Disabled; bucket fitter requires varying true ranks and predictions",
+            constant_model_rejections=self.constant_rejections,
             guarantee="Full evaluator selects feasible winner; no guarantee of learned benefit or global optimality")

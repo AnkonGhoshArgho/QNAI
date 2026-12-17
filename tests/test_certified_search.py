@@ -31,9 +31,10 @@ def test_model_intervention_roundtrips_and_changes_canonical_frozen_identity():
         with_models(base, {(): replace(model, e_low=model.e_low - 1)})
 
 
-def test_separator_phase_reserves_learned_interventions_and_refreshes_parents():
+@pytest.mark.parametrize("fitter", ["regression", "bucket"])
+def test_separator_phase_reserves_learned_interventions_and_refreshes_parents(fitter):
     records = Records(tuple(range(0, 48, 4)), key_width=6)
-    snapshot, report = select(records)
+    snapshot, report = select(records, fitter_mode=fitter)
     search = report["search"]
     assert len(report["candidates"]) <= 8
     assert search["separator_phase_evaluations"] <= 4

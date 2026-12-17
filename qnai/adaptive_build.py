@@ -19,7 +19,7 @@ def select_snapshot(records, *, fanout, leaf_capacity, precision, epsilon,
                     progress=None, baseline_rows=None, search_policy="diverse",
                     cost_cache_dir=None, reuse_profile=None, proposal_limit=None,
                     bound_analysis_limit=None, lookahead=None, exploration_interval=4,
-                    learned_allowed=True, fitter_mode="regression", separator_budget=None,
+                    learned_allowed=True, fitter_mode="bucket", separator_budget=None,
                     fixed_topology=False, cap_aware=True, initial_snapshot=None):
     from .crossover import MEMORY, fingerprint, source_hashes, validate_classical, validate_widths
 
