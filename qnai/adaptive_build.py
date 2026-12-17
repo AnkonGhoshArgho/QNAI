@@ -1,0 +1,162 @@
+from dataclasses import replace
+from pathlib import Path
+import json
+import time
+
+from qnli_v3.adaptive import AdaptivePolicy, generate_layouts, refine_layouts
+from qnli_v3.circuits import build_point, build_range
+from qnli_v3.model import BuilderConfig, build_snapshot, layout_from_snapshot
+from qnli_v3.planner import _write_json
+
+from .counting import count_resources, counting_backend
+
+
+def select_snapshot(records, *, fanout, leaf_capacity, precision, epsilon,
+                    candidate_limit, model_fit_limit, refinement_steps,
+                    max_qubits, max_native_gates, workload, checkpoint_dir=None,
+                    progress=None, baseline_rows=None):
+    from .crossover import MEMORY, fingerprint, source_hashes, validate_classical, validate_widths
+
+    if candidate_limit < 1 or model_fit_limit < 1 or refinement_steps < 0:
+        raise ValueError("Adaptive work budgets must be positive, with nonnegative refinement steps")
+    config = BuilderConfig(fanouts=(fanout,), leaf_capacity=leaf_capacity,
+                          precisions=(precision,), epsilon=epsilon, precision_policy="auto")
+    revision = fingerprint(source_hashes())
+    records_id = records.fingerprint
+    context = fingerprint(dict(revision=revision, records=records_id, workload=workload,
+        config=config.to_dict(), candidate_limit=candidate_limit, model_fit_limit=model_fit_limit,
+        refinement_steps=refinement_steps, max_qubits=max_qubits, max_native_gates=max_native_gates,
+        memory=MEMORY))
+    checkpoint_dir = Path(checkpoint_dir) if checkpoint_dir is not None else None
+    evaluated, cache = [], {}
+    best, best_key, best_profiles = None, None, None
+    baseline_profiles = {}
+    certified = {}
+
+    def notify(stage, **details):
+        if progress is not None:
+            progress(dict(stage=stage, completed_candidates=len(evaluated), candidate_limit=candidate_limit, **details))
+
+    notify("building_separator")
+    baseline = build_snapshot(records, config=config, learned=False)
+    baseline_layout = layout_from_snapshot(baseline, name="separator_fallback")
+    if baseline_rows:
+        expected = dict(records_fingerprint=records_id, workload_fingerprint=workload["fingerprint"],
+            snapshot_hash=baseline.snapshot_hash, source_revision_id=revision, memory_backend=MEMORY,
+            application_epsilon=epsilon, key_width=records.key_width, payload_width=records.payload_width,
+            n=records.n, fanout=fanout, architecture="separator", correctness_status="PASS")
+        for operation in ("point", "range"):
+            row = baseline_rows[operation]
+            if any(row.get(key) != value for key, value in expected.items()) or row.get("operation") != operation or row.get("status") != "COUNTED_VALIDATED":
+                raise ValueError("Refusing an unmatched separator cache")
+            baseline_profiles[operation] = {key: row[key] for key in ("metrics", "query_metadata", "arithmetic", "layout")}
+            baseline_profiles[operation]["cache_source"] = "matched_separator_result"
+
+    def evaluate(layout, supplied_snapshot=None):
+        nonlocal best, best_key, best_profiles
+        identity = fingerprint(layout.root.to_dict())
+        if identity in cache:
+            return cache[identity]
+        if len(evaluated) >= candidate_limit:
+            return dict(status="REJECTED", reason="GLOBAL_CANDIDATE_EVALUATION_BUDGET")
+        notify("validating_candidate", layout=identity, source=layout.name)
+        snapshot = baseline if layout.root == baseline_layout.root else (
+            replace(supplied_snapshot, config=config, layout=layout) if supplied_snapshot is not None else
+            build_snapshot(records, config=config, layout=layout))
+        validation = validate_classical(snapshot, workload, compact=True)
+        operations, profiles = {}, {}
+        for name, build in (("point", build_point), ("range", build_range)):
+            path = checkpoint_dir / identity / f"{name}.json" if checkpoint_dir is not None else None
+            profile = baseline_profiles.get(name) if layout.root == baseline_layout.root else None
+            if profile is None and path is not None and path.exists():
+                saved = json.loads(path.read_text())
+                checksum = saved.pop("checksum", None)
+                if checksum != fingerprint(saved) or saved.get("context") != context or saved.get("layout") != identity or saved.get("operation") != name:
+                    raise ValueError("Refusing an incompatible or corrupted candidate checkpoint")
+                profile = saved["profile"]
+                profile["cache_source"] = "candidate_checkpoint"
+            notify("reusing_" + name if profile is not None else "counting_" + name,
+                   layout=identity, source=layout.name, tree_height=snapshot.height, node_count=len(snapshot.nodes))
+            if profile is None:
+                started = time.perf_counter()
+                with counting_backend():
+                    query = build(snapshot, **MEMORY)
+                emission = time.perf_counter() - started
+                widths = validate_widths(snapshot, query.metadata.get("rank", {}).get("stages", []))
+                allowance = query.metadata.get("preparation", {}).get("native_synthesis_error_allowance", epsilon)
+                metrics = count_resources(query, epsilon=allowance, depth_work_limit=0)
+                profile = dict(metrics=metrics, arithmetic=widths, query_metadata=query.metadata,
+                    memory_events=getattr(query.emitter, "memory_events", []),
+                    emission_seconds=emission,
+                    qrom_emission_seconds=getattr(query.emitter, "qrom_emission_seconds", 0.0),
+                    cache_source="candidate_evaluation")
+                del query
+            error = profile["query_metadata"].get("preparation", {}).get("logical_state_error_bound", 0) + profile["metrics"]["synthesis_operator_error_bound"]
+            if error > epsilon:
+                raise ValueError("Adaptive candidate exceeds the range-state error allowance")
+            if path is not None:
+                saved = dict(context=context, layout=identity, operation=name, profile=profile)
+                saved["checksum"] = fingerprint(saved)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                _write_json(path, saved)
+            metrics = profile["metrics"]
+            operations[name] = {key: metrics[key] for key in ("native_gates", "peak_qubits", "component_native_gates")}
+            profiles[name] = profile
+            notify("saved_" + name, layout=identity, source=layout.name,
+                   native_gates=metrics["native_gates"], peak_qubits=metrics["peak_qubits"])
+        gates = sum(row["native_gates"] for row in operations.values())
+        qubits = max(row["peak_qubits"] for row in operations.values())
+        feasible = qubits <= max_qubits and (not max_native_gates or all(row["native_gates"] <= max_native_gates for row in operations.values()))
+        result = dict(status="FEASIBLE" if feasible else "REJECTED_RESOURCE_LIMIT",
+                      objective_native_gates=gates, peak_qubits=qubits, objective_depth=0,
+                      canonical_layout_identifier=identity, operations=operations,
+                      tree_height=snapshot.height, node_count=len(snapshot.nodes),
+                      learned_nodes=sum(node.model is not None for node in snapshot.nodes),
+                      source=layout.name, correctness_status=validation["status"])
+        evaluated.append(result)
+        cache[identity] = result
+        key = gates, qubits, identity
+        if feasible and (best_key is None or key < best_key):
+            best, best_key, best_profiles = snapshot, key, profiles
+        notify("candidate_complete", layout=identity, source=layout.name, objective_native_gates=gates)
+        if checkpoint_dir is not None:
+            _write_json(checkpoint_dir / "completed_candidates.json", dict(context=context, candidates=evaluated,
+                selected_layout=None if best_key is None else best_key[-1]))
+        return result
+
+    def on_certified(layout, snapshot):
+        if snapshot is not None:
+            identity = fingerprint(layout.root.to_dict())
+            certified[identity] = dict(height=snapshot.height, path_bits=snapshot.path_bits,
+                node_count=len(snapshot.nodes), learned_nodes=sum(node.model is not None for node in snapshot.nodes),
+                maximum_window=max((node.max_window for node in snapshot.nodes if node.model is not None), default=0))
+        evaluate(layout, snapshot)
+
+    evaluate(baseline_layout)
+    seed_limit = max(1, candidate_limit // (refinement_steps + 1))
+    policy = AdaptivePolicy(fanout_choices=(fanout,), precision_choices=(precision,),
+                            leaf_capacity=leaf_capacity, fallback_fanout=fanout,
+                            fallback_leaf_capacity=leaf_capacity, max_layouts=seed_limit,
+                            max_proposals=max(candidate_limit, 4 * candidate_limit),
+                            max_evaluations=candidate_limit, max_model_fits=model_fit_limit,
+                            refinement_steps=refinement_steps)
+    notify("generating_layouts")
+    generated = generate_layouts(records, policy, on_certified=on_certified)
+    notify("refining_layouts")
+    refined = refine_layouts(records, generated.layouts, evaluate, replace(policy, max_layouts=policy.max_proposals),
+                            on_certified=on_certified, certified_layouts=certified)
+    if best is None:
+        raise ValueError("No certified adaptive candidate satisfies the resource limits")
+    report = dict(format="qnai.adaptive_selection.v1", candidates=evaluated,
+                  selected_layout=best_key[-1], selected_height=best.height,
+                  baseline_height=baseline.height,
+                  selected_is_separator=all(node.model is None for node in best.nodes),
+                  objective="One point query plus one range query, including cleanup; peak qubits break gate ties",
+                  scope="Bounded heuristic search, not a global optimum. Circuit depth is not a selection metric.",
+                  generation_stop_reason=generated.report["stop_reason"],
+                  refinement_stop_reason=refined.report["stop_reason"],
+                  seed_layout_budget=seed_limit,
+                  refinement_evaluation_reserve=candidate_limit - seed_limit,
+                  policy=policy.to_dict(), selected_profiles=best_profiles)
+    notify("selection_complete", layout=best_key[-1], tree_height=best.height)
+    return best, report

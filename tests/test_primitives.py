@@ -8,7 +8,7 @@ from qiskit import QuantumCircuit
 from qiskit.quantum_info import Operator, Statevector
 
 from qnli_v3.primitives import (
-    Emitter, EmissionLimit, emission_limits, add_const, add_register, affine_accumulate, controlled_h,
+    Emitter, EmissionLimit, emission_limits, add_const, add_register, affine_accumulate, multiply_accumulate, controlled_h,
     equal_const, less_const, less_register, mcx, paired_rz, sparse_qrom,
 )
 from qnli_v3.resources import ResourceLimit, native_compile
@@ -157,6 +157,43 @@ class PrimitiveTests(unittest.TestCase):
                                 | (guard << (source_width + target_width)))
             self.assertEqual(basis_batch(emitter.qc, states), expected)
             self.assertEqual(basis_batch(emitter.qc.inverse(), expected), states)
+
+    def test_quantum_coefficient_multiplication_arbitrary_accumulator(self):
+        for source_width, coefficient_width, target_width in itertools.product(range(1, 4), range(1, 4), range(1, 5)):
+            emitter = Emitter()
+            source = emitter.alloc(source_width)
+            coefficient = emitter.alloc(coefficient_width)
+            target = emitter.alloc(target_width)
+            multiply_accumulate(emitter, source, coefficient, target)
+            states = list(range(1 << (source_width + coefficient_width + target_width)))
+            expected = []
+            for state in states:
+                x = state & ((1 << source_width) - 1)
+                a = (state >> source_width) & ((1 << coefficient_width) - 1)
+                y = state >> (source_width + coefficient_width)
+                value = (y + a * x) % (1 << target_width)
+                expected.append(x | (a << source_width) | (value << (source_width + coefficient_width)))
+            self.assertEqual(basis_batch(emitter.qc, states), expected)
+            self.assertEqual(basis_batch(emitter.qc.inverse(), expected), states)
+
+    def test_compiled_multiplication_preserves_coherent_phases_and_cleans_work(self):
+        emitter = Emitter()
+        source, coefficient, target = emitter.alloc(2), emitter.alloc(2), emitter.alloc(2)
+        multiply_accumulate(emitter, source, coefficient, target)
+        rng = np.random.default_rng(63)
+        values = rng.normal(size=64) + 1j * rng.normal(size=64)
+        values /= np.linalg.norm(values)
+        initial = np.zeros(1 << emitter.qc.num_qubits, dtype=complex)
+        initial[:64] = values
+        expected = np.zeros_like(initial)
+        for state, amplitude in enumerate(values):
+            x, a, y = state & 3, (state >> 2) & 3, state >> 4
+            expected[x | (a << 2) | (((y + a * x) % 4) << 4)] = amplitude
+        native, _ = native_compile(emitter.qc)
+        actual = Statevector(initial).evolve(native)
+        self.assertLess(np.linalg.norm(actual.data - expected), 1e-12)
+        restored = actual.evolve(native.inverse())
+        self.assertLess(np.linalg.norm(restored.data - initial), 1e-12)
 
     def test_exact_controlled_h(self):
         emitter = Emitter()

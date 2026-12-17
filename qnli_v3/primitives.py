@@ -265,6 +265,15 @@ def add_register(e, source, target, controls=()):
     e.free(padding + [helper])
 
 
+def multiply_accumulate(e, source, coefficient, target):
+    source, coefficient, target = list(source), list(coefficient), list(target)
+    registers = source + coefficient + target
+    if len(set(registers)) != len(registers):
+        raise ValueError("Multiplication registers must be disjoint and contain distinct wires")
+    for index, bit in enumerate(coefficient[:len(target)]):
+        add_register(e, source, target[index:], controls=[bit])
+
+
 def affine_accumulate(e, source, target, a, b, controls=()):
     source, target, controls = list(source), list(target), list(controls)
     if set(source) & set(target) or set(controls) & set(source + target):

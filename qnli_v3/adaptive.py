@@ -90,13 +90,15 @@ def _config(policy):
 
 
 class _Recorder:
-    def __init__(self, records, policy, operation):
+    def __init__(self, records, policy, operation, on_certified=None, certified_layouts=None):
         self.records, self.policy = records, policy
         self.layouts, self.proposals, self.seen = [], [], {}
         self.model_fits = 0
         self.started = time.perf_counter()
         self.stop_reason = None
         self.operation = operation
+        self.on_certified = on_certified
+        self.certified_layouts = dict(certified_layouts or {})
 
     def reserve_fits(self, count):
         if self.model_fits + count > self.policy.max_model_fits:
@@ -130,15 +132,20 @@ class _Recorder:
         needed = sum((1 if spec.precision is not None else len(self.policy.precision_choices)) for _, spec in _nodes(root) if spec.learned is not False)
         try:
             self.reserve_fits(needed)
-            snapshot = build_snapshot(self.records, config=_config(self.policy), layout=layout)
+            known = self.certified_layouts.get(identity)
+            snapshot = None if known is not None else build_snapshot(self.records, config=_config(self.policy), layout=layout)
         except _BudgetExhausted as error:
             proposal.update(status="REJECTED_WORK_LIMIT", reason=str(error))
             return None
         except (ValueError, OverflowError, RecursionError) as error:
             proposal.update(status="REJECTED_CERTIFICATE", reason=str(error))
             return None
-        proposal.update(status="CERTIFIED_LAYOUT", height=snapshot.height, path_bits=snapshot.path_bits, node_count=len(snapshot.nodes), learned_nodes=sum(node.model is not None for node in snapshot.nodes), maximum_window=max((node.max_window for node in snapshot.nodes if node.model is not None), default=0))
+        summary = known if known is not None else dict(height=snapshot.height, path_bits=snapshot.path_bits, node_count=len(snapshot.nodes), learned_nodes=sum(node.model is not None for node in snapshot.nodes), maximum_window=max((node.max_window for node in snapshot.nodes if node.model is not None), default=0))
+        self.certified_layouts[identity] = summary
+        proposal.update(status="CERTIFIED_LAYOUT", **summary)
         self.layouts.append(layout)
+        if self.on_certified is not None:
+            self.on_certified(layout, snapshot)
         return layout
 
     def finish(self, selected=None, extra=None):
@@ -263,23 +270,27 @@ def _neighbors(records, layout, policy):
         iterators = remaining
 
 
-def generate_layouts(records, policy=None):
+def generate_layouts(records, policy=None, *, on_certified=None):
     if not isinstance(records, Records):
         raise ValueError("Adaptive construction requires Records")
     policy = AdaptivePolicy() if policy is None else policy
     if not isinstance(policy, AdaptivePolicy):
         raise ValueError("policy must be AdaptivePolicy")
-    recorder = _Recorder(records, policy, "GENERATE")
+    recorder = _Recorder(records, policy, "GENERATE", on_certified)
     try:
         recorder.record(_balanced(0, records.n, policy.fallback_fanout, policy.fallback_leaf_capacity), "balanced_separator_fallback")
-        for precision in policy.precision_choices:
-            recorder.record(_balanced(0, records.n, policy.fallback_fanout, policy.leaf_capacity, True, precision), "balanced_learned_seed", {"precision": precision})
+        if len(recorder.layouts) >= policy.max_layouts:
+            return recorder.finish()
         seeds = []
         for strategy in ("gaps", "residual", "balanced"):
             root = _adaptive_tree(recorder, 0, records.n, (0, (1 << records.key_width) - 1), 0, strategy)
             layout = recorder.record(root, "data_dependent_split_refit", {"partition": strategy})
             if layout is not None:
                 seeds.append(layout)
+            if len(recorder.layouts) >= policy.max_layouts:
+                return recorder.finish()
+        for precision in policy.precision_choices:
+            recorder.record(_balanced(0, records.n, policy.fallback_fanout, policy.leaf_capacity, True, precision), "balanced_learned_seed", {"precision": precision})
         for seed in seeds[:1]:
             for root, name, details in _neighbors(records, seed, policy):
                 recorder.record(root, name, details)
@@ -312,13 +323,13 @@ def _cost_key(result, layout):
     return (*values, identifier)
 
 
-def refine_layouts(records, initial_layouts, evaluate, policy=None):
+def refine_layouts(records, initial_layouts, evaluate, policy=None, *, on_certified=None, certified_layouts=None):
     if not isinstance(records, Records) or not callable(evaluate):
         raise ValueError("Refinement requires Records and a complete-circuit resource callback")
     policy = AdaptivePolicy() if policy is None else policy
     if not isinstance(policy, AdaptivePolicy):
         raise ValueError("policy must be AdaptivePolicy")
-    recorder = _Recorder(records, policy, "EXACT_RESOURCE_REFINEMENT")
+    recorder = _Recorder(records, policy, "EXACT_RESOURCE_REFINEMENT", on_certified, certified_layouts)
     evaluations, cache = [], {}
     best, best_cost = None, None
 

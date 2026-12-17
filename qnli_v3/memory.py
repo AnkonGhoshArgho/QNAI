@@ -4,6 +4,8 @@ import hashlib
 import json
 import math
 from collections import Counter
+from collections.abc import Mapping
+from types import MappingProxyType
 from numbers import Integral
 
 from .primitives import sparse_qrom
@@ -13,13 +15,97 @@ def _digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
+class PreparedQROM(Mapping):
+    __slots__ = ("_rows", "ordered", "nonzero", "address_width", "word_width", "one_bits", "_decoders", "_metadata", "_banks")
+
+    def __setattr__(self, name, value):
+        raise AttributeError("Prepared QROM tables are immutable")
+
+    def __delattr__(self, name):
+        raise AttributeError("Prepared QROM tables are immutable")
+
+    def __init__(self, rows):
+        if any(not isinstance(index, Integral) or not isinstance(value, Integral) for index, value in rows.items()):
+            raise ValueError("QROM rows must contain integer addresses and words")
+        copied = {int(index): int(value) for index, value in rows.items()}
+        if any(index < 0 or value < 0 for index, value in copied.items()):
+            raise ValueError("QROM rows must be nonnegative")
+        object.__setattr__(self, '_rows', MappingProxyType(copied))
+        object.__setattr__(self, 'ordered', tuple(sorted(copied.items())))
+        object.__setattr__(self, 'nonzero', tuple((index, value) for index, value in self.ordered if value))
+        object.__setattr__(self, 'address_width', max(copied, default=0).bit_length())
+        object.__setattr__(self, 'word_width', max(copied.values(), default=0).bit_length())
+        object.__setattr__(self, 'one_bits', sum(value.bit_count() for value in copied.values()))
+        object.__setattr__(self, '_decoders', {})
+        object.__setattr__(self, '_metadata', {})
+        object.__setattr__(self, '_banks', {})
+
+    def __getitem__(self, index):
+        return self._rows[index]
+
+    def __iter__(self):
+        return iter(self._rows)
+
+    def __len__(self):
+        return len(self._rows)
+
+    def validate(self, address_width, word_width):
+        if self.address_width > address_width or self.word_width > word_width:
+            raise ValueError("QROM row exceeds the address or target width")
+
+    def decoder(self, width):
+        if width not in self._decoders:
+            previous, edges, zeros, roots = None, 0, 0, 0
+            for index, value in self.nonzero:
+                common = 0 if previous is None else width - (previous ^ index).bit_length()
+                new = width - common
+                edges += new
+                zeros += new - (index & ((1 << new) - 1)).bit_count()
+                roots += int(common == 0 and width > 0)
+                previous = index
+            self._decoders[width] = MappingProxyType(dict(edges=edges, zeros=zeros, roots=roots))
+        return self._decoders[width]
+
+    def banks(self, partition, word_width):
+        key = partition, word_width
+        if key not in self._banks:
+            rows = {}
+            for index, value in self.ordered:
+                high, slot = divmod(index, partition)
+                rows[high] = rows.get(high, 0) | (value << (slot * word_width))
+            self._banks[key] = PreparedQROM(rows)
+        return self._banks[key]
+
+    def metadata(self, address_width, word_width, partition, lookup):
+        key = address_width, word_width, partition, lookup
+        if key not in self._metadata:
+            selected = self if partition == 1 else self.banks(partition, word_width)
+            selector_width = address_width - (partition.bit_length() - 1)
+            decoder = selected.decoder(selector_width)
+            multiplier = 1 if partition == 1 else 2
+            physical_rows = len(selected)
+            physical_width = word_width * partition
+            self._metadata[key] = dict(table_id=_digest([address_width, word_width, self.ordered]),
+                address_bits=address_width, word_bits=word_width, rows=len(self),
+                stored_bits=len(self) * word_width, one_bits=self.one_bits,
+                decoder_edges=multiplier * decoder["edges"], lookup=lookup, swap_size=partition,
+                physical_rows=physical_rows, physical_word_bits=physical_width,
+                physical_stored_bits=physical_rows * physical_width,
+                bank_padding_words=physical_rows * partition - len(self),
+                selector_x=multiplier * 4 * decoder["zeros"],
+                selector_cx=multiplier * 2 * decoder["roots"] + 4 * (partition - 1) * word_width,
+                selector_ccx=multiplier * 2 * (decoder["edges"] - decoder["roots"]) + 2 * (partition - 1) * word_width)
+        return dict(self._metadata[key])
+
+
+def prepare_qrom(rows):
+    return rows if isinstance(rows, PreparedQROM) else PreparedQROM(rows)
+
+
 def load_qrom(e, address, target, rows, category="catalog"):
     address, target = list(address), list(target)
-    if any(not isinstance(index, Integral) or not isinstance(value, Integral) for index, value in rows.items()):
-        raise ValueError("QROM rows must contain integer addresses and words")
-    rows = {int(index): int(value) for index, value in rows.items()}
-    if any(not 0 <= index < 1 << len(address) or not 0 <= value < 1 << len(target) for index, value in rows.items()):
-        raise ValueError("QROM row exceeds its address or output width")
+    rows = prepare_qrom(rows)
+    rows.validate(len(address), len(target))
     lookup = getattr(e, "lookup", "direct")
     swap_size = getattr(e, "swap_size", 2)
     if lookup not in ("direct", "select_swap"):
@@ -33,10 +119,7 @@ def load_qrom(e, address, target, rows, category="catalog"):
     else:
         low = partition.bit_length() - 1
         banks = e.alloc(partition * len(target))
-        bank_rows = {}
-        for index, value in rows.items():
-            high, slot = divmod(index, partition)
-            bank_rows[high] = bank_rows.get(high, 0) | (value << (slot * len(target)))
+        bank_rows = rows.banks(partition, len(target))
         loaded = e.mark()
         sparse_qrom(e, address[low:], banks, bank_rows)
         load_end = e.mark()
@@ -60,28 +143,8 @@ def load_qrom(e, address, target, rows, category="catalog"):
     if not hasattr(e, "memory_events"):
         e.memory_events = []
     operations = Counter(instruction.operation.name for instruction in e.qc.data[start:])
-    selected_rows = rows if partition == 1 else bank_rows
-    selector_width = len(address) - (partition.bit_length() - 1)
-    edges = {(depth, index >> (selector_width - depth))
-             for index, value in selected_rows.items() if value for depth in range(1, selector_width + 1)}
-    multiplier = 1 if partition == 1 else 2
-    data = [len(address), len(target), sorted(rows.items())]
-    physical_rows = len(rows) if partition == 1 else len(bank_rows)
-    physical_width = len(target) * partition
-    e.memory_events.append({"start": start, "end": e.mark(), "table_id": _digest(data),
-                            "category": category, "address_bits": len(address),
-                            "word_bits": len(target), "rows": len(rows),
-                            "stored_bits": len(rows) * len(target),
-                            "one_bits": sum(value.bit_count() for value in rows.values()),
-                            "decoder_edges": multiplier * len(edges),
-                            "lookup": lookup, "swap_size": partition, "inverse": False,
-                            "physical_rows": physical_rows, "physical_word_bits": physical_width,
-                            "physical_stored_bits": physical_rows * physical_width,
-                            "bank_padding_words": physical_rows * partition - len(rows),
-                            "selector_x": multiplier * 4 * sum(not (value & 1) for _, value in edges),
-                            "selector_cx": multiplier * 2 * sum(depth == 1 for depth, _ in edges) + 4 * (partition - 1) * len(target),
-                            "selector_ccx": multiplier * 2 * sum(depth > 1 for depth, _ in edges) + 2 * (partition - 1) * len(target),
-                            "qrom_operations": dict(operations)})
+    e.memory_events.append(dict(rows.metadata(len(address), len(target), partition, lookup),
+        start=start, end=e.mark(), category=category, inverse=False, qrom_operations=dict(operations)))
 
 
 def inverse_events(e, start, stop, destination):
@@ -209,7 +272,7 @@ def tile_candidates(snapshot, max_qubits=None, max_candidates=32):
     return ordered
 
 
-def analyze_layout(snapshot, memoryconfig=None, query=None, **kwargs):
+def analyze_layout(snapshot, memoryconfig=None, query=None, *, include_snapshot_size=True, **kwargs):
     settings = dict(memoryconfig or {})
     settings.update(kwargs)
     records = snapshot.records
@@ -225,7 +288,7 @@ def analyze_layout(snapshot, memoryconfig=None, query=None, **kwargs):
               "node_count": len(nodes), "leaf_count": sum(node.is_leaf for node in nodes),
               "tree_height": snapshot.height, "leaf_sizes": sorted(node.size for node in nodes if node.is_leaf),
               "path_widths": list(snapshot.path_widths), "memory_configuration": settings,
-              "snapshot_json_bytes": len(json.dumps(snapshot.to_dict(), sort_keys=True, indent=2, allow_nan=False).encode()) + 1,
+              "snapshot_json_bytes": len(json.dumps(snapshot.to_dict(), sort_keys=True, indent=2, allow_nan=False).encode()) + 1 if include_snapshot_size else None,
               "tables": [], "stages": [], "layout_entries": []}
     descriptor_bits = key_bits = 0
     for depth in range(snapshot.height + 1):
