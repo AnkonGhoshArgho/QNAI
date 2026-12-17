@@ -17,3 +17,13 @@ The regression suite tests both cache insertion orders, repeated-stage reuse, ex
 ## Implementation sequence
 
 P0 is a separate correctness commit before search changes. Subsequent commits address separator-first learned optimization, bucket-constrained fitting, allocator accounting, bounded construction, and a cold-cache real-data study. No learned selection or favorable performance is required. Local coordinate prediction will remain disabled unless its entire coherent kernel and all-threshold contract can be proved and independently tested.
+
+## P1: opt-in separator-first search
+
+The certified-learned policy leaves diverse, legacy and corrected provable available. Its total full-evaluation budget includes fallback and separator construction. By default half is reserved for exact layout construction and the remainder for subsequent learned/mixed optimization. Proposal, fit and bound limits apply to the entire run. Unevaluated separator lookahead is explicitly deferred at the phase boundary rather than silently consuming the learned allocation.
+
+Each later generation freezes its current beam, targets the actual emitted frontier and every blocker in a requested bucket, and certifies the resulting frozen models. At least one available learned intervention receives a diagnostic full-evaluation opportunity per generation. Final selection still uses actual gate/qubit caps and never requires a learned winner. Exact alternatives remain eligible. Newly evaluated learned and exact parents can enter the next generation. Pareto and learned/exact parent diversity keep useful intermediates available.
+
+The fixed-topology mode accepts an explicitly frozen parent, charges its evaluation, and changes only model placement and coefficients. An independent post-parent exact refinement can start from the same parent with the same additional budget. Parent construction cost must be disclosed separately and included in end-to-end comparisons. Frozen candidate identity includes actual coefficients and ordered path widths, so alternative fitted models on the same TreeSpec do not collide. Existing snapshot serialization independently rechecks the all-threshold certificate.
+
+ProvableSearch's override does not populate the inherited resource_groups map. Its inherited filtered bottleneck iterator is consequently empty. This is now explicit in the new policy's report. The new policy uses complete compiled-stage cohorts and coordinated transformations, rather than claiming that filtered inherited families were evaluated.

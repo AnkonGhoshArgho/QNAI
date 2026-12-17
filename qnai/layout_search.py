@@ -50,6 +50,9 @@ def _round_robin(iterators):
 
 
 def search_type(policy):
+    if policy == "certified-learned":
+        from .certified_search import CertifiedLearnedSearch
+        return CertifiedLearnedSearch
     if policy == "diverse":
         return DiverseSearch
     if policy == "provable":

@@ -126,7 +126,7 @@ def main(argv=None):
     parser.add_argument("--records", type=int, default=100000)
     parser.add_argument("--fanouts", nargs="+", type=int, default=[16, 128, 512])
     parser.add_argument("--candidate-budgets", nargs="+", type=int, default=[8, 16, 32])
-    parser.add_argument("--builders", nargs="+", choices=("legacy", "diverse", "provable"),
+    parser.add_argument("--builders", nargs="+", choices=("legacy", "diverse", "provable", "certified-learned"),
                         default=["legacy", "diverse"])
     parser.add_argument("--leaf-capacity", type=int, default=16)
     parser.add_argument("--sample-seed", type=int, default=42)

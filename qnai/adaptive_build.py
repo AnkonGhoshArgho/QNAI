@@ -19,17 +19,20 @@ def select_snapshot(records, *, fanout, leaf_capacity, precision, epsilon,
                     progress=None, baseline_rows=None, search_policy="diverse",
                     cost_cache_dir=None, reuse_profile=None, proposal_limit=None,
                     bound_analysis_limit=None, lookahead=None, exploration_interval=4,
-                    learned_allowed=True):
+                    learned_allowed=True, fitter_mode="regression", separator_budget=None,
+                    fixed_topology=False, cap_aware=True, initial_snapshot=None):
     from .crossover import MEMORY, fingerprint, source_hashes, validate_classical, validate_widths
 
     if candidate_limit < 1 or model_fit_limit < 1 or refinement_steps < 0:
         raise ValueError("Adaptive work budgets must be positive, with nonnegative refinement steps")
-    if search_policy not in ("diverse", "legacy", "provable"):
-        raise ValueError("search_policy must be diverse, legacy or provable")
+    if search_policy not in ("diverse", "legacy", "provable", "certified-learned"):
+        raise ValueError("Unknown adaptive search policy")
     if proposal_limit is not None and proposal_limit < 1:
         raise ValueError("proposal_limit must be positive")
-    if not learned_allowed and search_policy != "provable":
-        raise ValueError("learned_allowed=False requires the opt-in provable policy")
+    if not learned_allowed and search_policy not in ("provable", "certified-learned"):
+        raise ValueError("learned_allowed=False requires a certified policy")
+    if initial_snapshot is not None and search_policy != "certified-learned":
+        raise ValueError("Initial frozen parents require certified-learned")
     config = BuilderConfig(fanouts=(fanout,), leaf_capacity=leaf_capacity,
                           precisions=(precision,), epsilon=epsilon, precision_policy="auto")
     revision = fingerprint(source_hashes())
@@ -39,7 +42,9 @@ def select_snapshot(records, *, fanout, leaf_capacity, precision, epsilon,
         refinement_steps=refinement_steps, max_qubits=max_qubits, max_native_gates=max_native_gates,
         memory=MEMORY, search_policy=search_policy, proposal_limit=proposal_limit,
         bound_analysis_limit=bound_analysis_limit, lookahead=lookahead,
-        exploration_interval=exploration_interval, learned_allowed=learned_allowed))
+        exploration_interval=exploration_interval, learned_allowed=learned_allowed,
+        fitter_mode=fitter_mode, separator_budget=separator_budget, fixed_topology=fixed_topology,
+        cap_aware=cap_aware, initial_snapshot=None if initial_snapshot is None else initial_snapshot.snapshot_hash))
     checkpoint_dir = Path(checkpoint_dir) if checkpoint_dir is not None else None
     evaluated, cache = [], {}
     best, best_key, best_profiles = None, None, None
@@ -55,6 +60,11 @@ def select_snapshot(records, *, fanout, leaf_capacity, precision, epsilon,
 
     notify("building_separator")
     baseline = build_snapshot(records, config=config, learned=False)
+    if initial_snapshot is not None:
+        from qnli_v3.model import Snapshot
+        baseline = Snapshot.from_dict(initial_snapshot.to_dict())
+        if baseline.records != records or baseline.config.epsilon != epsilon:
+            raise ValueError("Initial parent records or accuracy do not match")
     baseline_layout = layout_from_snapshot(baseline, name="separator_fallback")
     if baseline_rows:
         expected = dict(records_fingerprint=records_id, workload_fingerprint=workload["fingerprint"],
@@ -70,13 +80,17 @@ def select_snapshot(records, *, fanout, leaf_capacity, precision, epsilon,
 
     def evaluate(layout, supplied_snapshot=None):
         nonlocal best, best_key, best_profiles
-        identity = fingerprint(layout.root.to_dict())
+        if search_policy == "certified-learned":
+            from .certified_search import candidate_identity
+            identity = candidate_identity(supplied_snapshot)
+        else:
+            identity = fingerprint(layout.root.to_dict())
         if identity in cache:
             return cache[identity]
         if len(evaluated) >= candidate_limit:
             return dict(status="REJECTED", reason="GLOBAL_CANDIDATE_EVALUATION_BUDGET")
         notify("validating_candidate", layout=identity, source=layout.name)
-        snapshot = baseline if layout.root == baseline_layout.root else (
+        snapshot = supplied_snapshot if search_policy == "certified-learned" else baseline if layout.root == baseline_layout.root else (
             replace(supplied_snapshot, config=config, layout=layout) if supplied_snapshot is not None else
             build_snapshot(records, config=config, layout=layout))
         validation = validate_classical(snapshot, workload, compact=True)
@@ -123,6 +137,8 @@ def select_snapshot(records, *, fanout, leaf_capacity, precision, epsilon,
                 _write_json(path, saved)
             metrics = profile["metrics"]
             operations[name] = {key: metrics[key] for key in ("native_gates", "peak_qubits", "component_native_gates")}
+            if search_policy == "certified-learned":
+                operations[name].update({key: metrics[key] for key in ("logical_gates", "t_count", "native_operations")})
             profiles[name] = profile
             notify("saved_" + name, layout=identity, source=layout.name,
                    native_gates=metrics["native_gates"], peak_qubits=metrics["peak_qubits"])
@@ -155,7 +171,7 @@ def select_snapshot(records, *, fanout, leaf_capacity, precision, epsilon,
                 maximum_window=max((node.max_window for node in snapshot.nodes if node.model is not None), default=0))
         evaluate(layout, snapshot)
 
-    if search_policy != "provable":
+    if search_policy not in ("provable", "certified-learned"):
         evaluate(baseline_layout)
     seed_limit = max(1, candidate_limit // (refinement_steps + 1))
     policy = AdaptivePolicy(fanout_choices=(fanout,), precision_choices=(precision,),
@@ -205,7 +221,13 @@ def select_snapshot(records, *, fanout, leaf_capacity, precision, epsilon,
             if checkpoint_dir is not None:
                 checkpoint_dir.mkdir(parents=True, exist_ok=True)
                 _write_json(checkpoint_dir / "candidate_audit.json", value)
-        if search_policy == "provable":
+        if search_policy == "certified-learned":
+            search = search_type(search_policy)(records, config, diverse_policy, baseline, evaluate,
+                save=save_search, max_qubits=max_qubits, max_native_gates=max_native_gates,
+                bound_analysis_limit=bound_analysis_limit, lookahead=lookahead, learned_allowed=learned_allowed,
+                separator_budget=separator_budget, fixed_topology=fixed_topology, fitter_mode=fitter_mode,
+                cap_aware=cap_aware)
+        elif search_policy == "provable":
             search = search_type(search_policy)(records, config, diverse_policy, baseline, evaluate,
                 save=save_search, max_qubits=max_qubits, max_native_gates=max_native_gates,
                 bound_analysis_limit=bound_analysis_limit, lookahead=lookahead,
