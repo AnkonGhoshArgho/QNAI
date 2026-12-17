@@ -18,6 +18,17 @@ def topology(node):
             tuple(topology(child) for child in node["children"]))
 
 
+def effective_fitter(report):
+    if report["arm"] in ("separator", "adaptive-exact", "exact-post-parent"):
+        return "none"
+    return "regression" if report["arm"] in ("diverse", "provable") else report["fitter"]
+
+
+def worker_attempts(runtime, report):
+    fields = ("dataset", "records", "fanout", "cap_mode", "arm", "repetition")
+    return [event for event in runtime["workers"] if all(event.get(field) == report[field] for field in fields)]
+
+
 def check_prediction(prediction, operations):
     if prediction["objective"]["upper"] is None:
         return False
@@ -38,6 +49,60 @@ def check_prediction(prediction, operations):
     return True
 
 
+def register_stage(registry, context_id, stage):
+    identity = context_id, stage["stage_id"]
+    if identity in registry:
+        previous = registry[identity]["ledger"]
+        if previous["plan"]["compiled_identity"] != stage["plan"]["compiled_identity"]:
+            raise AssertionError("Conflicting compiled stage identities")
+        for field in ("native_gates", "logical_gates", "t_count", "native_operations",
+                      "logical_operations", "components", "allocation_events"):
+            if previous[field] != stage[field]:
+                raise AssertionError("Conflicting reused stage ledger: " + field)
+    registry[identity] = dict(context_id=identity[0], stage_id=identity[1], ledger=stage)
+
+
+def partial_audits(study, manifest, artifacts):
+    rows = []
+    for job_path in sorted((study / "cases").glob("*/*/*/*/*/job.json")):
+        folder = job_path.parent
+        if completed_case(folder / "result.json") is not None:
+            continue
+        job = _read_checked(job_path)
+        if job["source_hashes"] != manifest["identity"]["source_hashes"] or job["runtime"] != manifest["identity"]["runtime"]:
+            raise ValueError("Mixed source/runtime incomplete worker")
+        status_path, audit_path = folder / "worker_status.json", folder / "checkpoints/candidate_audit.json"
+        status = _read_checked(status_path) if status_path.exists() else dict(status="UNKNOWN_TERMINAL_WORKER")
+        audit = json.loads(audit_path.read_text()) if audit_path.exists() else None
+        row = dict(case_path=str(folder.relative_to(study)), worker_outcome=status, job=job,
+                   audit=audit, eligible_for_final_comparison=False, checked_predictions=0, checkpoint_metrics=[])
+        for path in (job_path, status_path, audit_path, folder / "progress.json", folder / "result.json"):
+            if path.exists():
+                artifacts[str(path.relative_to(study))] = hashlib.sha256(path.read_bytes()).hexdigest()
+        if audit is not None:
+            for proposal in audit["proposals"]:
+                actual = {}
+                identity = proposal.get("canonical_layout_identifier")
+                if identity is None:
+                    continue
+                for operation in ("point", "range"):
+                    path = folder / "checkpoints" / identity / (operation + ".json")
+                    if not path.exists():
+                        continue
+                    saved = _read_checked(path)
+                    if saved["layout"] != identity or saved["operation"] != operation:
+                        raise ValueError("Incomplete worker checkpoint identity mismatch")
+                    actual[operation] = {field: saved["profile"]["metrics"][field] for field in
+                        ("native_gates", "logical_gates", "t_count", "peak_qubits", "peak_live_qubits", "native_operations")}
+                    artifacts[str(path.relative_to(study))] = hashlib.sha256(path.read_bytes()).hexdigest()
+                if actual:
+                    row["checkpoint_metrics"].append(dict(candidate=identity, operations=actual))
+                if set(actual) == {"point", "range"} and "prediction" in proposal:
+                    row["checked_predictions"] += int(check_prediction(proposal["prediction"], actual))
+        rows.append(row)
+    return rows
+
+
 def export(study, output):
     study, output = Path(study).resolve(), Path(output).resolve()
     manifest, runtime = _read_checked(study / "manifest.json"), _read_checked(study / "runtime.json")
@@ -48,6 +113,10 @@ def export(study, output):
     if (output / "provenance.json").exists() and _read_checked(output / "provenance.json")["study_manifest"] != manifest:
         raise ValueError("Output belongs to a different frozen study")
     output.mkdir(parents=True, exist_ok=True)
+    native = _read_checked(study / "native_preflight" / "result.json")
+    if native["preflight"] != "PASS" or native["source_hashes"] != manifest["identity"]["source_hashes"]:
+        raise ValueError("Native preflight outcome or source identity changed")
+    _save_checked(output / "native_validation.json", native)
     reports = [(p, report) for p in sorted((study / "cases").glob("*/*/*/*/*/result.json"))
                if (report := completed_case(p)) is not None]
     groups, artifacts, candidates, cases, operations, registry = {}, {}, [], [], [], {}
@@ -61,6 +130,10 @@ def export(study, output):
         key = (report["dataset"], report["records"], report["fanout"], report["cap_mode"], report["repetition"], report["evidence_scope"])
         groups.setdefault(key, {})[report["arm"]] = (path, report)
         artifacts[str(path.relative_to(study))] = hashlib.sha256(path.read_bytes()).hexdigest()
+        for name in ("job.json", "selected_snapshot.json", "worker_status.json"):
+            artifact = path.parent / name
+            if artifact.exists():
+                artifacts[str(artifact.relative_to(study))] = hashlib.sha256(artifact.read_bytes()).hexdigest()
         context = dict(dataset=report["dataset"], records=report["records"], fanout=report["fanout"],
             cap_mode=report["cap_mode"], repetition=report["repetition"], evidence_scope=report["evidence_scope"], arm=report["arm"])
         search = report["selection"]["search"]
@@ -70,11 +143,7 @@ def export(study, output):
             raise AssertionError("Study reports an unsound bound")
         lookup = {r["canonical_layout_identifier"]: r for r in report["selection"]["candidates"]}
         for stage in search.get("stage_registry", {}).values():
-            identity = search["resource_model"]["context_id"], stage["stage_id"]
-            projection = dict(stage["plan"]["compiled_identity"])
-            if identity in registry and registry[identity]["ledger"]["plan"]["compiled_identity"] != projection:
-                raise AssertionError("Conflicting compiled stage identities")
-            registry[identity] = dict(context_id=identity[0], stage_id=identity[1], ledger=stage)
+            register_stage(registry, search["resource_model"]["context_id"], stage)
         for proposal in search["proposals"]:
             row = dict(case=context, proposal=proposal)
             candidates.append(row)
@@ -120,8 +189,10 @@ def export(study, output):
             scoped[field] += local[field]
         counts = Counter((p.get("family", p["source"]), p["phase"], p["status"],
                           "learned" if p.get("learned_nodes") else "no_model_or_unknown") for p in search["proposals"])
+        attempts = worker_attempts(runtime, report)
         cases.append(dict(case=context, records_fingerprint=report["records_fingerprint"],
             workload_fingerprint=report["workload_fingerprint"], source=report["source"], epsilon=report["epsilon"],
+            configured_fitter=report["fitter"], effective_fitter=effective_fitter(report),
             key_width=report["key_width"], payload_width=report["payload_width"],
             selected_layout=report["selected_layout"], snapshot_bytes=report["snapshot_serialized_bytes"],
             catalog_union_bytes=report["classical_catalog_union_bytes"],
@@ -133,6 +204,8 @@ def export(study, output):
             phase_generation_counts=[dict(family=k[0], phase=k[1], status=k[2], placement=k[3], count=v)
                                      for k, v in sorted(counts.items())],
             worker_peak_rss_bytes=report["worker_peak_rss_bytes"],
+            worker_attempts=attempts, cumulative_guarded_worker_seconds=sum(event["elapsed_seconds"] for event in attempts),
+            timing_scope="Selection time and RSS describe the successful attempt only; earlier attempts remain explicit",
             persisted_bytes=report["persisted_bytes_before_result"], selection_seconds=report["selection_seconds"],
             profiling={key: value for key, value in search.items() if key.endswith("_seconds")},
             parent_generations=search.get("parent_generations"), selected_stage_ledgers=report["selected_stage_ledgers"]))
@@ -192,6 +265,22 @@ def export(study, output):
                 rss_bytes=r["worker_peak_rss_bytes"], evaluations=r["effective_evaluations"],
                 cold=r["independent_cold_cache"], qubit_cap=r["qubit_cap"])
                 for name, (_, r) in arms.items()}))
+    incomplete_workers = partial_audits(study, manifest, artifacts)
+    interruptions = []
+    for path in sorted((study / "attempt_archive").rglob("*.json")):
+        artifacts[str(path.relative_to(study))] = hashlib.sha256(path.read_bytes()).hexdigest()
+        interruptions.append(dict(path=str(path.relative_to(study)), contents=json.loads(path.read_text())))
+    coverage = []
+    for count, fanout in manifest.get("case_priority", []):
+        for dataset in manifest["identity"].get("settings", {}).get("datasets", []):
+            arms = groups.get((dataset, count, fanout, "wide", 0, "real_nested_pilot"), {})
+            coverage.append(dict(dataset=dataset, records=count, fanout=fanout,
+                status="COMPLETE" if all(name in arms for name in PRIMARY) else "INCOMPLETE" if arms else "NOT_COMPLETED",
+                completed_arms=sorted(arms), missing_arms=[name for name in PRIMARY if name not in arms]))
+    _save_checked(output / "coverage.json", dict(primary_groups=coverage,
+        incomplete_workers=[dict(case_path=row["case_path"], worker_outcome=row["worker_outcome"],
+            checked_predictions=row["checked_predictions"]) for row in incomplete_workers],
+        interpretation="Incomplete worker checks are separate from completed-arm totals and never select a reported winner"))
     rows = summarize(study)
     if rows:
         with (output / "ratios.csv").open("w", newline="") as stream:
@@ -200,7 +289,8 @@ def export(study, output):
             writer.writerows({k: json.dumps(v, sort_keys=True) if isinstance(v, dict) else v for k, v in row.items()} for row in rows)
     identifiers = {}
     for name, values in (("candidate_audit", candidates), ("stage_ledgers", [registry[k] for k in sorted(registry)]),
-                         ("case_details", cases), ("operation_metrics", operations)):
+                         ("case_details", cases), ("operation_metrics", operations),
+                         ("incomplete_case_audit", incomplete_workers), ("interruption_audits", interruptions)):
         encoded = compact_rows(values, identifiers)
         if restore_rows(encoded, list(identifiers)) != values:
             raise AssertionError("Lossy evidence compression")
@@ -211,6 +301,7 @@ def export(study, output):
         interpretation="Only checked predictions have empirical full-count validation. Unsupported/unevaluated bounds are not relabeled."))
     provenance = dict(study_manifest=manifest, runtime=runtime, platform=platform.platform(), machine=platform.machine(),
         exporter_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), original_artifacts_sha256=artifacts,
+        compression_helper_sha256=hashlib.sha256(Path(__file__).with_name("analyze_provable_study.py").read_bytes()).hexdigest(),
         evidence_encoding="Lossless {$id:index} references into identifiers.jsonl.gz; use restore_rows",
         raw_datasets_included=False, expanded_circuits_included=False,
         incomplete_groups=[group for group in comparisons if not group["complete"]])
