@@ -198,7 +198,8 @@ class CertifiedLearnedSearch(DiverseSearch):
             raise
         self.bound_validations += int(self.bounds[identity]["status"] == "CERTIFIED_EXACT_GATE_LEDGER")
         row.update(actual, evaluation_status="COMPLETE_CIRCUIT_COSTED", actual_objective=actual["objective_native_gates"],
-                   actual_feasibility=actual["status"], bound_validation="PASS")
+                   actual_feasibility=actual["status"], bound_validation="PASS" if
+                   self.bounds[identity]["status"] == "CERTIFIED_EXACT_GATE_LEDGER" else "NOT_CERTIFIED")
         self.actuals[identity] = actual
         self.costed.append((snapshot.layout, actual))
         self.pending.remove(identity)

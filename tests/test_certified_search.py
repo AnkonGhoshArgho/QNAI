@@ -72,6 +72,16 @@ def test_fixed_topology_and_equal_post_parent_exact_controls_preserve_budget():
     assert len(control["candidates"]) <= 5
 
 
+def test_zero_analysis_budget_never_labels_unknown_as_a_validated_bound():
+    records = Records((0, 1, 1, 3), key_width=2)
+    snapshot, report = select(records, candidate_limit=4, bound_analysis_limit=0)
+    assert report["search"]["bound_validations"] == 0
+    for row in report["search"]["proposals"]:
+        if row["evaluation_status"] == "COMPLETE_CIRCUIT_COSTED":
+            assert row["bound_validation"] == "NOT_CERTIFIED"
+            assert row["prediction"]["objective"]["upper"] is None
+
+
 @pytest.mark.parametrize("keys", [(), (0,), (0, 0, 0), (0, 1, 7)])
 def test_certified_search_corners_keep_exact_threshold_contract(keys):
     records = Records(keys, key_width=3)
