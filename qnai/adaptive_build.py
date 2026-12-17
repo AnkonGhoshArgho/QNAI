@@ -9,16 +9,21 @@ from qnli_v3.model import BuilderConfig, build_snapshot, layout_from_snapshot
 from qnli_v3.planner import _write_json
 
 from .counting import count_resources, counting_backend
+from .layout_search import DiverseSearch, correction_summary
+from .profile_cache import ProfileCache
 
 
 def select_snapshot(records, *, fanout, leaf_capacity, precision, epsilon,
                     candidate_limit, model_fit_limit, refinement_steps,
                     max_qubits, max_native_gates, workload, checkpoint_dir=None,
-                    progress=None, baseline_rows=None):
+                    progress=None, baseline_rows=None, search_policy="diverse",
+                    cost_cache_dir=None, reuse_profile=None):
     from .crossover import MEMORY, fingerprint, source_hashes, validate_classical, validate_widths
 
     if candidate_limit < 1 or model_fit_limit < 1 or refinement_steps < 0:
         raise ValueError("Adaptive work budgets must be positive, with nonnegative refinement steps")
+    if search_policy not in ("diverse", "legacy"):
+        raise ValueError("search_policy must be diverse or legacy")
     config = BuilderConfig(fanouts=(fanout,), leaf_capacity=leaf_capacity,
                           precisions=(precision,), epsilon=epsilon, precision_policy="auto")
     revision = fingerprint(source_hashes())
@@ -26,12 +31,15 @@ def select_snapshot(records, *, fanout, leaf_capacity, precision, epsilon,
     context = fingerprint(dict(revision=revision, records=records_id, workload=workload,
         config=config.to_dict(), candidate_limit=candidate_limit, model_fit_limit=model_fit_limit,
         refinement_steps=refinement_steps, max_qubits=max_qubits, max_native_gates=max_native_gates,
-        memory=MEMORY))
+        memory=MEMORY, search_policy=search_policy))
     checkpoint_dir = Path(checkpoint_dir) if checkpoint_dir is not None else None
     evaluated, cache = [], {}
     best, best_key, best_profiles = None, None, None
     baseline_profiles = {}
     certified = {}
+    cost_cache = None if cost_cache_dir is None else ProfileCache(cost_cache_dir,
+        hashes=source_hashes(), records_id=records_id, workload_id=workload["fingerprint"],
+        memory=MEMORY, epsilon=epsilon)
 
     def notify(stage, **details):
         if progress is not None:
@@ -75,6 +83,10 @@ def select_snapshot(records, *, fanout, leaf_capacity, precision, epsilon,
                     raise ValueError("Refusing an incompatible or corrupted candidate checkpoint")
                 profile = saved["profile"]
                 profile["cache_source"] = "candidate_checkpoint"
+            if profile is None and cost_cache is not None:
+                profile = cost_cache.load(snapshot, name)
+            if profile is None and reuse_profile is not None:
+                profile = reuse_profile(snapshot, layout, name)
             notify("reusing_" + name if profile is not None else "counting_" + name,
                    layout=identity, source=layout.name, tree_height=snapshot.height, node_count=len(snapshot.nodes))
             if profile is None:
@@ -94,6 +106,8 @@ def select_snapshot(records, *, fanout, leaf_capacity, precision, epsilon,
             error = profile["query_metadata"].get("preparation", {}).get("logical_state_error_bound", 0) + profile["metrics"]["synthesis_operator_error_bound"]
             if error > epsilon:
                 raise ValueError("Adaptive candidate exceeds the range-state error allowance")
+            if cost_cache is not None:
+                cost_cache.save(snapshot, name, profile)
             if path is not None:
                 saved = dict(context=context, layout=identity, operation=name, profile=profile)
                 saved["checksum"] = fingerprint(saved)
@@ -112,7 +126,8 @@ def select_snapshot(records, *, fanout, leaf_capacity, precision, epsilon,
                       canonical_layout_identifier=identity, operations=operations,
                       tree_height=snapshot.height, node_count=len(snapshot.nodes),
                       learned_nodes=sum(node.model is not None for node in snapshot.nodes),
-                      source=layout.name, correctness_status=validation["status"])
+                      source=layout.name, correctness_status=validation["status"],
+                      correction_bounds=correction_summary(snapshot))
         evaluated.append(result)
         cache[identity] = result
         key = gates, qubits, identity
@@ -141,22 +156,62 @@ def select_snapshot(records, *, fanout, leaf_capacity, precision, epsilon,
                             max_evaluations=candidate_limit, max_model_fits=model_fit_limit,
                             refinement_steps=refinement_steps)
     notify("generating_layouts")
-    generated = generate_layouts(records, policy, on_certified=on_certified)
-    notify("refining_layouts")
-    refined = refine_layouts(records, generated.layouts, evaluate, replace(policy, max_layouts=policy.max_proposals),
-                            on_certified=on_certified, certified_layouts=certified)
+    if search_policy == "legacy":
+        generated = generate_layouts(records, policy, on_certified=on_certified)
+        notify("refining_layouts")
+        refined = refine_layouts(records, generated.layouts, evaluate, replace(policy, max_layouts=policy.max_proposals),
+                                on_certified=on_certified, certified_layouts=certified)
+        proposals = []
+        for phase, result in (("generation", generated), ("refinement", refined)):
+            for row in result.report["proposals"]:
+                compact = dict({key: value for key, value in row.items() if key != "layout"}, phase=phase)
+                pending = [(row["layout"]["root"], 0)]
+                nodes = []
+                while pending:
+                    node, depth = pending.pop()
+                    nodes.append((node, depth))
+                    pending.extend((child, depth + 1) for child in node["children"])
+                compact.update(tree_height=max(depth for _, depth in nodes), node_count=len(nodes),
+                    requested_learned_nodes=sum(node["learned"] is True for node, _ in nodes))
+                compact.setdefault("learned_nodes", compact["requested_learned_nodes"])
+                cost = cache.get(row["structure_id"])
+                compact.update(evaluation_status="NOT_EVALUATED" if cost is None else "COMPLETE_CIRCUIT_COSTED",
+                    correction_bounds=None if cost is None else cost["correction_bounds"],
+                    operations=None if cost is None else cost["operations"])
+                if "REJECTED" in row["status"] or "OMITTED" in row["status"] or row["status"] == "DUPLICATE":
+                    compact.setdefault("reason", row["status"])
+                proposals.append(compact)
+        search_report = dict(format="qnai.legacy_search.v1",
+            generation={key: value for key, value in generated.report.items() if key != "proposals"},
+            refinement={key: value for key, value in refined.report.items() if key != "proposals"},
+            proposals=proposals)
+        generation_stop = generated.report["stop_reason"]
+        refinement_stop = refined.report["stop_reason"]
+    else:
+        diverse_policy = replace(policy, max_proposals=max(8 * candidate_limit, 16))
+        baseline = replace(baseline, layout=baseline_layout)
+        def save_search(value):
+            if checkpoint_dir is not None:
+                checkpoint_dir.mkdir(parents=True, exist_ok=True)
+                _write_json(checkpoint_dir / "candidate_audit.json", value)
+        search = DiverseSearch(records, config, diverse_policy, baseline, evaluate, save=save_search)
+        search_report = search.run()
+        generation_stop = refinement_stop = search_report["stop_reason"]
     if best is None:
         raise ValueError("No certified adaptive candidate satisfies the resource limits")
-    report = dict(format="qnai.adaptive_selection.v1", candidates=evaluated,
+    report = dict(format="qnai.adaptive_selection.v2", candidates=evaluated,
+                  search_policy=search_policy, search=search_report,
                   selected_layout=best_key[-1], selected_height=best.height,
                   baseline_height=baseline.height,
                   selected_is_separator=all(node.model is None for node in best.nodes),
                   objective="One point query plus one range query, including cleanup; peak qubits break gate ties",
                   scope="Bounded heuristic search, not a global optimum. Circuit depth is not a selection metric.",
-                  generation_stop_reason=generated.report["stop_reason"],
-                  refinement_stop_reason=refined.report["stop_reason"],
-                  seed_layout_budget=seed_limit,
-                  refinement_evaluation_reserve=candidate_limit - seed_limit,
+                  generation_stop_reason=generation_stop,
+                  refinement_stop_reason=refinement_stop,
+                  seed_layout_budget=seed_limit if search_policy == "legacy" else min(candidate_limit, 7),
+                  refinement_evaluation_reserve=candidate_limit - (seed_limit if search_policy == "legacy" else min(candidate_limit, 7)),
+                  circuit_cache_hits=0 if cost_cache is None else cost_cache.hits,
+                  circuit_cache_misses=0 if cost_cache is None else cost_cache.misses,
                   policy=policy.to_dict(), selected_profiles=best_profiles)
     notify("selection_complete", layout=best_key[-1], tree_height=best.height)
     return best, report

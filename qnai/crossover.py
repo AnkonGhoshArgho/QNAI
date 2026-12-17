@@ -358,7 +358,8 @@ def worker(job):
                 candidate_limit=job["adaptive_candidates"], model_fit_limit=job["adaptive_model_fits"],
                 refinement_steps=job["adaptive_refinement_steps"], max_qubits=job["max_qubits"],
                 max_native_gates=job["max_native_gates"], workload=workload,
-                checkpoint_dir=output / "selection_checkpoints", progress=progress, baseline_rows=baseline_rows)
+                checkpoint_dir=output / "selection_checkpoints", progress=progress, baseline_rows=baseline_rows,
+                search_policy=job.get("adaptive_search", "diverse"))
             selected_profiles = selection.pop("selected_profiles")
             _write_json(output / "adaptive_selection.json", selection)
         else:
@@ -735,6 +736,7 @@ def _parser():
     parser.add_argument("--leaf-capacity", type=int, default=16)
     parser.add_argument("--layout-policy", choices=("adaptive", "fixed"), default="adaptive", help="Adaptive construction permits certified learned leaves larger than leaf-capacity; fixed reproduces the old matched-tree experiment")
     parser.add_argument("--adaptive-candidates", type=int, default=8, help="Maximum complete layouts costed, including separator fallback")
+    parser.add_argument("--adaptive-search", choices=("diverse", "legacy"), default="diverse")
     parser.add_argument("--adaptive-model-fits", type=int, default=1000000, help="Maximum model fits in each of candidate generation and refinement")
     parser.add_argument("--adaptive-refinement-steps", type=int, default=1)
     parser.add_argument("--precision", type=int, default=0, help="Minimum fractional precision; automatic non-underflow policy always applies")

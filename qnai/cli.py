@@ -17,6 +17,9 @@ def main(argv=None):
     if arguments[:1] == ["crossover"]:
         from .crossover import main as crossover_main
         return crossover_main(arguments[1:])
+    if arguments[:1] == ["builder-study"]:
+        from .builder_study import main as builder_main
+        return builder_main(arguments[1:])
     if arguments[:1] != ["verify"] and any(value in ("-h", "--help") for value in arguments):
         parser = engine._parser()
         _brand(parser)
