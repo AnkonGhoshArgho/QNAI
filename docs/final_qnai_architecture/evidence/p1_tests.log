@@ -1,0 +1,11 @@
+................................                                         [100%]
+=============================== warnings summary ===============================
+../QNAI/.venv/lib/python3.12/site-packages/_pytest/python.py:144
+  /Users/classroomservices/Quantun_Research/QNAI/.venv/lib/python3.12/site-packages/_pytest/python.py:144: PytestRemovedIn10Warning: Passing a non-Collection iterable to parametrize is deprecated.
+  Test: tests/test_final_kernel.py::test_final_resource_expanded_parity, argvalues type: product
+  Please convert to a list or tuple.
+  See https://docs.pytest.org/en/stable/deprecations.html#parametrize-iterators
+    metafunc.parametrize(*marker.args, **marker.kwargs, _param_mark=marker)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+32 passed, 1 warning in 7.95s

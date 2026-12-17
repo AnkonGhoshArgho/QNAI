@@ -1,0 +1,708 @@
+[
+  {
+    "kernel": "legacy",
+    "objective_native_gates": 470615,
+    "operations": {
+      "point": {
+        "accounting_seconds": 0.0328017920255661,
+        "adjoint_replay_native_gates": 51915,
+        "adjoint_scope": "Overlapping diagnostic: gates replayed in adjoint orientation, including inverse arithmetic; not an additional additive component",
+        "ancillary_qubits": 104,
+        "circuit_depth": null,
+        "circuit_depth_lower_bound": 604,
+        "circuit_depth_upper_bound": 104371,
+        "compiler_policy": "EXACT_7T_CCX_AND_PAIRED_GRIDSYNTH_RZ",
+        "component_native_gates": {
+          "correction_and_rank": 81492,
+          "interface_and_arithmetic": 6733,
+          "qrom": 16146
+        },
+        "component_native_operations": {
+          "correction_and_rank": {
+            "cx": 33704,
+            "h": 9592,
+            "t": 19184,
+            "tdg": 14388,
+            "x": 4624
+          },
+          "interface_and_arithmetic": {
+            "cx": 2619,
+            "h": 828,
+            "t": 1656,
+            "tdg": 1242,
+            "x": 388
+          },
+          "qrom": {
+            "cx": 7934,
+            "h": 1584,
+            "t": 3168,
+            "tdg": 2376,
+            "x": 1084
+          }
+        },
+        "compressed_blocks": 14803,
+        "depth_status": "NOT_COMPUTED_DEPTH_WORK_LIMIT",
+        "depth_work_limit": 0,
+        "hardware_throughput": null,
+        "logical_gates": 20343,
+        "logical_operations": {
+          "ccx": 6002,
+          "cx": 8245,
+          "x": 6096
+        },
+        "metric_source": "EXACT_SYMBOLIC_EMISSION_OF_EXISTING_CIRCUIT",
+        "native_basis": [
+          "x",
+          "h",
+          "s",
+          "sdg",
+          "t",
+          "tdg",
+          "cx"
+        ],
+        "native_gates": 104371,
+        "native_operations": {
+          "cx": 44257,
+          "h": 12004,
+          "t": 24008,
+          "tdg": 18006,
+          "x": 6096
+        },
+        "optimization_level": 0,
+        "peak_live_qubits": 173,
+        "peak_qubits": 173,
+        "public_qubits": 69,
+        "quantum_simulation": false,
+        "rotation_count": 0,
+        "status": "COUNTED",
+        "synthesis_operator_error_bound": 0.0,
+        "t_count": 42014,
+        "t_depth": null,
+        "t_depth_lower_bound": 243,
+        "t_depth_upper_bound": 42014,
+        "throughput_status": "NOT_MEASURED"
+      },
+      "range": {
+        "accounting_seconds": 0.11394508299417794,
+        "adjoint_replay_native_gates": 136687,
+        "adjoint_scope": "Overlapping diagnostic: gates replayed in adjoint orientation, including inverse arithmetic; not an additional additive component",
+        "ancillary_qubits": 147,
+        "circuit_depth": null,
+        "circuit_depth_lower_bound": 1309,
+        "circuit_depth_upper_bound": 366244,
+        "compiler_policy": "EXACT_7T_CCX_AND_PAIRED_GRIDSYNTH_RZ",
+        "component_native_gates": {
+          "correction_and_rank": 162984,
+          "interface_and_arithmetic": 47211,
+          "qrom": 30765,
+          "range_preparation": 125284
+        },
+        "component_native_operations": {
+          "correction_and_rank": {
+            "cx": 67408,
+            "h": 19184,
+            "t": 38368,
+            "tdg": 28776,
+            "x": 9248
+          },
+          "interface_and_arithmetic": {
+            "cx": 18812,
+            "h": 6078,
+            "t": 12156,
+            "tdg": 9117,
+            "x": 1048
+          },
+          "qrom": {
+            "cx": 14873,
+            "h": 3064,
+            "t": 6128,
+            "tdg": 4596,
+            "x": 2104
+          },
+          "range_preparation": {
+            "cx": 19330,
+            "h": 37134,
+            "s": 8483,
+            "sdg": 8483,
+            "t": 25528,
+            "tdg": 22812,
+            "x": 3514
+          }
+        },
+        "compressed_blocks": 46343,
+        "depth_status": "NOT_COMPUTED_DEPTH_WORK_LIMIT",
+        "depth_work_limit": 0,
+        "hardware_throughput": null,
+        "logical_gates": 58902,
+        "logical_operations": {
+          "ccx": 16879,
+          "cx": 19149,
+          "h": 3386,
+          "paired_rz": 141,
+          "paired_rz_dg": 141,
+          "s": 1128,
+          "sdg": 1128,
+          "t": 564,
+          "tdg": 564,
+          "x": 15822
+        },
+        "metric_source": "EXACT_SYMBOLIC_EMISSION_OF_EXISTING_CIRCUIT",
+        "native_basis": [
+          "x",
+          "h",
+          "s",
+          "sdg",
+          "t",
+          "tdg",
+          "cx"
+        ],
+        "native_gates": 366244,
+        "native_operations": {
+          "cx": 120423,
+          "h": 65460,
+          "s": 8483,
+          "sdg": 8483,
+          "t": 82180,
+          "tdg": 65301,
+          "x": 15914
+        },
+        "optimization_level": 0,
+        "peak_live_qubits": 278,
+        "peak_qubits": 280,
+        "public_qubits": 133,
+        "quantum_simulation": false,
+        "rotation_count": 282,
+        "status": "COUNTED",
+        "synthesis_operator_error_bound": 5.1910313737405734e-12,
+        "t_count": 147481,
+        "t_depth": null,
+        "t_depth_lower_bound": 527,
+        "t_depth_upper_bound": 147481,
+        "throughput_status": "NOT_MEASURED"
+      }
+    },
+    "peak_qubits": 280
+  },
+  {
+    "guard": "none",
+    "kernel": "final",
+    "objective_native_gates": 470831,
+    "operations": {
+      "point": {
+        "accounting_seconds": 0.04330849996767938,
+        "adjoint_replay_native_gates": 51951,
+        "adjoint_scope": "Overlapping diagnostic: gates replayed in adjoint orientation, including inverse arithmetic; not an additional additive component",
+        "ancillary_qubits": 110,
+        "circuit_depth": null,
+        "circuit_depth_lower_bound": 584,
+        "circuit_depth_upper_bound": 104443,
+        "compiler_policy": "EXACT_7T_CCX_AND_PAIRED_GRIDSYNTH_RZ",
+        "component_native_gates": {
+          "interface_and_arithmetic": 88273,
+          "qrom": 16170
+        },
+        "component_native_operations": {
+          "interface_and_arithmetic": {
+            "cx": 36371,
+            "h": 10420,
+            "t": 20840,
+            "tdg": 15630,
+            "x": 5012
+          },
+          "qrom": {
+            "cx": 7950,
+            "h": 1584,
+            "t": 3168,
+            "tdg": 2376,
+            "x": 1092
+          }
+        },
+        "compressed_blocks": 14851,
+        "depth_status": "NOT_COMPUTED_DEPTH_WORK_LIMIT",
+        "depth_work_limit": 0,
+        "emission_seconds": 0.025572999846190214,
+        "hardware_throughput": null,
+        "logical_gates": 20415,
+        "logical_operations": {
+          "ccx": 6002,
+          "cx": 8309,
+          "x": 6104
+        },
+        "logical_state_error_bound": 0,
+        "metric_source": "EXACT_SYMBOLIC_EMISSION_OF_EXISTING_CIRCUIT",
+        "native_basis": [
+          "x",
+          "h",
+          "s",
+          "sdg",
+          "t",
+          "tdg",
+          "cx"
+        ],
+        "native_gates": 104443,
+        "native_operations": {
+          "cx": 44321,
+          "h": 12004,
+          "t": 24008,
+          "tdg": 18006,
+          "x": 6104
+        },
+        "optimization_level": 0,
+        "peak_live_qubits": 179,
+        "peak_qubits": 179,
+        "public_qubits": 69,
+        "quantum_simulation": false,
+        "rotation_count": 0,
+        "status": "COUNTED",
+        "synthesis_operator_error_bound": 0.0,
+        "t_count": 42014,
+        "t_depth": null,
+        "t_depth_lower_bound": 235,
+        "t_depth_upper_bound": 42014,
+        "throughput_status": "NOT_MEASURED"
+      },
+      "range": {
+        "accounting_seconds": 1.1689112919848412,
+        "adjoint_replay_native_gates": 136759,
+        "adjoint_scope": "Overlapping diagnostic: gates replayed in adjoint orientation, including inverse arithmetic; not an additional additive component",
+        "ancillary_qubits": 155,
+        "circuit_depth": null,
+        "circuit_depth_lower_bound": 1273,
+        "circuit_depth_upper_bound": 366388,
+        "compiler_policy": "EXACT_7T_CCX_AND_PAIRED_GRIDSYNTH_RZ",
+        "component_native_gates": {
+          "interface_and_arithmetic": 210291,
+          "qrom": 30813,
+          "range_preparation": 125284
+        },
+        "component_native_operations": {
+          "interface_and_arithmetic": {
+            "cx": 86316,
+            "h": 25262,
+            "t": 50524,
+            "tdg": 37893,
+            "x": 10296
+          },
+          "qrom": {
+            "cx": 14905,
+            "h": 3064,
+            "t": 6128,
+            "tdg": 4596,
+            "x": 2120
+          },
+          "range_preparation": {
+            "cx": 19330,
+            "h": 37134,
+            "s": 8483,
+            "sdg": 8483,
+            "t": 25528,
+            "tdg": 22812,
+            "x": 3514
+          }
+        },
+        "compressed_blocks": 46439,
+        "depth_status": "NOT_COMPUTED_DEPTH_WORK_LIMIT",
+        "depth_work_limit": 0,
+        "emission_seconds": 2.9720127910841256,
+        "hardware_throughput": null,
+        "logical_gates": 59046,
+        "logical_operations": {
+          "ccx": 16879,
+          "cx": 19277,
+          "h": 3386,
+          "paired_rz": 141,
+          "paired_rz_dg": 141,
+          "s": 1128,
+          "sdg": 1128,
+          "t": 564,
+          "tdg": 564,
+          "x": 15838
+        },
+        "logical_state_error_bound": 4.21048581434964e-11,
+        "metric_source": "EXACT_SYMBOLIC_EMISSION_OF_EXISTING_CIRCUIT",
+        "native_basis": [
+          "x",
+          "h",
+          "s",
+          "sdg",
+          "t",
+          "tdg",
+          "cx"
+        ],
+        "native_gates": 366388,
+        "native_operations": {
+          "cx": 120551,
+          "h": 65460,
+          "s": 8483,
+          "sdg": 8483,
+          "t": 82180,
+          "tdg": 65301,
+          "x": 15930
+        },
+        "optimization_level": 0,
+        "peak_live_qubits": 286,
+        "peak_qubits": 288,
+        "public_qubits": 133,
+        "quantum_simulation": false,
+        "rotation_count": 282,
+        "status": "COUNTED",
+        "synthesis_operator_error_bound": 5.1910313737405734e-12,
+        "t_count": 147481,
+        "t_depth": null,
+        "t_depth_lower_bound": 513,
+        "t_depth_upper_bound": 147481,
+        "throughput_status": "NOT_MEASURED"
+      }
+    },
+    "peak_qubits": 288,
+    "specialization": "binary"
+  },
+  {
+    "guard": "extreme",
+    "kernel": "final",
+    "objective_native_gates": 416957,
+    "operations": {
+      "point": {
+        "accounting_seconds": 0.028938292060047388,
+        "adjoint_replay_native_gates": 42972,
+        "adjoint_scope": "Overlapping diagnostic: gates replayed in adjoint orientation, including inverse arithmetic; not an additional additive component",
+        "ancillary_qubits": 112,
+        "circuit_depth": null,
+        "circuit_depth_lower_bound": 478,
+        "circuit_depth_upper_bound": 86485,
+        "compiler_policy": "EXACT_7T_CCX_AND_PAIRED_GRIDSYNTH_RZ",
+        "component_native_gates": {
+          "interface_and_arithmetic": 75719,
+          "qrom": 10766
+        },
+        "component_native_operations": {
+          "interface_and_arithmetic": {
+            "cx": 30587,
+            "h": 8904,
+            "t": 17808,
+            "tdg": 13356,
+            "x": 5064
+          },
+          "qrom": {
+            "cx": 5346,
+            "h": 1040,
+            "t": 2080,
+            "tdg": 1560,
+            "x": 740
+          }
+        },
+        "compressed_blocks": 12981,
+        "depth_status": "NOT_COMPUTED_DEPTH_WORK_LIMIT",
+        "depth_work_limit": 0,
+        "emission_seconds": 0.021773833082988858,
+        "hardware_throughput": null,
+        "logical_gates": 16877,
+        "logical_operations": {
+          "ccx": 4972,
+          "cx": 6101,
+          "x": 5804
+        },
+        "logical_state_error_bound": 0,
+        "metric_source": "EXACT_SYMBOLIC_EMISSION_OF_EXISTING_CIRCUIT",
+        "native_basis": [
+          "x",
+          "h",
+          "s",
+          "sdg",
+          "t",
+          "tdg",
+          "cx"
+        ],
+        "native_gates": 86485,
+        "native_operations": {
+          "cx": 35933,
+          "h": 9944,
+          "t": 19888,
+          "tdg": 14916,
+          "x": 5804
+        },
+        "optimization_level": 0,
+        "peak_live_qubits": 181,
+        "peak_qubits": 181,
+        "public_qubits": 69,
+        "quantum_simulation": false,
+        "rotation_count": 0,
+        "status": "COUNTED",
+        "synthesis_operator_error_bound": 0.0,
+        "t_count": 34804,
+        "t_depth": null,
+        "t_depth_lower_bound": 193,
+        "t_depth_upper_bound": 34804,
+        "throughput_status": "NOT_MEASURED"
+      },
+      "range": {
+        "accounting_seconds": 0.10760433296673,
+        "adjoint_replay_native_gates": 118801,
+        "adjoint_scope": "Overlapping diagnostic: gates replayed in adjoint orientation, including inverse arithmetic; not an additional additive component",
+        "ancillary_qubits": 157,
+        "circuit_depth": null,
+        "circuit_depth_lower_bound": 1140,
+        "circuit_depth_upper_bound": 330472,
+        "compiler_policy": "EXACT_7T_CCX_AND_PAIRED_GRIDSYNTH_RZ",
+        "component_native_gates": {
+          "interface_and_arithmetic": 185183,
+          "qrom": 20005,
+          "range_preparation": 125284
+        },
+        "component_native_operations": {
+          "interface_and_arithmetic": {
+            "cx": 74748,
+            "h": 22230,
+            "t": 44460,
+            "tdg": 33345,
+            "x": 10400
+          },
+          "qrom": {
+            "cx": 9697,
+            "h": 1976,
+            "t": 3952,
+            "tdg": 2964,
+            "x": 1416
+          },
+          "range_preparation": {
+            "cx": 19330,
+            "h": 37134,
+            "s": 8483,
+            "sdg": 8483,
+            "t": 25528,
+            "tdg": 22812,
+            "x": 3514
+          }
+        },
+        "compressed_blocks": 42699,
+        "depth_status": "NOT_COMPUTED_DEPTH_WORK_LIMIT",
+        "depth_work_limit": 0,
+        "emission_seconds": 0.09261979209259152,
+        "hardware_throughput": null,
+        "logical_gates": 51970,
+        "logical_operations": {
+          "ccx": 14819,
+          "cx": 14861,
+          "h": 3386,
+          "paired_rz": 141,
+          "paired_rz_dg": 141,
+          "s": 1128,
+          "sdg": 1128,
+          "t": 564,
+          "tdg": 564,
+          "x": 15238
+        },
+        "logical_state_error_bound": 4.21048581434964e-11,
+        "metric_source": "EXACT_SYMBOLIC_EMISSION_OF_EXISTING_CIRCUIT",
+        "native_basis": [
+          "x",
+          "h",
+          "s",
+          "sdg",
+          "t",
+          "tdg",
+          "cx"
+        ],
+        "native_gates": 330472,
+        "native_operations": {
+          "cx": 103775,
+          "h": 61340,
+          "s": 8483,
+          "sdg": 8483,
+          "t": 73940,
+          "tdg": 59121,
+          "x": 15330
+        },
+        "optimization_level": 0,
+        "peak_live_qubits": 288,
+        "peak_qubits": 290,
+        "public_qubits": 133,
+        "quantum_simulation": false,
+        "rotation_count": 282,
+        "status": "COUNTED",
+        "synthesis_operator_error_bound": 5.1910313737405734e-12,
+        "t_count": 133061,
+        "t_depth": null,
+        "t_depth_lower_bound": 459,
+        "t_depth_upper_bound": 133061,
+        "throughput_status": "NOT_MEASURED"
+      }
+    },
+    "peak_qubits": 290,
+    "specialization": "binary"
+  },
+  {
+    "guard": "extreme",
+    "kernel": "final",
+    "objective_native_gates": 394061,
+    "operations": {
+      "point": {
+        "accounting_seconds": 0.027212999993935227,
+        "adjoint_replay_native_gates": 39156,
+        "adjoint_scope": "Overlapping diagnostic: gates replayed in adjoint orientation, including inverse arithmetic; not an additional additive component",
+        "ancillary_qubits": 105,
+        "circuit_depth": null,
+        "circuit_depth_lower_bound": 454,
+        "circuit_depth_upper_bound": 78853,
+        "compiler_policy": "EXACT_7T_CCX_AND_PAIRED_GRIDSYNTH_RZ",
+        "component_native_gates": {
+          "interface_and_arithmetic": 72279,
+          "qrom": 6574
+        },
+        "component_native_operations": {
+          "interface_and_arithmetic": {
+            "cx": 29107,
+            "h": 8504,
+            "t": 17008,
+            "tdg": 12756,
+            "x": 4904
+          },
+          "qrom": {
+            "cx": 3458,
+            "h": 592,
+            "t": 1184,
+            "tdg": 888,
+            "x": 452
+          }
+        },
+        "compressed_blocks": 12349,
+        "depth_status": "NOT_COMPUTED_DEPTH_WORK_LIMIT",
+        "depth_work_limit": 0,
+        "emission_seconds": 0.03035816689953208,
+        "hardware_throughput": null,
+        "logical_gates": 15181,
+        "logical_operations": {
+          "ccx": 4548,
+          "cx": 5277,
+          "x": 5356
+        },
+        "logical_state_error_bound": 0,
+        "metric_source": "EXACT_SYMBOLIC_EMISSION_OF_EXISTING_CIRCUIT",
+        "native_basis": [
+          "x",
+          "h",
+          "s",
+          "sdg",
+          "t",
+          "tdg",
+          "cx"
+        ],
+        "native_gates": 78853,
+        "native_operations": {
+          "cx": 32565,
+          "h": 9096,
+          "t": 18192,
+          "tdg": 13644,
+          "x": 5356
+        },
+        "optimization_level": 0,
+        "peak_live_qubits": 174,
+        "peak_qubits": 174,
+        "public_qubits": 69,
+        "quantum_simulation": false,
+        "rotation_count": 0,
+        "status": "COUNTED",
+        "synthesis_operator_error_bound": 0.0,
+        "t_count": 31836,
+        "t_depth": null,
+        "t_depth_lower_bound": 183,
+        "t_depth_upper_bound": 31836,
+        "throughput_status": "NOT_MEASURED"
+      },
+      "range": {
+        "accounting_seconds": 0.10434737498871982,
+        "adjoint_replay_native_gates": 111169,
+        "adjoint_scope": "Overlapping diagnostic: gates replayed in adjoint orientation, including inverse arithmetic; not an additional additive component",
+        "ancillary_qubits": 150,
+        "circuit_depth": null,
+        "circuit_depth_lower_bound": 1114,
+        "circuit_depth_upper_bound": 315208,
+        "compiler_policy": "EXACT_7T_CCX_AND_PAIRED_GRIDSYNTH_RZ",
+        "component_native_gates": {
+          "interface_and_arithmetic": 178303,
+          "qrom": 11621,
+          "range_preparation": 125284
+        },
+        "component_native_operations": {
+          "interface_and_arithmetic": {
+            "cx": 71788,
+            "h": 21430,
+            "t": 42860,
+            "tdg": 32145,
+            "x": 10080
+          },
+          "qrom": {
+            "cx": 5921,
+            "h": 1080,
+            "t": 2160,
+            "tdg": 1620,
+            "x": 840
+          },
+          "range_preparation": {
+            "cx": 19330,
+            "h": 37134,
+            "s": 8483,
+            "sdg": 8483,
+            "t": 25528,
+            "tdg": 22812,
+            "x": 3514
+          }
+        },
+        "compressed_blocks": 41435,
+        "depth_status": "NOT_COMPUTED_DEPTH_WORK_LIMIT",
+        "depth_work_limit": 0,
+        "emission_seconds": 0.08620183309540153,
+        "hardware_throughput": null,
+        "logical_gates": 48578,
+        "logical_operations": {
+          "ccx": 13971,
+          "cx": 13213,
+          "h": 3386,
+          "paired_rz": 141,
+          "paired_rz_dg": 141,
+          "s": 1128,
+          "sdg": 1128,
+          "t": 564,
+          "tdg": 564,
+          "x": 14342
+        },
+        "logical_state_error_bound": 4.21048581434964e-11,
+        "metric_source": "EXACT_SYMBOLIC_EMISSION_OF_EXISTING_CIRCUIT",
+        "native_basis": [
+          "x",
+          "h",
+          "s",
+          "sdg",
+          "t",
+          "tdg",
+          "cx"
+        ],
+        "native_gates": 315208,
+        "native_operations": {
+          "cx": 97039,
+          "h": 59644,
+          "s": 8483,
+          "sdg": 8483,
+          "t": 70548,
+          "tdg": 56577,
+          "x": 14434
+        },
+        "optimization_level": 0,
+        "peak_live_qubits": 281,
+        "peak_qubits": 283,
+        "public_qubits": 133,
+        "quantum_simulation": false,
+        "rotation_count": 282,
+        "status": "COUNTED",
+        "synthesis_operator_error_bound": 5.1910313737405734e-12,
+        "t_count": 127125,
+        "t_depth": null,
+        "t_depth_lower_bound": 450,
+        "t_depth_upper_bound": 127125,
+        "throughput_status": "NOT_MEASURED"
+      }
+    },
+    "peak_qubits": 283,
+    "specialization": "auto"
+  }
+]
