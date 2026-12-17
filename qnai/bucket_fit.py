@@ -59,7 +59,7 @@ def fixed_slope_intercept(constraints, slope):
 
 
 def fit_bucket(table, owned, key_width, target_rounds, *, reserve=lambda n: None,
-               trial_limit=48, pair_limit=65536, candidate_limit=12):
+               trial_limit=48, pair_limit=65536, candidate_limit=12, account=lambda kind, n: None):
     if min(key_width, trial_limit, pair_limit, candidate_limit) < 1 or target_rounds < 0:
         raise ValueError("Invalid bucket-fitting budget")
     table, owned = tuple(table), tuple(owned)
@@ -79,10 +79,12 @@ def fit_bucket(table, owned, key_width, target_rounds, *, reserve=lambda n: None
             if trials >= trial_limit:
                 break
             reserve(1)
+            account("trials", 1)
             trials += 1
             constraints = coefficient_constraints(table, owned, fractional, low_error,
                                                   low_error + span, pair_limit=pair_limit)
             pairs += constraints["pairs"]
+            account("pairs", constraints["pairs"])
             incomplete += int(not constraints["complete"])
             if constraints["status"] not in ("EXACT_INTERVAL", "RELAXED_INTERVAL"):
                 continue
@@ -108,6 +110,7 @@ def fit_bucket(table, owned, key_width, target_rounds, *, reserve=lambda n: None
                         continue
                     if model.predict(points[-1]) == model.predict(points[0]):
                         constants += 1
+                        account("constants", 1)
                         continue
                     candidates[(a, b, fractional)] = model
     def key(model):

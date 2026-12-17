@@ -1,4 +1,4 @@
-from collections import Counter
+from collections import Counter, OrderedDict
 from contextlib import contextmanager
 import inspect
 import time
@@ -100,8 +100,8 @@ def _probe_trace(events):
         yield
 
 
-def stage_fragment(snapshot, depth):
-    plan = stage_plan(snapshot, depth)
+def stage_fragment(snapshot, depth, _plan=None):
+    plan = stage_plan(snapshot, depth) if _plan is None else _plan
     probes = []
     with counting_backend():
         emitter = Emitter("resource_stage_fragment")
@@ -169,7 +169,8 @@ def stage_fragment(snapshot, depth):
 
 
 class ResourceModel:
-    def __init__(self, records, *, epsilon, memory=None, preparation="compact"):
+    def __init__(self, records, *, epsilon, memory=None, preparation="compact", max_fragments=None,
+                 max_fragment_rows=None):
         from .crossover import MEMORY, source_hashes
         self.records, self.epsilon = records, epsilon
         self.memory = dict(MEMORY if memory is None else memory)
@@ -184,11 +185,16 @@ class ResourceModel:
         self.context["proved_kernel_sources"] = dict(PROVED_KERNEL_SOURCES)
         self.context_id = digest(self.context)
         self.shells = None
-        self.fragments = {}
+        if any(value is not None and value < 1 for value in (max_fragments, max_fragment_rows)):
+            raise ValueError("Fragment cache limits must be positive")
+        self.fragments = OrderedDict()
+        self.max_fragments, self.max_fragment_rows = max_fragments, max_fragment_rows
+        self.fragment_rows = self.evictions = 0
         self.hits = self.misses = self.analyses = 0
         self.shell_seconds = self.fragment_seconds = self.analysis_seconds = 0.0
         self.allocation_traces = {}
         self.allocation_seconds = 0.0
+        self.source_identity_seconds = self.catalog_plan_seconds = 0.0
 
     def _shells(self, snapshot):
         if self.shells is not None:
@@ -224,6 +230,7 @@ class ResourceModel:
                 or any(hashes.get(name) != value for name, value in self.context["bound_sources"].items())
                 or dict(_ccx_template().count_ops()) != self.context["toffoli_native_operations"]):
             raise ValueError("Resource model source or compiler identity changed")
+        self.source_identity_seconds += time.perf_counter() - started
         if snapshot.records.fingerprint != self.records.fingerprint:
             raise ValueError("Resource model records do not match frozen snapshot")
         if snapshot.config.epsilon != self.epsilon:
@@ -237,7 +244,10 @@ class ResourceModel:
                 objective=interval(), operations={}, stages=[], pre_full_evaluation=True)
         shells = self._shells(snapshot)
         ledgers = []
-        for plan in stage_plans(snapshot):
+        planned = time.perf_counter()
+        plans = stage_plans(snapshot)
+        self.catalog_plan_seconds += time.perf_counter() - planned
+        for plan in plans:
             identity = plan["stage_id"]
             if identity in self.fragments:
                 cached = self.fragments[identity]
@@ -245,12 +255,19 @@ class ResourceModel:
                         cached["plan"]["compiled_identity"] != plan["compiled_identity"]):
                     raise ValueError("Stage-cache compiled identity mismatch; refusing fragment reuse")
                 self.hits += 1
+                self.fragments.move_to_end(identity)
             else:
                 self.misses += 1
                 fragment_start = time.perf_counter()
-                self.fragments[identity] = stage_fragment(snapshot, plan["depth"])
+                self.fragments[identity] = stage_fragment(snapshot, plan["depth"], _plan=plan)
+                self.fragment_rows += len(plan["frontier"])
                 self.fragment_seconds += time.perf_counter() - fragment_start
-            ledgers.append(self.fragments[identity])
+            ledgers.append(dict(self.fragments[identity], plan=plan))
+            while self.fragments and ((self.max_fragments is not None and len(self.fragments) > self.max_fragments)
+                    or (self.max_fragment_rows is not None and self.fragment_rows > self.max_fragment_rows)):
+                _, evicted = self.fragments.popitem(last=False)
+                self.fragment_rows -= len(evicted["plan"]["frontier"])
+                self.evictions += 1
         operations = {}
         for name, multiplicity in (("point", 2), ("range", 4)):
             allocation_start = time.perf_counter()
@@ -298,6 +315,9 @@ class ResourceModel:
             fragment_cache_misses=self.misses, fragment_seconds=self.fragment_seconds,
             shell_seconds=self.shell_seconds, analysis_seconds=self.analysis_seconds,
             allocation_seconds=self.allocation_seconds, allocation_interface_skeletons=len(self.allocation_traces),
+            fragment_cache_evictions=self.evictions, retained_fragment_rows=self.fragment_rows,
+            maximum_cached_fragments=self.max_fragments, maximum_cached_frontier_rows=self.max_fragment_rows,
+            source_identity_seconds=self.source_identity_seconds, catalog_plan_seconds=self.catalog_plan_seconds,
             full_candidate_circuits_constructed_for_prediction=0,
             fixed_nonexecuting_operation_shells=0 if self.shells is None else 2)
 
@@ -333,7 +353,7 @@ def resource_certificate(bounds, reference, *, reference_id, max_qubits=None, ma
         if max_native_gates and row["native_gates"]["lower"] > max_native_gates:
             infeasible.append(name + ": native-gate cap")
         if max_qubits is not None and row["peak_qubits"]["lower"] > max_qubits:
-            infeasible.append(name + ": public qubits exceed cap")
+            infeasible.append(name + ": circuit logical qubits exceed cap")
         if max_qubits is not None and (row["peak_qubits"]["upper"] is None or row["peak_qubits"]["upper"] > max_qubits):
             proved_feasible = False
         if max_native_gates and (row["native_gates"]["upper"] is None or row["native_gates"]["upper"] > max_native_gates):
@@ -343,7 +363,7 @@ def resource_certificate(bounds, reference, *, reference_id, max_qubits=None, ma
         savings=savings, feasibility="PROVEN_INFEASIBLE" if infeasible else "PROVEN_FEASIBLE" if proved_feasible else "UNKNOWN_PEAK_QUBITS",
         infeasibility_reasons=infeasible, bounds_certificate=bounds.get("certificate_id"),
         pre_full_evaluation=True,
-        scope="Gate objective only. No Pareto, latency, global pruning or feasibility claim.")
+        scope="Gate saving and separate resource-cap feasibility. No Pareto, latency or global pruning claim.")
 
 
 def validate_actual(bounds, actual):

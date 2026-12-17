@@ -3,7 +3,7 @@ import math
 import time
 
 from qnli_v3.adaptive import _BudgetExhausted
-from qnli_v3.model import LayoutSpec, Snapshot, TreeSpec, build_snapshot
+from qnli_v3.model import BuilderConfig, LayoutSpec, Predictor, Snapshot, TreeSpec, build_snapshot
 
 from .layout_search import DiverseSearch, _map, _round_robin
 from .provable_search import ProvableSearch
@@ -19,6 +19,13 @@ def candidate_identity(snapshot):
 def with_models(snapshot, replacements, family="regression"):
     nodes = []
     specs = {}
+    original_specs = {}
+    def index(spec, prefix=()):
+        original_specs[prefix] = spec
+        for i, child in enumerate(spec.children):
+            index(child, prefix + (i,))
+    if snapshot.layout is not None:
+        index(snapshot.layout.root)
     def visit(node):
         children = tuple(visit(child) for child in node.children)
         model = replacements.get(node.prefix, node.model)
@@ -27,7 +34,8 @@ def with_models(snapshot, replacements, family="regression"):
         changed = replace(node, children=children, model=model)
         nodes.append(changed)
         specs[node.prefix] = TreeSpec(node.start, node.end, tuple(specs[c.prefix] for c in children),
-                                    learned=model is not None, precision=None if model is None else model.f)
+            learned=model is not None, precision=None if model is None else model.f,
+            max_window=None if node.prefix not in original_specs else original_specs[node.prefix].max_window)
         return changed
     root = visit(snapshot.root)
     config = replace(snapshot.config, precision_policy="fixed") if family == "bucket" else snapshot.config
@@ -38,6 +46,26 @@ def with_models(snapshot, replacements, family="regression"):
     changed = replace(snapshot, root=root, nodes=tuple(sorted(nodes, key=lambda n: (len(n.prefix), n.prefix))),
                       config=config, layout=layout, learned=any(node.model is not None for node in nodes))
     return Snapshot.from_dict(changed.to_dict())
+
+
+def replay_candidate(records, replay):
+    root = TreeSpec.from_dict(replay["root"])
+    config = BuilderConfig.from_dict(replay["config"])
+    exact_root = _map(root, lambda node, level: replace(node, learned=False, precision=None, max_window=None))
+    exact = build_snapshot(records, config=replace(config, max_window=None),
+                           layout=LayoutSpec(exact_root, name="compact_replay"))
+    exact = replace(exact, config=config, layout=LayoutSpec(root, name="compact_replay_contract"))
+    models = {tuple(map(int, prefix.split("/"))) if prefix else (): Predictor(**values)
+              for prefix, values in replay["models"].items()}
+    return with_models(exact, models, family="bucket")
+
+
+def compact_stage(stage):
+    plan = dict(stage["plan"])
+    plan.pop("required_actions", None)
+    plan["frontier"] = [{key: row[key] for key in ("node_id", "node_prefix", "correction_bound",
+        "learned", "encoded_catalog_address")} for row in plan["frontier"]]
+    return dict(stage, plan=plan, ledger_scope="Compact replay certificate; full diagnostics regenerated from frozen candidate")
 
 
 class CertifiedLearnedSearch(DiverseSearch):
@@ -57,7 +85,8 @@ class CertifiedLearnedSearch(DiverseSearch):
         self.bound_limit = policy.max_proposals if bound_analysis_limit is None else bound_analysis_limit
         if self.lookahead < 1 or self.bound_limit < 0:
             raise ValueError("Invalid certified-search work limits")
-        self.resource_model = ResourceModel(records, epsilon=config.epsilon)
+        self.resource_model = ResourceModel(records, epsilon=config.epsilon, max_fragments=32,
+                                            max_fragment_rows=50000)
         self.snapshots, self.bounds, self.actuals, self.pending = {}, {}, {}, []
         self.started = time.perf_counter()
         self.fit_seconds = self.evaluation_seconds = 0.0
@@ -66,12 +95,38 @@ class CertifiedLearnedSearch(DiverseSearch):
         self.parent_generations = []
         self.bucket_fits = {}
         self.constraint_trials = self.constraint_pairs = self.constant_rejections = 0
+        self.stage_archive = {}
+        self.snapshot_evictions = self.snapshot_replays = 0
+        self.audit_write_seconds = 0.0
+        self.materialization_seconds = self.candidate_plan_seconds = self.cohort_verification_seconds = 0.0
+
+    def _fit_account(self, kind, count):
+        name = {"trials": "constraint_trials", "pairs": "constraint_pairs", "constants": "constant_rejections"}[kind]
+        setattr(self, name, getattr(self, name) + count)
+
+    def flush(self):
+        if self.save is not None:
+            started = time.perf_counter()
+            value = self.report()
+            value.pop("stage_registry", None)
+            value["stage_registry_scope"] = "Deduplicated registry included once in final report"
+            self.save(value)
+            self.audit_write_seconds += time.perf_counter() - started
+
+    def _snapshot(self, identity):
+        if identity not in self.snapshots:
+            self.snapshots[identity] = replay_candidate(self.records, self._row(identity)["replay"])
+            if candidate_identity(self.snapshots[identity]) != identity:
+                raise AssertionError("Compact candidate replay changed frozen circuit identity")
+            self.snapshot_replays += 1
+        return self.snapshots[identity]
 
     def _record(self, source, details, phase):
         if len(self.proposals) >= self.policy.max_proposals:
             self.stop_reason = "PROPOSAL_WORK_LIMIT"
             return None
         row = dict(proposal_id=len(self.proposals), source=source, details=details, phase=phase,
+            family=source,
             status="GENERATED", certification_status="NOT_ATTEMPTED", evaluation_status="NOT_EVALUATED",
             canonical_layout_identifier=None, learned_nodes=None, operations=None, correction_bounds=None)
         self.proposals.append(row)
@@ -87,7 +142,9 @@ class CertifiedLearnedSearch(DiverseSearch):
             row.update(status="DUPLICATE", reason="IDENTICAL_FROZEN_MODELS_AND_TOPOLOGY", duplicate_of=self.seen[identity])
             return
         self.seen[identity] = row["proposal_id"]
+        planned = time.perf_counter()
         plans = stage_plans(snapshot)
+        self.candidate_plan_seconds += time.perf_counter() - planned
         row.update(certification_status="PASS", status="CERTIFIED_PENDING",
             tree_height=snapshot.height, node_count=len(snapshot.nodes),
             learned_nodes=sum(node.model is not None for node in snapshot.nodes),
@@ -113,7 +170,12 @@ class CertifiedLearnedSearch(DiverseSearch):
                     widths=s["plan"]["widths"], components=s["components"]) for s in old["stages"]],
                 new_stages=[dict(depth=s["plan"]["depth"], rounds=s["plan"]["binary_probe_rounds"],
                     widths=s["plan"]["widths"], components=s["components"]) for s in bounds["stages"]])
-        self.snapshots[identity], self.bounds[identity] = snapshot, bounds
+        compacted = [compact_stage(s) for s in bounds["stages"]]
+        for stage in compacted:
+            self.stage_archive[stage["stage_id"]] = stage
+        self.snapshots[identity] = snapshot
+        self.bounds[identity] = dict(bounds, stages=compacted,
+            full_certificate_reference=bounds.get("certificate_id"), stage_payload_scope="Compact replay references")
         self.pending.append(identity)
 
     def _row(self, identity):
@@ -123,7 +185,7 @@ class CertifiedLearnedSearch(DiverseSearch):
         if len(self.costed) >= self.policy.max_evaluations:
             return
         row = self._row(identity)
-        snapshot = self.snapshots[identity]
+        snapshot = self._snapshot(identity)
         started = time.perf_counter()
         actual = self.evaluate(snapshot.layout, snapshot)
         self.evaluation_seconds += time.perf_counter() - started
@@ -164,6 +226,7 @@ class CertifiedLearnedSearch(DiverseSearch):
             yield _map(changed, lambda node, level: replace(node, learned=False, precision=None)), source, details
 
     def _build(self, root, source, details, phase):
+        started = time.perf_counter()
         try:
             snapshot = build_snapshot(self.records, config=self.config,
                                       layout=LayoutSpec(root, name=source))
@@ -172,6 +235,7 @@ class CertifiedLearnedSearch(DiverseSearch):
             if row is not None:
                 row.update(status="REJECTED_CERTIFICATE", reason=str(error), certification_status="FAIL")
             return
+        self.materialization_seconds += time.perf_counter() - started
         self._submit(snapshot, source, details, phase)
 
     def _fill(self, iterator, target, phase_proposal_limit=None):
@@ -209,7 +273,7 @@ class CertifiedLearnedSearch(DiverseSearch):
         for row in pareto + rows:
             if row not in priority:
                 priority.append(row)
-        return [self.snapshots[r["canonical_layout_identifier"]] for r in priority[:max(4, self.lookahead)]]
+        return [self._snapshot(r["canonical_layout_identifier"]) for r in priority[:max(4, self.lookahead)]]
 
     def _learned_variants(self, snapshot, step):
         parent = candidate_identity(snapshot)
@@ -236,11 +300,8 @@ class CertifiedLearnedSearch(DiverseSearch):
                             key = node.table, node.owned, target
                             if key not in self.bucket_fits:
                                 fitted = fit_bucket(node.table, node.owned, self.records.key_width, target,
-                                                    reserve=self.reserve_fits)
+                                                    reserve=self.reserve_fits, account=self._fit_account)
                                 self.bucket_fits[key] = fitted
-                                self.constraint_trials += fitted["trials"]
-                                self.constraint_pairs += fitted["pairs"]
-                                self.constant_rejections += fitted["constant_rejections"]
                             models = self.bucket_fits[key]["candidates"]
                         else:
                             models = [self.best_model(node.table, node.owned)]
@@ -264,7 +325,9 @@ class CertifiedLearnedSearch(DiverseSearch):
                     continue
                 for variant in range(min(3, max(map(len, alternatives.values())))):
                     overrides = {prefix: models[min(variant, len(models) - 1)] for prefix, models in alternatives.items()}
+                    verified = time.perf_counter()
                     changed = with_models(snapshot, overrides, family=self.fitter_mode)
+                    self.cohort_verification_seconds += time.perf_counter() - verified
                     self._submit(changed, "learned_bucket_cohort", dict(details, coefficient_alternative=variant), "learned_optimization")
                     yield None
 
@@ -316,6 +379,11 @@ class CertifiedLearnedSearch(DiverseSearch):
                         iterators.append(exact())
                 yield from _round_robin(iterators)
             self._fill(iter(actions()), target)
+            keep = set(self.pending) | {candidate_identity(parent) for parent in self._beam()}
+            for identity in list(self.snapshots):
+                if identity not in keep:
+                    del self.snapshots[identity]
+                    self.snapshot_evictions += 1
         for identity in self.pending:
             self._row(identity).update(status="CERTIFIED_NOT_FULLY_EVALUATED", reason="FINITE_TOTAL_EVALUATION_BUDGET")
         self.stop_reason = self.stop_reason or ("COMPLETE_CIRCUIT_EVALUATION_LIMIT" if len(self.costed) >=
@@ -334,7 +402,7 @@ class CertifiedLearnedSearch(DiverseSearch):
         return dict(format="qnai.certified_learned_search.v1", policy=self.policy.to_dict(),
             proposals=self.proposals, proposal_count=len(self.proposals), evaluation_count=len(self.costed),
             model_fit_evaluations=self.model_fits, resource_model=self.resource_model.report(),
-            stage_registry=self.resource_model.fragments, bound_validations=self.bound_validations,
+            stage_registry=self.stage_archive, bound_validations=self.bound_validations,
             false_certifications=self.false_certifications, stop_reason=self.stop_reason,
             phase_evaluations=self.phase_counts, separator_budget=self.separator_budget,
             separator_phase_evaluations=getattr(self, "separator_phase_evaluations", len(self.costed)),
@@ -348,4 +416,9 @@ class CertifiedLearnedSearch(DiverseSearch):
             coefficient_constraint_trials=self.constraint_trials, coefficient_constraint_pairs=self.constraint_pairs,
             intentional_constant_policy="Disabled; bucket fitter requires varying true ranks and predictions",
             constant_model_rejections=self.constant_rejections,
+            snapshot_evictions=self.snapshot_evictions, snapshot_replays=self.snapshot_replays,
+            retained_snapshots=len(self.snapshots), audit_write_seconds=self.audit_write_seconds,
+            active_beam_limit=max(4, self.lookahead), pending_lookahead_limit=self.lookahead,
+            materialization_seconds=self.materialization_seconds, candidate_plan_seconds=self.candidate_plan_seconds,
+            cohort_verification_seconds=self.cohort_verification_seconds,
             guarantee="Full evaluator selects feasible winner; no guarantee of learned benefit or global optimality")
