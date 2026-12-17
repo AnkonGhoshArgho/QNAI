@@ -9,6 +9,7 @@ from .counting import counting_backend, count_resources
 from .crossover import source_hashes
 from .final_model import digest
 from .profile_cache import circuit_runtime
+from .final_proof import PROVED_FINAL_SOURCES
 from .resource_bounds import PROVED_KERNEL_SOURCES, native_integer_counts, interval
 
 
@@ -100,7 +101,7 @@ class FinalResourceModel:
             raise ValueError('Final resource source/runtime mutation; invalidate context')
         if snapshot.records.fingerprint!=self.records.fingerprint or snapshot.config.epsilon!=self.epsilon:
             raise ValueError('Final resource context contract mismatch')
-        if any(current.get(path)!=sha for path,sha in PROVED_KERNEL_SOURCES.items()):
+        if not PROVED_FINAL_SOURCES or any(current.get(path)!=sha for path,sha in {**PROVED_KERNEL_SOURCES,**PROVED_FINAL_SOURCES}.items()):
             return dict(format=FORMAT,status='UNSUPPORTED',reason='Frozen primitive compiler changed',objective=interval(),operations={},stages=[])
         self.analyses+=1
         ledgers=[]

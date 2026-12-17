@@ -85,6 +85,13 @@ class FinalSnapshot:
                 raise ValueError("Invalid frozen final predictor certificate")
         object.__setattr__(self, "models", tuple(sorted(rows)))
 
+    @property
+    def circuit_id(self):
+        return digest(dict(kernel="qnai.owned_local_rank.v1", records=self.records.fingerprint,
+            root=self.tree.root.to_dict(), path_widths=self.path_widths, epsilon=self.config.epsilon,
+            guard=self.guard, specialization=self.specialization, narrow=self.narrow,
+            models=[dict(prefix=prefix,model=model.to_dict()) for prefix,model in self.models]))
+
     def model(self, node):
         return dict(self.models).get(node.prefix)
 
