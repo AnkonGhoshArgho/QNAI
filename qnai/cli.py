@@ -14,6 +14,9 @@ def _brand(parser):
 
 def main(argv=None):
     arguments = list(sys.argv[1:] if argv is None else argv)
+    if arguments[:1] == ["final-study"]:
+        from .final_study import main as final_main
+        return final_main(arguments[1:])
     if arguments[:1] == ["crossover"]:
         from .crossover import main as crossover_main
         return crossover_main(arguments[1:])
