@@ -1,0 +1,9 @@
+{
+  "configured_fanout": 128,
+  "cumulative_including_preliminary": 4428.300908081001,
+  "estimated_next_matched_block_seconds": 2341.514018746093,
+  "last_completed_matched_size": 32000,
+  "partial_64k": "Books E0 completed; E+ interrupted and no matched 64K E+/L+ result claimed",
+  "remaining_guarded_seconds": 971.228707711678,
+  "rule": "Stop after the last completed both-dataset wide+strict size when the doubled-size block cannot fit the remaining guarded allowance"
+}

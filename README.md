@@ -1,5 +1,11 @@
 # QNAI - Quantum Native Adaptive Index
 
+The final architecture branch adds an opt-in ownership-aware backend with coherent
+local-coordinate prediction and strong exact competitors. Start with the
+[final architecture, validation and bounded results](docs/final_qnai_architecture/README.md).
+Its default is exact-first. The earlier release and certified-refinement records
+below retain their historical kernel scope and evidence.
+
 The [certified learned-refinement research record](docs/certified_learned_refinement/README.md)
 documents the v2 compiled-stage identity repair. The earlier v1 resource identity
 can collide for valid irregular trees and must not be treated as a general sound

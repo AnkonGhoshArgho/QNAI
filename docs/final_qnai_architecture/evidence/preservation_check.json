@@ -1,0 +1,18 @@
+{
+  "changed": [],
+  "historical_files_verified": 76,
+  "python_comment_tokens": 0,
+  "python_files_checked": [
+    "qnai/final_fit.py",
+    "qnai/final_validation.py",
+    "qnai/final_resources.py",
+    "qnai/final_kernel.py",
+    "qnai/final_study.py",
+    "qnai/final_model.py",
+    "qnai/final_search.py",
+    "qnai/final_proof.py",
+    "scripts/export_final_study.py",
+    "tests/test_final_search.py",
+    "tests/test_final_kernel.py"
+  ]
+}

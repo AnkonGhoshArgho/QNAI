@@ -1,0 +1,218 @@
+START books N=8 F=16 cap=preflight:100000 arm=E0
+END COMPLETE 10.80s
+START books N=8 F=16 cap=preflight:100000 arm=E+
+END COMPLETE 7.71s
+START books N=8 F=16 cap=preflight:100000 arm=L+
+END COMPLETE 8.02s
+START facebook N=8 F=16 cap=preflight:100000 arm=E0
+END COMPLETE 13.83s
+START facebook N=8 F=16 cap=preflight:100000 arm=E+
+END COMPLETE 9.29s
+START facebook N=8 F=16 cap=preflight:100000 arm=L+
+END COMPLETE 9.51s
+START books N=4000 F=128 cap=wide:100000 arm=E0
+END COMPLETE 33.80s
+START books N=4000 F=128 cap=wide:100000 arm=E+
+END COMPLETE 22.29s
+START books N=4000 F=128 cap=wide:100000 arm=L+
+END COMPLETE 31.24s
+START books N=4000 F=128 cap=wide:100000 arm=A1
+END COMPLETE 11.29s
+START books N=4000 F=128 cap=wide:100000 arm=L-abs
+END COMPLETE 23.33s
+START books N=4000 F=128 cap=wide:100000 arm=Flat
+END COMPLETE 9.78s
+START facebook N=4000 F=128 cap=wide:100000 arm=E0
+END COMPLETE 44.61s
+START facebook N=4000 F=128 cap=wide:100000 arm=E+
+END COMPLETE 25.67s
+START facebook N=4000 F=128 cap=wide:100000 arm=L+
+END COMPLETE 33.06s
+START facebook N=4000 F=128 cap=wide:100000 arm=A1
+END COMPLETE 13.36s
+START facebook N=4000 F=128 cap=wide:100000 arm=L-abs
+END COMPLETE 30.04s
+START facebook N=4000 F=128 cap=wide:100000 arm=Flat
+END COMPLETE 12.54s
+START books N=4000 F=128 cap=strict:329 arm=E0
+END COMPLETE 32.27s
+START books N=4000 F=128 cap=strict:329 arm=E+
+END COMPLETE 22.93s
+START books N=4000 F=128 cap=strict:329 arm=L+
+END COMPLETE 29.50s
+START facebook N=4000 F=128 cap=strict:521 arm=E0
+END COMPLETE 43.58s
+START facebook N=4000 F=128 cap=strict:521 arm=E+
+END COMPLETE 25.91s
+START facebook N=4000 F=128 cap=strict:521 arm=L+
+END COMPLETE 33.32s
+START books N=4000 F=128 cap=plus25:411 arm=E0
+END COMPLETE 33.77s
+START books N=4000 F=128 cap=plus25:411 arm=E+
+END COMPLETE 20.29s
+START books N=4000 F=128 cap=plus25:411 arm=L+
+END COMPLETE 25.18s
+START facebook N=4000 F=128 cap=plus25:651 arm=E0
+END COMPLETE 45.78s
+START facebook N=4000 F=128 cap=plus25:651 arm=E+
+END COMPLETE 25.70s
+START facebook N=4000 F=128 cap=plus25:651 arm=L+
+END COMPLETE 31.28s
+START books N=4000 F=128 cap=plus10:361 arm=E0
+END COMPLETE 34.10s
+START books N=4000 F=128 cap=plus10:361 arm=E+
+END COMPLETE 20.25s
+START books N=4000 F=128 cap=plus10:361 arm=L+
+END COMPLETE 26.00s
+START facebook N=4000 F=128 cap=plus10:573 arm=E0
+END COMPLETE 44.56s
+START facebook N=4000 F=128 cap=plus10:573 arm=E+
+END COMPLETE 26.38s
+START facebook N=4000 F=128 cap=plus10:573 arm=L+
+END COMPLETE 33.85s
+START books N=1000 F=16 cap=wide:100000 arm=E0
+END COMPLETE 23.14s
+START books N=1000 F=16 cap=wide:100000 arm=E+
+END COMPLETE 20.54s
+START books N=1000 F=16 cap=wide:100000 arm=L+
+END COMPLETE 16.96s
+START books N=1000 F=16 cap=wide:100000 arm=A1
+END COMPLETE 8.51s
+START facebook N=1000 F=16 cap=wide:100000 arm=E0
+END COMPLETE 31.21s
+START facebook N=1000 F=16 cap=wide:100000 arm=E+
+END COMPLETE 20.81s
+START facebook N=1000 F=16 cap=wide:100000 arm=L+
+END COMPLETE 21.30s
+START facebook N=1000 F=16 cap=wide:100000 arm=A1
+END COMPLETE 10.28s
+START books N=1000 F=16 cap=wide:100000 arm=E0
+END COMPLETE 23.09s
+START books N=1000 F=16 cap=wide:100000 arm=E+
+END COMPLETE 16.46s
+START books N=1000 F=16 cap=wide:100000 arm=L+
+END COMPLETE 17.23s
+START books N=1000 F=128 cap=wide:100000 arm=E0
+END COMPLETE 22.82s
+START books N=1000 F=128 cap=wide:100000 arm=E+
+END COMPLETE 16.21s
+START books N=1000 F=128 cap=wide:100000 arm=L+
+END COMPLETE 19.18s
+START books N=1000 F=128 cap=strict:315 arm=E0
+END COMPLETE 23.32s
+START books N=1000 F=128 cap=strict:315 arm=E+
+END COMPLETE 15.40s
+START books N=1000 F=128 cap=strict:315 arm=L+
+END COMPLETE 16.94s
+START facebook N=1000 F=128 cap=wide:100000 arm=E0
+END COMPLETE 31.26s
+START facebook N=1000 F=128 cap=wide:100000 arm=E+
+END COMPLETE 20.53s
+START facebook N=1000 F=128 cap=wide:100000 arm=L+
+END COMPLETE 21.07s
+START facebook N=1000 F=128 cap=strict:507 arm=E0
+END COMPLETE 30.81s
+START facebook N=1000 F=128 cap=strict:507 arm=E+
+END COMPLETE 21.75s
+START facebook N=1000 F=128 cap=strict:507 arm=L+
+END COMPLETE 22.29s
+START books N=2000 F=128 cap=wide:100000 arm=E0
+END COMPLETE 26.35s
+START books N=2000 F=128 cap=wide:100000 arm=E+
+END COMPLETE 16.93s
+START books N=2000 F=128 cap=wide:100000 arm=L+
+END COMPLETE 20.74s
+START books N=2000 F=128 cap=strict:322 arm=E0
+END COMPLETE 25.61s
+START books N=2000 F=128 cap=strict:322 arm=E+
+END COMPLETE 17.93s
+START books N=2000 F=128 cap=strict:322 arm=L+
+END COMPLETE 20.78s
+START facebook N=2000 F=128 cap=wide:100000 arm=E0
+END COMPLETE 35.36s
+START facebook N=2000 F=128 cap=wide:100000 arm=E+
+END COMPLETE 23.66s
+START facebook N=2000 F=128 cap=wide:100000 arm=L+
+END COMPLETE 27.69s
+START facebook N=2000 F=128 cap=strict:514 arm=E0
+END COMPLETE 35.33s
+START facebook N=2000 F=128 cap=strict:514 arm=E+
+END COMPLETE 22.87s
+START facebook N=2000 F=128 cap=strict:514 arm=L+
+END COMPLETE 26.19s
+START books N=8000 F=128 cap=wide:100000 arm=E0
+END COMPLETE 45.04s
+START books N=8000 F=128 cap=wide:100000 arm=E+
+END COMPLETE 24.63s
+START books N=8000 F=128 cap=wide:100000 arm=L+
+END COMPLETE 40.18s
+START books N=8000 F=128 cap=strict:336 arm=E0
+END COMPLETE 41.77s
+START books N=8000 F=128 cap=strict:336 arm=E+
+END COMPLETE 25.13s
+START books N=8000 F=128 cap=strict:336 arm=L+
+END COMPLETE 39.42s
+START facebook N=8000 F=128 cap=wide:100000 arm=E0
+END COMPLETE 56.10s
+START facebook N=8000 F=128 cap=wide:100000 arm=E+
+END COMPLETE 31.46s
+START facebook N=8000 F=128 cap=wide:100000 arm=L+
+END COMPLETE 46.85s
+START facebook N=8000 F=128 cap=strict:528 arm=E0
+END COMPLETE 53.50s
+START facebook N=8000 F=128 cap=strict:528 arm=E+
+END COMPLETE 31.21s
+START facebook N=8000 F=128 cap=strict:528 arm=L+
+END COMPLETE 46.31s
+START books N=16000 F=128 cap=wide:100000 arm=E0
+END COMPLETE 64.24s
+START books N=16000 F=128 cap=wide:100000 arm=E+
+END COMPLETE 34.83s
+START books N=16000 F=128 cap=wide:100000 arm=L+
+END COMPLETE 65.50s
+START books N=16000 F=128 cap=strict:343 arm=E0
+END COMPLETE 59.68s
+START books N=16000 F=128 cap=strict:343 arm=E+
+END COMPLETE 34.51s
+START books N=16000 F=128 cap=strict:343 arm=L+
+END COMPLETE 65.07s
+START facebook N=16000 F=128 cap=wide:100000 arm=E0
+END COMPLETE 77.55s
+START facebook N=16000 F=128 cap=wide:100000 arm=E+
+END COMPLETE 41.35s
+START facebook N=16000 F=128 cap=wide:100000 arm=L+
+END COMPLETE 73.80s
+START facebook N=16000 F=128 cap=strict:535 arm=E0
+END COMPLETE 72.44s
+START facebook N=16000 F=128 cap=strict:535 arm=E+
+END COMPLETE 47.16s
+START facebook N=16000 F=128 cap=strict:535 arm=L+
+END COMPLETE 73.40s
+START books N=32000 F=128 cap=wide:100000 arm=E0
+END COMPLETE 106.26s
+START books N=32000 F=128 cap=wide:100000 arm=E+
+END COMPLETE 56.26s
+START books N=32000 F=128 cap=wide:100000 arm=L+
+END COMPLETE 118.96s
+START books N=32000 F=128 cap=strict:350 arm=E0
+END COMPLETE 93.74s
+START books N=32000 F=128 cap=strict:350 arm=E+
+END COMPLETE 56.01s
+START books N=32000 F=128 cap=strict:350 arm=L+
+END COMPLETE 117.62s
+START facebook N=32000 F=128 cap=wide:100000 arm=E0
+END COMPLETE 121.48s
+START facebook N=32000 F=128 cap=wide:100000 arm=E+
+END COMPLETE 68.42s
+START facebook N=32000 F=128 cap=wide:100000 arm=L+
+END COMPLETE 129.13s
+START facebook N=32000 F=128 cap=strict:542 arm=E0
+END COMPLETE 106.78s
+START facebook N=32000 F=128 cap=strict:542 arm=E+
+END COMPLETE 67.23s
+START facebook N=32000 F=128 cap=strict:542 arm=L+
+END COMPLETE 128.86s
+START books N=64000 F=128 cap=wide:100000 arm=E0
+END COMPLETE 208.70s
+START books N=64000 F=128 cap=wide:100000 arm=E+
+END INTERRUPTED 26.82s

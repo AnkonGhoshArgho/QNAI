@@ -1,0 +1,32 @@
+Traceback (most recent call last):
+  File "/Users/classroomservices/Quantun_Research/QNAI-final-qnai-architecture/scripts/export_final_study.py", line 172, in <module>
+    export(args.study,args.output)
+  File "/Users/classroomservices/Quantun_Research/QNAI-final-qnai-architecture/scripts/export_final_study.py", line 96, in export
+    packed=pack_snapshot(snapshot,record_registry,tree_registry)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/classroomservices/Quantun_Research/QNAI-final-qnai-architecture/scripts/final_evidence_codec.py", line 6, in pack_snapshot
+    raw=snapshot.to_dict()
+        ^^^^^^^^^^^^^^^^^^
+  File "/Users/classroomservices/Quantun_Research/QNAI-final-qnai-architecture/qnai/final_model.py", line 102, in to_dict
+    payload = dict(format="qnai.final_snapshot.v1", tree=self.tree.to_dict(), guard=self.guard,
+                                                         ^^^^^^^^^^^^^^^^^^^
+  File "/Users/classroomservices/Quantun_Research/QNAI-final-qnai-architecture/qnli_v3/model.py", line 488, in to_dict
+    return dict(self._payload(), snapshot_hash=self.snapshot_hash)
+                                               ^^^^^^^^^^^^^^^^^^
+  File "/Users/classroomservices/Quantun_Research/QNAI-final-qnai-architecture/qnli_v3/model.py", line 485, in snapshot_hash
+    return hashlib.sha256(_canonical(self._payload())).hexdigest()
+                                     ^^^^^^^^^^^^^^^
+  File "/Users/classroomservices/Quantun_Research/QNAI-final-qnai-architecture/qnli_v3/model.py", line 478, in _payload
+    result = dict(format="qnli_v3.snapshot.v1" if self.layout is None else "qnli_v3.snapshot.v2", records=self.records.to_dict(), config=self.config.to_dict(), learned=self.learned, root=self.root.to_dict(), height=self.height, path_widths=list(self.path_widths))
+                                                                                                                                                                                           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/classroomservices/Quantun_Research/QNAI-final-qnai-architecture/qnli_v3/model.py", line 420, in to_dict
+    return dict(start=self.start, end=self.end, table=list(self.table), owned=list(self.owned), prefix=list(self.prefix), children=[child.to_dict() for child in self.children], model=None if self.model is None else self.model.to_dict())
+                                                                                                                                    ^^^^^^^^^^^^^^^
+  File "/Users/classroomservices/Quantun_Research/QNAI-final-qnai-architecture/qnli_v3/model.py", line 420, in to_dict
+    return dict(start=self.start, end=self.end, table=list(self.table), owned=list(self.owned), prefix=list(self.prefix), children=[child.to_dict() for child in self.children], model=None if self.model is None else self.model.to_dict())
+                                                                                                                                    ^^^^^^^^^^^^^^^
+  File "/Users/classroomservices/Quantun_Research/QNAI-final-qnai-architecture/qnli_v3/model.py", line 420, in to_dict
+    return dict(start=self.start, end=self.end, table=list(self.table), owned=list(self.owned), prefix=list(self.prefix), children=[child.to_dict() for child in self.children], model=None if self.model is None else self.model.to_dict())
+                                                                                                                                    ^^^^^^^^^^^^^^^
+  [Previous line repeated 6 more times]
+KeyboardInterrupt

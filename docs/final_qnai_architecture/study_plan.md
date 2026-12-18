@@ -69,3 +69,19 @@ This is a general coverage repair, without forced learned placement or winners.
 A regression test requires such proposals from a pivot-leaf exact parent.
 The final campaign receives at most 5,244 additional guarded seconds, leaving
 the sum below the original 5,400-second allowance.
+
+## Resource-limited scaling stop and prescribed diagnostics
+
+Both datasets completed wide and fresh strict groups through 32K/F128. The 32K
+block took about 1,170 guarded seconds. Doubling that observed construction work
+suggested roughly 2,340 seconds for the next full both-dataset wide/strict block,
+exceeding the remaining allowance. Books 64K E0 had completed and E+ was
+interrupted after 26.82 seconds. No 64K matched ratio is assigned.
+
+The remaining allowance was used for the already requested small diagnostics:
+absolute positive-slope regression on the shared E0, fixed-topology insertion,
+four-kernel optimized exact removal on the best evaluated local topology, and
+algebraically equivalent absolute execution of its frozen predictions. The plan
+and helper hash were saved before diagnostic outcomes. They use existing kernel
+modes and do not change primary policy/source or donate candidates to E+/L+.
+All their guarded times remain charged to the same 5,244-second final allowance.

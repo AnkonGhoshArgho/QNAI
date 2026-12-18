@@ -1,0 +1,5 @@
+{
+  "notes": [
+    "Benchmark workers execute sequentially. A small analyst-side integer-decomposition roundtrip took 5.03 seconds during early fixed-F128 scaling (the log had reached Books 2K when checked). Resource counts are unaffected; timings from any overlapping worker are not promoted as isolated performance evidence. The reported primary 4K timings and the representative 1K/F16 cold repeat preceded this check. Further heavy export/plot validation waits until the campaign stops."
+  ]
+}

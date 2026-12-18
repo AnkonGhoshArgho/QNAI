@@ -30,3 +30,21 @@ on all basis inputs therefore extends by linearity to entangled inputs.
 
 Ownership and query tests live in `tests/test_final_kernel.py`. The unchanged
 legacy collision regression remains in the existing resource-identity suite.
+
+Rank/routing/memory arithmetic scratch is cleaned exactly. The inherited compact
+range preparation retains two controls. Its approximate output is compared with
+the ideal full state with those controls zero; their residual amplitudes are
+included in epsilon. Thus range preparation has certified approximate cleanup,
+not a new assertion that its private controls are exactly zero at finite error.
+
+`FinalSnapshot.tree` retains the legacy classical topology. Its delegated
+`rank_with_path` helper describes the unguarded ownership path; it is not a
+physical-path trace of the guarded backend. Guarded extreme/sentinel branches
+leave circuit path digits zero. Use `final_validation.rank` for the selected
+backend's integer-rank reference, and the final query builders for execution.
+The primary point/range interfaces do not expose retained path history.
+
+An empty threshold-ownership interval excludes only a rank-search catalog row.
+It never deletes records. The separate record QROM retains every original
+position, so a range can return duplicate records whose leaf is never selected
+as a boundary-search destination.

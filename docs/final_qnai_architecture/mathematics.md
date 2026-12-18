@@ -16,6 +16,26 @@ its invalid row has zero descriptor, no copied output and clean scratch.
 Early leaves retain their prefix, append zero digits, and join the actual
 shared terminal frontier. That frontier can contain several original depths.
 
+## Notation
+
+| Symbol | Meaning |
+|---|---|
+| N, w | Number of records and native unsigned key width |
+| t | Widened rank threshold |
+| α, β | Inclusive public range endpoints |
+| T, m | One node's sorted local table and its length |
+| [l,u] | Effective inclusive ownership of a threshold |
+| [a,b] | Closed interval of local answer ranks at owned endpoints |
+| base, x | Frozen coordinate origin l and local threshold t-base |
+| A, B | Unsigned slope coefficient and signed intercept |
+| f, F | Per-model and common stage fractional precision |
+| ell, M, q | Common coordinate bits, maximum local size, local rank bits |
+| G, J | Native instruction count and point-plus-range count |
+| Q | Maximum circuit width across point and range, not peak live or physical qubits |
+
+An inclusive range uses R(α) and R(β+1), with a widened successor. Rank endpoint
+symbols a,b below are separate from the public range endpoints.
+
 ## Ownership theorem and exact specialization
 
 For l<=u, set a=lower_bound(T,l), b=lower_bound(T,u). Monotonicity gives
@@ -126,9 +146,10 @@ r=bit_length(D)<=bit_length(M), hence below 2^(q+1). It uses q+1 wires with an
 explicit zero wire on the upper comparator. Signed error work uses at least
 `1+bit_length(M+max(|e_low|,|e_high|))`, so prediction plus signed error cannot
 wrap. Terminal local ranks are copied into global rank width before adding
-span_start. On active paths this sum is at most N, which fits records.q.
-Off-domain copy-out can wrap modulo the global register, a defined reversible
-extension; no active public rank wraps. Path digits retain original widths.
+span_start. Every valid terminal descriptor has span_start+m<=N. Bounded correction
+returns a local value in [0,m] even off-domain, and invalid descriptors are zero.
+The widened sum therefore fits records.q on every descriptor branch. Path digits
+retain original widths.
 
 ## Complete resource composition
 
@@ -185,3 +206,17 @@ certify a win. Exact fallback is retained. Finite candidate/precision/cohort sea
 is heuristic and establishes neither global optimality nor asymptotic advantage.
 Theorems about elementary monotonicity and modular arithmetic are not field-first
 novelty claims. Large circuits are symbolically counted, not statevector simulated.
+
+### Approximate preparation cleanup
+
+The new integer rank stages are exactly clean. Compact range preparation is
+inherited unchanged and retains its preparation controls. The full-state error
+bound includes their departure from the ideal zero-control state. Claims about
+range cleanup therefore have that certified epsilon qualification. They do not
+turn a finite-error state-preparation circuit into an exactly clean oracle.
+
+The wide local-register control can have more prediction wires than the signed
+error workspace. Its extra high prediction bits are provably zero because the
+prediction is clipped to [0,m]; copying into the sufficient signed workspace
+therefore discards only zeros. This is distinct from truncating an unconstrained
+signed result. Both wide and narrow learned controls are explicitly tested.
