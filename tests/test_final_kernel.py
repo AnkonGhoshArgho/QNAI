@@ -42,11 +42,11 @@ def test_final_binary_search_invariant():
 
 @pytest.mark.parametrize('guard',['none','extreme'])
 @pytest.mark.parametrize('specialization',['binary','auto'])
-@pytest.mark.parametrize('keys',[[],[0],[2,2,2,2],[0,1,1,2,3],[0,2,4,4,6,7]])
+@pytest.mark.parametrize('keys',[[],[0],[2,2,2,2],[0,1,1,2,3],[0,2,4,4,6,7],[0,1,2,3,4,6,7]])
 def test_final_exact_rank_and_point_circuits(guard,specialization,keys):
     from qnai.final_kernel import build_rank,build_point
     from qnli_v3.validation import pack,permutation,point_answer
-    records=Records(keys,key_width=3,payload_width=3)
+    records=Records(keys,range(len(keys)),key_width=3,payload_width=3)
     tree=build_snapshot(records,fanout=3,leaf_capacity=2,learned=False)
     snapshot=FinalSnapshot(tree,guard,specialization)
     rank=build_rank(snapshot)
@@ -69,7 +69,7 @@ def test_final_guard_coherent_range_and_phases():
     import math
     from qnai.final_kernel import build_range
     from qnli_v3.validation import pack,sparse_evolve,state_error,ideal_range
-    tree=build_snapshot(Records([1,2,2,3],key_width=2,payload_width=3),fanout=3,leaf_capacity=2,learned=False)
+    tree=build_snapshot(Records([1,2,2,3],[5,2,7,1],key_width=2,payload_width=3),fanout=3,leaf_capacity=2,learned=False)
     query=build_range(FinalSnapshot(tree,'extreme'))
     pairs=[(0,3),(2,2),(3,1),(0,0),(3,3)]
     initial,expected={},{}
@@ -129,7 +129,8 @@ def test_final_narrow_local_rank_saves_complete_resources():
 
 @pytest.mark.parametrize('coordinate',['absolute','local'])
 @pytest.mark.parametrize('guard',['none','extreme'])
-def test_final_affine_full_domain_and_resource_parity(coordinate,guard):
+@pytest.mark.parametrize('narrow',[False,True])
+def test_final_affine_full_domain_and_resource_parity(coordinate,guard,narrow):
     from qnai.final_fit import fit_frontier
     from qnai.final_kernel import build_point,build_rank
     from qnai.final_resources import FinalResourceModel,full_evaluate
@@ -137,7 +138,7 @@ def test_final_affine_full_domain_and_resource_parity(coordinate,guard):
     from qnli_v3.resources import native_compile
     records=Records([1,3,5,7,9,11],key_width=4,payload_width=3)
     tree=build_snapshot(records,fanout=2,leaf_capacity=3,learned=False)
-    exact=FinalSnapshot(tree,guard)
+    exact=FinalSnapshot(tree,guard,narrow=narrow)
     snapshot,fit=fit_frontier(exact,tree.height,0,coordinate)
     assert snapshot is not None,fit
     assert FinalSnapshot.from_dict(snapshot.to_dict()).to_dict()==snapshot.to_dict()
@@ -197,7 +198,7 @@ def test_final_local_coherent_payload_range_and_reference():
     from qnai.final_fit import fit_frontier
     from qnai.final_kernel import build_range
     from qnli_v3.validation import pack,sparse_evolve,state_error,ideal_range
-    tree=build_snapshot(Records([1,3,5,7],key_width=3,payload_width=2),learned=False)
+    tree=build_snapshot(Records([1,3,5,7],[0,3,1,2],key_width=3,payload_width=2),learned=False)
     snapshot,_=fit_frontier(FinalSnapshot(tree,'extreme'),0,1,'local')
     assert snapshot is not None
     query=build_range(snapshot)
@@ -301,7 +302,7 @@ def test_final_native_phase_and_exact_depth_agree():
     from qnai.counting import counting_backend,count_resources
     from qnli_v3.resources import native_compile
     from qnli_v3.validation import pack,sparse_evolve,state_error,point_answer
-    tree=build_snapshot(Records([1,3,5,7],key_width=3,payload_width=2),learned=False)
+    tree=build_snapshot(Records([1,3,5,7],[0,3,1,2],key_width=3,payload_width=2),learned=False)
     snapshot,_=fit_frontier(FinalSnapshot(tree,'extreme'),0,1,'local')
     point=build_point(snapshot)
     native,expanded=native_compile(point.circuit,max_gates=None,max_logical_gates=None)
@@ -356,3 +357,64 @@ def test_final_mixed_precision_invalid_prefix_total_cleanup():
                 assert actual==source^pack(result,node.start+bisect_left(node.table,t))
     model=FinalResourceModel(tree.records,tree.config.epsilon)
     model.validate(model.analyze(frozen),full_evaluate(frozen))
+
+
+def test_final_wide_learned_prediction_high_bits_are_zero():
+    from qnai.final_fit import fit_frontier
+    from qnai.final_kernel import build_point,stage_plan
+    from qnai.final_resources import FinalResourceModel,full_evaluate
+    from qnli_v3.validation import pack,permutation,point_answer
+    tree=build_snapshot(Records(list(range(0,128,2)),key_width=7,payload_width=0),fanout=4,leaf_capacity=16,learned=False)
+    frozen,_=fit_frontier(FinalSnapshot(tree,'extreme',narrow=False),tree.height,0,'local')
+    assert frozen is not None
+    plan=stage_plan(frozen,tree.height)
+    assert dict(plan['fields'])['error_low']<plan['local_rank_width']
+    query=build_point(frozen)
+    for t in [0,1,2,3,15,31,64,126,127]:
+        source=pack(query.registers['query'],t)|pack(query.registers['answer'],3)
+        assert permutation(query.circuit,source)==source^pack(query.registers['answer'],point_answer(tree.records,t))
+    model=FinalResourceModel(tree.records,tree.config.epsilon)
+    model.validate(model.analyze(frozen),full_evaluate(frozen))
+
+
+def test_final_learned_early_leaf_promotion():
+    from qnai.final_fit import fit_frontier
+    from qnai.final_kernel import build_point
+    from qnai.final_resources import FinalResourceModel,full_evaluate
+    from qnli_v3.validation import pack,permutation,point_answer
+    tree=build_snapshot(Records([0,1,2,3,4,5,7,9,12,15],key_width=4,payload_width=0),fanout=3,leaf_capacity=3,learned=False)
+    assert len({len(n.prefix) for n in tree.nodes if n.is_leaf})>1
+    frozen,_=fit_frontier(FinalSnapshot(tree,'extreme'),tree.height,1,'local')
+    assert frozen is not None
+    assert any(len(prefix)<tree.height for prefix,_ in frozen.models)
+    query=build_point(frozen)
+    for t in range(16):
+        source=pack(query.registers['query'],t)|pack(query.registers['answer'],3)
+        assert permutation(query.circuit,source)==source^pack(query.registers['answer'],point_answer(tree.records,t))
+    model=FinalResourceModel(tree.records,tree.config.epsilon)
+    model.validate(model.analyze(frozen),full_evaluate(frozen))
+
+
+@pytest.mark.parametrize('reverse',[False,True])
+@pytest.mark.parametrize('guard',['none','extreme'])
+def test_final_irregular_cache_counterexample_both_orders(reverse,guard):
+    from tests.test_compiled_identity import collision_pair
+    from qnai.final_kernel import stage_plan
+    from qnai.final_resources import FinalResourceModel,full_evaluate
+    trees=collision_pair()
+    snapshots=[FinalSnapshot(tree,guard) for tree in trees]
+    plans=[stage_plan(snapshot,2) for snapshot in snapshots]
+    assert [r['address'] for r in plans[0]['frontier']]==[0,4]
+    assert [r['address'] for r in plans[1]['frontier']]==[0,2]
+    assert plans[0]['stage_id']!=plans[1]['stage_id']
+    model=FinalResourceModel(trees[0].records,trees[0].config.epsilon)
+    order=list(reversed(snapshots)) if reverse else snapshots
+    bounds=[]
+    for frozen in order:
+        bound=model.analyze(frozen)
+        model.validate(bound,full_evaluate(frozen))
+        bounds.append(bound)
+    misses=model.misses
+    assert model.analyze(order[0])['certificate_id']==bounds[0]['certificate_id']
+    assert model.misses==misses
+    assert model.hits>=4
